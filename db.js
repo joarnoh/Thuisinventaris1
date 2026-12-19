@@ -122,7 +122,7 @@ async function loadAll() {
     last_name: d.last_name || "",
     phone: d.phone || "",
     birthdate: d.birthdate || "",
-    profile_picture: /^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
+        profile_picture: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
   };
 
   invs = v.data;
