@@ -65,14 +65,23 @@ async function loadAll() {
   const m = await sb
     .from("members")
     .select("household_id")
-    .order("joined_at", { ascending: false })
-    .limit(1);
+    .eq("user_id", uid)
+    .maybeSingle();
 
-  if (m.error || !m.data.length) {
-    throw m.error || new Error("Geen huishouden gevonden");
+  if (m.error) throw m.error;
+
+  if (!m.data) {
+    hh = null;
+    hasFamily = false;
+    items = [];
+    locs = [];
+    locId = {};
+    invs = [];
+    return;
   }
 
-  hh = m.data[0].household_id;
+  hh = m.data.household_id;
+  hasFamily = true;
 
   const [l, i, p, v] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
@@ -111,7 +120,7 @@ async function loadAll() {
     last_name: d.last_name || "",
     phone: d.phone || "",
     birthdate: d.birthdate || "",
-    profile_picture: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
+    profile_picture: /^data:image\\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
   };
 
   invs = v.data;
