@@ -1,50 +1,257 @@
-/* Knoppen: toevoegen, uitlenen, verwijderen, profiel, wachtwoord, uitloggen */
+
+/* Knoppen: toevoegen, uitlenen, verwijderen, profiel, wachtwoord, familie en uitloggen */
 const done = msg => e => e ? oops(e) : (render(), toast(msg));
+
 const A = {
   sw() { reg = !reg; render(); },
+
   theme() {
-  const dark = document.documentElement.dataset.theme !== "dark";
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const dark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
 
-  try {
-    localStorage.setItem("thuisinventaris-theme", dark ? "dark" : "light");
-  } catch {}
+    try {
+      localStorage.setItem("thuisinventaris-theme", dark ? "dark" : "light");
+    } catch {}
 
-  render();
-},
-  forgot() { sheet("Wachtwoord vergeten", "We sturen een link om een nieuw wachtwoord in te stellen.", [{ n: "e", l: "E-mailadres", t: "email", r: 1 }], "Link versturen",
-    d => { auth.reset(d.e.trim()).then(() => toast("Als dit e-mailadres bekend is, is er een link verstuurd.")); }); },
-  out() { sheet("Uitloggen?", "Weet je zeker dat je wilt uitloggen?", [], "Uitloggen", () => { auth.signOut(); }); },
-  pw() { sheet("Wachtwoord wijzigen", "Kies een nieuw wachtwoord van minimaal 10 tekens.", [{ n: "p", l: "Nieuw wachtwoord", t: "password", r: 1 }], "Opslaan", d => {
-    if (d.p.length < 10) { toast("Minimaal 10 tekens."); return false; }
-    auth.setPassword(d.p).then(r => toast(r.error ? "Wijzigen lukt niet. Log opnieuw in en probeer het nog eens." : "Wachtwoord gewijzigd.")); }); },
-  delacc() { sheet("Account verwijderen?", "Je account en profiel worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen. Typ VERWIJDER om te bevestigen.", [{ n: "c", l: "Bevestiging", r: 1 }], "Definitief verwijderen", d => {
-    if (d.c.trim() !== "VERWIJDER") { toast("Typ VERWIJDER om door te gaan."); return false; }
-    sb.rpc("delete_my_account").then(async r => { if (r.error) return oops(r.error); await auth.signOut(); toast("Je account is verwijderd."); }); }); },
+    render();
+  },
+
+  forgot() {
+    sheet("Wachtwoord vergeten", "We sturen een link om een nieuw wachtwoord in te stellen.",
+      [{ n: "e", l: "E-mailadres", t: "email", r: 1 }],
+      "Link versturen",
+      d => {
+        auth.reset(d.e.trim()).then(() =>
+          toast("Als dit e-mailadres bekend is, is er een link verstuurd.")
+        );
+      }
+    );
+  },
+
+  out() {
+    sheet("Uitloggen?", "Weet je zeker dat je wilt uitloggen?", [],
+      "Uitloggen", () => { auth.signOut(); }
+    );
+  },
+
+  pw() {
+    sheet("Wachtwoord wijzigen", "Kies een nieuw wachtwoord van minimaal 10 tekens.",
+      [{ n: "p", l: "Nieuw wachtwoord", t: "password", r: 1 }],
+      "Opslaan",
+      d => {
+        if (d.p.length < 10) {
+          toast("Minimaal 10 tekens.");
+          return false;
+        }
+        auth.setPassword(d.p).then(r =>
+          toast(r.error
+            ? "Wijzigen lukt niet. Log opnieuw in en probeer het nog eens."
+            : "Wachtwoord gewijzigd.")
+        );
+      }
+    );
+  },
+
+  delacc() {
+    sheet("Account verwijderen?",
+      "Je account en profiel worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen. Typ VERWIJDER om te bevestigen.",
+      [{ n: "c", l: "Bevestiging", r: 1 }],
+      "Definitief verwijderen",
+      d => {
+        if (d.c.trim() !== "VERWIJDER") {
+          toast("Typ VERWIJDER om door te gaan.");
+          return false;
+        }
+        sb.rpc("delete_my_account").then(async r => {
+          if (r.error) return oops(r.error);
+          await auth.signOut();
+          toast("Je account is verwijderd.");
+        });
+      }
+    );
+  },
+
+  async createfam() {
+    const b = document.querySelector('[data-a="createfam"]');
+    if (b) b.disabled = true;
+
+    try {
+      const error = await dbCreateHousehold();
+
+      if (error) {
+        oops(error);
+        render();
+        return;
+      }
+
+      location.hash = "#spullen";
+      render();
+      toast("Je familie is aangemaakt.");
+    } catch (error) {
+      oops(error);
+      render();
+    }
+  },
+
+  async joinfam() {
+    const token = new URLSearchParams(location.search).get("invite");
+
+    if (!token) {
+      toast("Geen geldige uitnodigingslink gevonden.");
+      return;
+    }
+
+    const b = document.querySelector('[data-a="joinfam"]');
+    if (b) b.disabled = true;
+
+    try {
+      const error = await dbAcceptInvite(token);
+
+      if (error) {
+        oops(error);
+        render();
+        return;
+      }
+
+      history.replaceState(null, "", location.pathname + location.hash);
+      location.hash = "#spullen";
+      render();
+      toast("Je bent lid geworden van de familie.");
+    } catch (error) {
+      oops(error);
+      render();
+    }
+  },
+
   add() {
-    if (!locs.length) { toast("Maak eerst een locatie aan."); location.hash = "#locaties"; return; }
-    sheet("Nieuw voorwerp", "Vul de gegevens in.", [{ n: "name", l: "Naam", r: 1 }, { n: "location", l: "Locatie", o: locs }, { n: "quantity", l: "Aantal", t: "number", v: 1, r: 1 }, { n: "expiry", l: "Houdbaar tot (optioneel)", t: "date" }], "Toevoegen", d => {
-      const n = d.name.trim().slice(0, 120); if (!n) return false;
-      dbAddItem({ name: n, location: d.location, quantity: Math.min(9999, Math.max(1, Math.floor(+d.quantity) || 1)), expiry: d.expiry }).then(done("Voorwerp opgeslagen.")); });
+    if (!locs.length) {
+      toast("Maak eerst een locatie aan.");
+      location.hash = "#locaties";
+      return;
+    }
+
+    sheet("Nieuw voorwerp", "Vul de gegevens in.",
+      [
+        { n: "name", l: "Naam", r: 1 },
+        { n: "location", l: "Locatie", o: locs },
+        { n: "quantity", l: "Aantal", t: "number", v: 1, r: 1 },
+        { n: "expiry", l: "Houdbaar tot (optioneel)", t: "date" }
+      ],
+      "Toevoegen",
+      d => {
+        const n = d.name.trim().slice(0, 120);
+        if (!n) return false;
+
+        dbAddItem({
+          name: n,
+          location: d.location,
+          quantity: Math.min(9999, Math.max(1, Math.floor(+d.quantity) || 1)),
+          expiry: d.expiry
+        }).then(done("Voorwerp opgeslagen."));
+      }
+    );
   },
+
   loan(id) {
-    const i = items.find(x => x.id === id); if (!i) return;
-    if (i.loanedTo) { dbLoan(i, "").then(done("Voorwerp is terug.")); return; }
-    sheet("Uitlenen", "Aan wie leen je " + E(i.name) + " uit?", [{ n: "w", l: "Naam", r: 1 }], "Uitlenen", d => {
-      const w = d.w.trim().slice(0, 80); if (!w) return false; dbLoan(i, w).then(done("Uitgeleend.")); });
+    const i = items.find(x => x.id === id);
+    if (!i) return;
+
+    if (i.loanedTo) {
+      dbLoan(i, "").then(done("Voorwerp is terug."));
+      return;
+    }
+
+    sheet("Uitlenen", "Aan wie leen je " + E(i.name) + " uit?",
+      [{ n: "w", l: "Naam", r: 1 }],
+      "Uitlenen",
+      d => {
+        const w = d.w.trim().slice(0, 80);
+        if (!w) return false;
+        dbLoan(i, w).then(done("Uitgeleend."));
+      }
+    );
   },
-  del(id) { const i = items.find(x => x.id === id); if (!i) return;
-    sheet("Voorwerp verwijderen?", E(i.name) + " wordt uit je inventaris gehaald.", [], "Verwijderen", () => { dbDelItem(id).then(done("Voorwerp verwijderd.")); }); },
-  addloc() { sheet("Nieuwe locatie", "Bijvoorbeeld Garage – Kast 1.", [{ n: "n", l: "Naam", r: 1 }], "Toevoegen", d => {
-    const n = d.n.trim().slice(0, 80); if (!n) return false;
-    if (locs.some(l => l.toLowerCase() === n.toLowerCase())) { toast("Deze locatie bestaat al."); return false; }
-    dbAddLoc(n).then(done("Locatie toegevoegd.")); }); },
-  delloc(id, n) { const c = items.filter(i => i.location === n).length;
-    if (c) { toast(c === 1 ? "Er ligt nog 1 voorwerp op deze locatie." : "Er liggen nog " + c + " voorwerpen op deze locatie."); return; }
-    sheet("Locatie verwijderen?", E(n) + " wordt uit je lijst gehaald.", [], "Verwijderen", () => { dbDelLoc(n).then(done("Locatie verwijderd.")); }); },
-  rminv(id) { dbDelInvite(id).then(done("Uitnodiging ingetrokken.")); },
-  pedit() { pe = true; render(); scrollTo(0, 0); },
-  pcancel() { pe = false; render(); },
-  go(id, n) { q = n; if (location.hash === "#spullen") render(); else location.hash = "#spullen"; }
+
+  del(id) {
+    const i = items.find(x => x.id === id);
+    if (!i) return;
+
+    sheet("Voorwerp verwijderen?",
+      E(i.name) + " wordt uit je inventaris gehaald.",
+      [],
+      "Verwijderen",
+      () => {
+        dbDelItem(id).then(done("Voorwerp verwijderd."));
+      }
+    );
+  },
+
+  addloc() {
+    sheet("Nieuwe locatie", "Bijvoorbeeld Garage – Kast 1.",
+      [{ n: "n", l: "Naam", r: 1 }],
+      "Toevoegen",
+      d => {
+        const n = d.n.trim().slice(0, 80);
+        if (!n) return false;
+
+        if (locs.some(l => l.toLowerCase() === n.toLowerCase())) {
+          toast("Deze locatie bestaat al.");
+          return false;
+        }
+
+        dbAddLoc(n).then(done("Locatie toegevoegd."));
+      }
+    );
+  },
+
+  delloc(id, n) {
+    const c = items.filter(i => i.location === n).length;
+
+    if (c) {
+      toast(c === 1
+        ? "Er ligt nog 1 voorwerp op deze locatie."
+        : "Er liggen nog " + c + " voorwerpen op deze locatie.");
+      return;
+    }
+
+    sheet("Locatie verwijderen?",
+      E(n) + " wordt uit je lijst gehaald.",
+      [],
+      "Verwijderen",
+      () => {
+        dbDelLoc(n).then(done("Locatie verwijderd."));
+      }
+    );
+  },
+
+  rminv(id) {
+    dbDelInvite(id).then(done("Uitnodiging ingetrokken."));
+  },
+
+  pedit() {
+    pe = true;
+    render();
+    scrollTo(0, 0);
+  },
+
+  pcancel() {
+    pe = false;
+    render();
+  },
+
+  go(id, n) {
+    q = n;
+    if (location.hash === "#spullen") render();
+    else location.hash = "#spullen";
+  }
 };
-document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return; e.stopPropagation(); const f = A[b.dataset.a]; f && f(b.dataset.id, b.dataset.n); });
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+
+  e.stopPropagation();
+
+  const f = A[b.dataset.a];
+  f && f(b.dataset.id, b.dataset.n);
+});
