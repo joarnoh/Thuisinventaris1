@@ -21,44 +21,36 @@ V.instellingen = function() {
           </div>
         </div>
 
-        <button
-          type="button"
-          data-a="theme"
-          aria-label="Wissel tussen licht en donker"
-          style="
-            display:flex;
-            align-items:center;
-            gap:12px;
-            padding:9px 15px;
-            border:1px solid var(--line);
-            border-radius:30px;
-            background:var(--glass);
-            backdrop-filter:blur(16px);
-            -webkit-backdrop-filter:blur(16px);
-            cursor:pointer;
-          "
-        >
-          <span>${dark ? "🌙" : "☀️"}</span>
-          <span style="font-size:14px">${dark ? "Donker" : "Licht"}</span>
-        </button>
-      </div>
-    </div>
+        
+<button
+  type="button"
+  class="theme-switch"
+  data-a="theme"
+  role="switch"
+  aria-checked="${dark}"
+  aria-label="Wissel tussen licht en donker"
+>
+  <span class="theme-switch-icon sun">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="3.5"/>
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3
+      1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42
+      m11.3-11.3 1.42-1.42"/>
+    </svg>
+  </span>
 
-    <h2 class="s">Account</h2>
+  <span class="theme-switch-icon moon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round">
+      <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5
+      8.5 8.5 0 1 0 20.5 15.5Z"/>
+    </svg>
+  </span>
 
-    <div class="card" style="margin-top:12px">
-      <a class="row" href="#profiel">
-        <span>Mijn profiel</span>
-        <span>${E(user)} ›</span>
-      </a>
-      <div class="row">
-        <span>Web-versie</span>
-        <span>1.2</span>
-      </div>
-      <div class="row">
-        <button class="tx red" data-a="out" style="font-size:17px;margin:-6px -12px">
-          Uitloggen
-        </button>
+  <span class="theme-switch-thumb"></span>
+</button>
+
       </div>
     </div>
   `;
