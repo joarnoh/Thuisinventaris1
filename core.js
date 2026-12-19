@@ -1,7 +1,17 @@
 /* Basis: hulpfuncties en de gegevens die de app in het geheugen houdt */
 const $ = s => document.querySelector(s);
 const E = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let user = "", uid = null, hh = null, items = [], locs = [], locId = {}, pf = {}, invs = [];
+| column_name | data_type                |
+| ----------- | ------------------------ |
+| user_id     | uuid                     |
+| username    | text                     |
+| first_name  | text                     |
+| prefix      | text                     |
+| last_name   | text                     |
+| phone       | text                     |
+| birthdate   | date                     |
+| avatar      | text                     |
+| updated_at  | timestamp with time zone |
 let q = "", reg = false, pe = false, busy = !!(window.THUIS_CONFIG && /supabase\.co/.test(window.THUIS_CONFIG.url));
 function clearState() { user = ""; uid = null; hh = null; items = []; locs = []; locId = {}; pf = {}; invs = []; q = ""; pe = false; }
 let tt; function toast(m) { const t = $("#t"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2800); }
