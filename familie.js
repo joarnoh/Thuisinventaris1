@@ -1,2 +1,38 @@
-/* Pagina: familie */
-V.familie=function(){return`<div class="top"><h1>Familie</h1><p>Deel je inventaris met mensen die je vertrouwt.</p></div><div class="card panel" style="margin-top:24px"><h3>Familie uitnodigen</h3><p style="margin-top:0;color:var(--muted)">Nodig iemand uit om mee te kijken of de inventaris bij te houden.</p><form id="fam"><label>E-mailadres<input id="em" type="email" placeholder="naam@voorbeeld.nl" required></label><button class="b1 full">Uitnodiging versturen</button></form><div id="res"></div><p style="font-size:13px;color:var(--muted);margin:16px 0 0">Je mailprogramma opent met de uitnodiging al ingevuld. Samen dezelfde lijst bijhouden kan later, daarvoor is een online database nodig.</p></div>`};
+/* Pagina: familie en familie-instellingen */
+
+V.familieStart = function() {
+  return `
+    <div class="auth">
+      <h1 style="margin:0;font-size:36px;letter-spacing:-.03em">
+        Welkom bij Thuisinventaris
+      </h1>
+
+      <div class="card panel c" style="margin-top:24px;text-align:left">
+        <h3>Je bent nog niet gekoppeld aan een familie</h3>
+
+        <p style="color:var(--muted)">
+          Maak een nieuwe familie aan of word lid van een bestaande familie
+          via een uitnodigingslink.
+        </p>
+
+        <div class="note">
+          De mogelijkheden worden hier beschikbaar zodra de familie-instellingen
+          zijn ingericht.
+        </div>
+      </div>
+    </div>
+  `;
+};
+
+V.familie = function() {
+  return `
+    <div class="top">
+      <h1>Familie</h1>
+      <p>Beheer je familie en de gedeelde inventaris.</p>
+    </div>
+
+    <div class="card panel c" style="margin-top:24px">
+      <p>De familie-instellingen worden voorbereid.</p>
+    </div>
+  `;
+};
