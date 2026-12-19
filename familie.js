@@ -1,6 +1,9 @@
+
 /* Pagina: familie en familie-instellingen */
 
 V.familieStart = function() {
+  const invite = new URLSearchParams(location.search).get("invite");
+
   return `
     <div class="auth">
       <h1 style="margin:0;font-size:36px;letter-spacing:-.03em">
@@ -15,10 +18,18 @@ V.familieStart = function() {
           via een uitnodigingslink.
         </p>
 
-        <div class="note">
-          De mogelijkheden worden hier beschikbaar zodra de familie-instellingen
-          zijn ingericht.
-        </div>
+        ${invite ? `
+          <div class="note">
+            Je hebt een uitnodigingslink geopend. Je kunt hieronder lid worden.
+          </div>
+          <button class="b1 full" data-a="joinfam">
+            Lid worden van familie
+          </button>
+        ` : ""}
+
+        <button class="b1 full" style="margin-top:12px" data-a="createfam">
+          Nieuwe familie aanmaken
+        </button>
       </div>
     </div>
   `;
@@ -32,7 +43,7 @@ V.familie = function() {
     </div>
 
     <div class="card panel c" style="margin-top:24px">
-      <p>De familie-instellingen worden voorbereid.</p>
+      <p>De familie-instellingen worden verder ingericht.</p>
     </div>
   `;
 };
