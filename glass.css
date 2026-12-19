@@ -427,3 +427,16 @@ button.theme-switch:focus-visible {
     transition: none !important;
   }
 }
+
+/* Apple switch: zon geel, maan wit */
+button.theme-switch .sun {
+  color: #f5bd45 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px rgba(245,189,69,.35));
+}
+
+button.theme-switch .moon {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 1px 3px rgba(80,100,130,.35));
+}
