@@ -1,0 +1,18 @@
+/* Start de app: luister naar in- en uitloggen en laad de gegevens */
+let recover = false;
+async function onAuth(ev, s) {
+  if (ev === "PASSWORD_RECOVERY") recover = true;
+  if (s && /[?&]code=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
+  if (s && s.user) {
+    if (uid !== s.user.id) {
+      uid = s.user.id; user = s.user.email; busy = true; render();
+      try { await loadAll(); } catch (x) { oops(x, "Gegevens laden lukt niet. Ververs de pagina."); }
+      busy = false; render();
+    }
+    if (recover && !busy) { recover = false; A.pw(); }
+  } else if (ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") {
+    clearState(); busy = false; if (ev === "SIGNED_OUT") location.hash = "#spullen"; render();
+  }
+}
+if (sb) sb.auth.onAuthStateChange((ev, s) => { setTimeout(() => onAuth(ev, s), 0); });
+render();
