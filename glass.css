@@ -145,3 +145,158 @@ label input:focus,label select:focus,.search:focus{outline:none;border-color:var
   color: #1d3553;
   stroke: #1d3553;
 }
+
+/* =========================================
+   APPLE LIQUID GLASS – LIGHT THEME
+   ========================================= */
+
+:root:not([data-theme="dark"]) {
+  --bg: #eef1f5;
+  --surface: rgba(255,255,255,.78);
+  --text: #20242c;
+  --muted: #777f8c;
+  --line: rgba(45,60,85,.09);
+  --blue: #287bd8;
+  --blue2: #438fe5;
+  --glass: rgba(255,255,255,.64);
+
+  --g-fill: rgba(255,255,255,.48);
+  --g-hover: rgba(255,255,255,.72);
+  --g-card: rgba(255,255,255,.72);
+  --g-bd: rgba(255,255,255,.78);
+
+  --tab-on: rgba(50,125,210,.12);
+  --b1-a: #5b9fe8;
+  --b1-b: #347bc9;
+
+  --drop:
+    0 12px 35px rgba(35,50,75,.075),
+    0 2px 8px rgba(35,50,75,.035);
+}
+
+/* Achtergrond */
+:root:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(190,215,245,.32), transparent 48%),
+    radial-gradient(ellipse at 90% 100%, rgba(215,225,240,.42), transparent 45%),
+    #eef1f5;
+}
+
+/* Bovenbalk */
+:root:not([data-theme="dark"]) .nav {
+  background: rgba(246,248,251,.78) !important;
+  border-bottom: 1px solid rgba(255,255,255,.8);
+  box-shadow: 0 4px 20px rgba(40,55,80,.035);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+/* Onderste navigatie */
+:root:not([data-theme="dark"]) .tabs {
+  background: rgba(248,250,253,.82) !important;
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 8px 28px rgba(35,50,75,.09);
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px) saturate(170%);
+}
+
+/* Kaarten */
+:root:not([data-theme="dark"]) .card {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 8px 28px rgba(35,50,75,.055);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* Primaire knoppen */
+:root:not([data-theme="dark"]) .b1 {
+  background: linear-gradient(145deg,#5b9fe8,#347bc9) !important;
+  color: white !important;
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 4px 12px rgba(52,123,201,.18);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+:root:not([data-theme="dark"]) .b1:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(52,123,201,.24);
+}
+
+/* Tekst en pictogrammen */
+:root:not([data-theme="dark"]) .brand,
+:root:not([data-theme="dark"]) .nav .gear {
+  color: #26384f;
+}
+
+/* =========================================
+   GLASS THEME SWITCH
+   ========================================= */
+
+button[data-a="theme"] {
+  position: relative;
+  isolation: isolate;
+  min-width: 116px;
+  min-height: 48px;
+  padding: 6px 13px !important;
+  gap: 10px !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  border-radius: 30px !important;
+  background: rgba(255,255,255,.48) !important;
+  color: #34445a !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,.95),
+    0 5px 16px rgba(35,50,75,.09);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  transition:
+    transform .3s cubic-bezier(.2,.8,.2,1),
+    box-shadow .3s ease,
+    background .3s ease;
+  overflow: hidden;
+}
+
+button[data-a="theme"]::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,.72),
+    rgba(255,255,255,.16)
+  );
+  z-index: -1;
+}
+
+button[data-a="theme"]:hover {
+  transform: translateY(-2px) scale(1.035);
+  background: rgba(255,255,255,.78) !important;
+  box-shadow:
+    inset 0 1px 2px white,
+    0 9px 24px rgba(45,90,145,.14);
+}
+
+button[data-a="theme"]:active {
+  transform: scale(.96);
+}
+
+button[data-a="theme"] span:first-child {
+  font-size: 19px !important;
+  filter: drop-shadow(0 1px 2px rgba(30,50,80,.12));
+}
+
+button[data-a="theme"] span:last-child {
+  font-weight: 600;
+  letter-spacing: -.2px;
+}
+
+/* Donkere modus behoudt zijn eigen kleuren */
+:root[data-theme="dark"] button[data-a="theme"] {
+  background: rgba(35,48,68,.72) !important;
+  color: #f5f7fb !important;
+  border-color: rgba(255,255,255,.13) !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.2);
+}
