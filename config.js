@@ -3,6 +3,6 @@
    de beveiliging zit in de database (supabase/schema.sql).
    Zet hier NOOIT de "service_role" sleutel neer. */
 window.THUIS_CONFIG = {
-  url: "https://JOUW-PROJECT.supabase.co",
-  key: "JOUW-ANON-SLEUTEL"
+  url: "https://xdkuazbgdusguhutgiro.supabase.co",
+  key: "sb_publishable_B6auLAKHT4lE-6Rp9nlsdw_X9g9e-d-"
 };
