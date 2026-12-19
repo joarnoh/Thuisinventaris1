@@ -25,9 +25,11 @@ async function onAuth(ev, s) {
 
       busy = false;
 
-      if (!location.hash) {
-        location.hash = "#spullen";
-      }
+      if (!hasFamily) {
+  location.hash = "#familie-start";
+} else if (!location.hash || location.hash === "#familie-start") {
+  location.hash = "#spullen";
+}
 
       render();
     }
