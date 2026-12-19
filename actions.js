@@ -123,6 +123,36 @@ const A = {
     }
   },
 
+  
+  async invite() {
+    const b = document.querySelector('[data-a="invite"]');
+    if (b) b.disabled = true;
+
+    try {
+      const result = await dbCreateInviteLink();
+
+      if (result.error) {
+        oops(result.error);
+        return;
+      }
+
+      const link = location.origin + location.pathname +
+        "?invite=" + encodeURIComponent(result.token);
+
+      try {
+        await navigator.clipboard.writeText(link);
+        toast("Uitnodigingslink gekopieerd.");
+      } catch {
+        window.prompt("Kopieer deze uitnodigingslink:", link);
+      }
+    } catch (error) {
+      oops(error);
+    } finally {
+      render();
+    }
+  },
+
+
   add() {
     if (!locs.length) {
       toast("Maak eerst een locatie aan.");
