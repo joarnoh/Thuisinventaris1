@@ -1,20 +1,25 @@
 
 /* Pagina tonen, tabbalk bijwerken en zoeken */
 
-function render() {
+ffunction render() {
   const h = location.hash.slice(1);
   const r = V[h] ? h : "spullen";
 
   document.body.classList.toggle("out", !user);
+  document.body.classList.toggle("nofamily", !!user && !hasFamily);
 
-  $("#app").innerHTML = busy
-    ? '<div class="empty" style="margin-top:80px">Laden…</div>'
+  const page = !hasFamily && user
+    ? V.familieStart()
     : user
       ? V[r]()
       : loginV();
 
+  $("#app").innerHTML = busy
+    ? '<div class="empty" style="margin-top:80px">Laden…</div>'
+    : page;
+
   document.querySelectorAll(".tabs a").forEach(a => {
-    if (a.hash === "#" + r && user) {
+    if (a.hash === "#" + r && user && hasFamily) {
       a.setAttribute("aria-current", "page");
     } else {
       a.removeAttribute("aria-current");
