@@ -24,7 +24,12 @@ const oops = (e, m = "Er ging iets mis. Probeer het opnieuw.") => {
   return false;
 };
 
-const back = () => location.origin + location.pathname;
+const back = () => {
+  const invite = new URLSearchParams(location.search).get("invite");
+
+  return location.origin + location.pathname +
+    (invite ? "?invite=" + encodeURIComponent(invite) : "");
+};
 
 const auth = {
   signUp: (email, password, captchaToken) =>
@@ -84,7 +89,7 @@ async function loadAll() {
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
     sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id").eq("household_id", hh).order("created_at"),
     sb.from("profiles").select("*").maybeSingle(),
-    sb.from("invitations").select("id,email").eq("household_id", hh).order("created_at")
+    sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at")
   ]);
 
   for (const r of [l, i, p, v]) {
@@ -218,16 +223,19 @@ async function dbSaveProfile(o) {
   return r.error;
 }
 
-async function dbInvite(email) {
-  const r = await sb.from("invitations")
-    .insert({ household_id: hh, email })
-    .select("id,email")
-    .single();
+async function dbCreateInviteLink() {
+  const r = await sb.rpc("create_invitation_link", {
+    p_household_id: hh
+  });
 
-  if (r.error) return r.error;
+  if (r.error) return { error: r.error };
 
-  invs.push(r.data);
-  return null;
+  await loadAll();
+
+  return {
+    token: r.data,
+    error: null
+  };
 }
 
 async function dbDelInvite(id) {
