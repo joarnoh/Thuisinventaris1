@@ -36,14 +36,62 @@ V.familieStart = function() {
 };
 
 V.familie = function() {
+  const uitnodigingen = invs.map(v => {
+    const gebruikt = !!v.used_at;
+    const verlopen = v.expires_at &&
+      new Date(v.expires_at).getTime() < Date.now();
+
+    const status = gebruikt
+      ? "Gebruikt"
+      : verlopen
+        ? "Verlopen"
+        : "Actief";
+
+    const datum = v.expires_at
+      ? new Date(v.expires_at).toLocaleDateString("nl-NL")
+      : "Onbekend";
+
+    return `
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="flex:1;min-width:0">
+          <strong>${E(v.email || "Uitnodiging")}</strong>
+          <div style="font-size:13px;color:var(--muted)">
+            ${status} · Verloopt: ${datum}
+          </div>
+        </div>
+        <button class="tx red" data-a="rminv" data-id="${E(v.id)}">
+          Intrekken
+        </button>
+      </div>
+    `;
+  }).join("");
+
   return `
     <div class="top">
       <h1>Familie</h1>
-      <p>Beheer je familie en de gedeelde inventaris.</p>
+      <p>Beheer de uitnodigingen voor je gedeelde inventaris.</p>
     </div>
 
-    <div class="card panel c" style="margin-top:24px">
-      <p>De familie-instellingen worden verder ingericht.</p>
+    <h2 class="s">Leden uitnodigen</h2>
+
+    <div class="card panel c">
+      <p style="color:var(--muted)">
+        Maak een persoonlijke uitnodigingslink aan om iemand aan je
+        familie toe te voegen.
+      </p>
+      <button class="b1 full" data-a="invite">
+        Uitnodigingslink aanmaken
+      </button>
+    </div>
+
+    <h2 class="s">Uitnodigingen</h2>
+
+    <div class="card panel">
+      ${uitnodigingen || `
+        <div class="empty">
+          Er zijn nog geen uitnodigingen.
+        </div>
+      `}
     </div>
   `;
 };
