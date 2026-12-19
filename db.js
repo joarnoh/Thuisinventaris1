@@ -246,3 +246,22 @@ async function dbDelInvite(id) {
   invs = invs.filter(v => v.id !== id);
   return null;
 }
+async function dbCreateHousehold() {
+  const r = await sb.rpc("create_household");
+
+  if (r.error) return r.error;
+
+  await loadAll();
+  return null;
+}
+
+async function dbAcceptInvite(token) {
+  const r = await sb.rpc("accept_invitation_link", {
+    p_token: token
+  });
+
+  if (r.error) return r.error;
+
+  await loadAll();
+  return null;
+}
