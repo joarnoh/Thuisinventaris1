@@ -1,0 +1,2 @@
+/* Pagina: scan */
+V.scan=function(){return`<div class="top"><h1>Scan QR</h1><p>Vind een voorwerp via de QR-code.</p></div><div class="card panel" style="margin-top:24px"><p style="margin-top:0;color:var(--muted)">Typ de code die op het label staat. Camera-scannen kan later worden gekoppeld.</p><form id="scn"><label>QR-code<input id="qr" placeholder="Bijvoorbeeld QR2" required></label><button class="b1 full">Zoeken</button></form><div id="res"></div></div>`};
