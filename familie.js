@@ -36,6 +36,7 @@ V.familieStart = function() {
 };
 
 V.familie = function() {
+  const invite = new URLSearchParams(location.search).get("invite");
   const uitnodigingen = invs.map(v => {
     const gebruikt = !!v.used_at;
     const verlopen = v.expires_at &&
@@ -71,6 +72,16 @@ V.familie = function() {
       <h1>Familie</h1>
       <p>Beheer de uitnodigingen voor je gedeelde inventaris.</p>
     </div>
+
+        ${invite ? `
+      <div class="card panel c" style="margin-bottom:20px">
+        <h2>Je bent uitgenodigd!</h2>
+        <p>Je hebt een uitnodiging ontvangen om lid te worden van een familie.</p>
+        <button class="b1 full" data-a="joinfam">
+          Uitnodiging accepteren
+        </button>
+      </div>
+    ` : ""}
 
     <h2 class="s">Leden uitnodigen</h2>
 
