@@ -59,9 +59,6 @@ const auth = {
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
 
-  const invite = await sb.rpc("accept_invites");
-  if (invite.error) throw invite.error;
-
   const m = await sb
     .from("members")
     .select("household_id")
