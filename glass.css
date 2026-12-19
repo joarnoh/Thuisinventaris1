@@ -101,3 +101,47 @@ label input:focus,label select:focus,.search:focus{outline:none;border-color:var
 .toast{background:var(--g-card);color:var(--text);border:1px solid var(--g-bd);box-shadow:var(--rim),var(--drop);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.b1:hover,.b2:hover,.tx:hover,.stat:hover,.loc:hover,.nav a:hover{transform:none}}
+/* Verbeterd contrast voor het lichte thema */
+
+:root:not([data-theme="dark"]) {
+  --g-fill: rgba(255,255,255,.88);
+  --g-hover: rgba(230,240,255,.95);
+  --g-card: rgba(255,255,255,.96);
+  --g-bd: rgba(30,60,100,.14);
+  --tab-on: rgba(0,113,227,.16);
+  --b1-a: #2997ff;
+  --b1-b: #0066cc;
+}
+
+/* Bovenbalk */
+:root:not([data-theme="dark"]) .nav {
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid rgba(30,60,100,.12);
+}
+
+/* Tabbalk */
+:root:not([data-theme="dark"]) .tabs {
+  background: rgba(255,255,255,.96);
+  border-color: rgba(30,60,100,.16);
+}
+
+/* Kaarten */
+:root:not([data-theme="dark"]) .card {
+  background-color: rgba(255,255,255,.96);
+  border-color: rgba(30,60,100,.12);
+  box-shadow: 0 5px 20px rgba(30,60,100,.09);
+}
+
+/* Knoppen */
+:root:not([data-theme="dark"]) .b1 {
+  background: linear-gradient(180deg,#2997ff,#0066cc);
+  color: #fff;
+  text-shadow: none;
+}
+
+/* Tekst en pictogrammen */
+:root:not([data-theme="dark"]) .brand,
+:root:not([data-theme="dark"]) .nav .gear {
+  color: #1d3553;
+  stroke: #1d3553;
+}
