@@ -2,6 +2,16 @@
 const done = msg => e => e ? oops(e) : (render(), toast(msg));
 const A = {
   sw() { reg = !reg; render(); },
+  theme() {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+
+  try {
+    localStorage.setItem("thuisinventaris-theme", dark ? "dark" : "light");
+  } catch {}
+
+  render();
+},
   forgot() { sheet("Wachtwoord vergeten", "We sturen een link om een nieuw wachtwoord in te stellen.", [{ n: "e", l: "E-mailadres", t: "email", r: 1 }], "Link versturen",
     d => { auth.reset(d.e.trim()).then(() => toast("Als dit e-mailadres bekend is, is er een link verstuurd.")); }); },
   out() { sheet("Uitloggen?", "Weet je zeker dat je wilt uitloggen?", [], "Uitloggen", () => { auth.signOut(); }); },
