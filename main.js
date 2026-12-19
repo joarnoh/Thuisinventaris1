@@ -25,11 +25,15 @@ async function onAuth(ev, s) {
 
       busy = false;
 
-      if (!hasFamily) {
-  location.hash = "#familie-start";
-} else if (!location.hash || location.hash === "#familie-start") {
-  location.hash = "#spullen";
-}
+           const invite = new URLSearchParams(location.search).get("invite");
+
+      if (invite) {
+        location.hash = "#familie";
+      } else if (!hasFamily) {
+        location.hash = "#familie-start";
+      } else if (!location.hash || location.hash === "#familie-start") {
+        location.hash = "#spullen";
+      }
 
       render();
     }
