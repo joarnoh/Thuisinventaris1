@@ -7,7 +7,16 @@ button,input,select{font:inherit;color:inherit}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);z-index:10}
 .g{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;border-bottom:1px solid var(--line)}
-.nav div{max-width:980px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;justify-content:space-between}
+.nav div{
+  width:100%;
+  max-width:1400px;
+  margin:0 auto;
+  padding:0 32px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
 .brand{font-size:17px;font-weight:600;letter-spacing:-.022em}
 .nav .gear{width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:980px;margin:0 auto;padding:0 22px 140px}
