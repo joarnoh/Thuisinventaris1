@@ -86,9 +86,11 @@ function renderPriceResearchLinks(form) {
   const parts = ["name", "brand", "model"].map(function (key) {
     return String(form.elements[key] && form.elements[key].value || "").trim();
   }).filter(Boolean);
-  const query = encodeURIComponent(parts.join(" ") || getLivePriceCode(form) || "product");
-  return '<div class="price-research-links"><strong>Zelf actuele prijzen vergelijken</strong>' +
-    '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a>' +
+  const code = getLivePriceCode(form);
+  const searchTerms = parts.concat(code ? [code] : []);
+  const query = encodeURIComponent(searchTerms.join(" ") || "product");
+  return '<div class="price-research-links"><strong>Prijs niet automatisch gevonden? Bekijk actuele winkelprijzen</strong>' +
+    '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping – prijzen bekijken ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Akieskeurig.nl+' + query + '" target="_blank" rel="noopener noreferrer">Kieskeurig ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Atweakers.net%2Fpricewatch+' + query + '" target="_blank" rel="noopener noreferrer">Tweakers Pricewatch ↗</a>' +
     '<p>Dit zijn zoekresultaten om zelf te controleren, geen gekoppelde prijs-API. Een tweedehandswaarde wordt niet automatisch berekend.</p></div>';
@@ -344,7 +346,7 @@ function openItemEditor(item){
     '<div>'+input("serial_number","Serienummer",i.serial_number)+'</div>'+
     '<div>'+input("quantity","Aantal",i.quantity||1,"number",'min="1" max="9999" step="1" required')+'</div>'+
     '<div><label>Opslaglocatie<select name="location">'+opts+'</select></label></div>'+
-    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":Number(i.estimated_value).toFixed(2).replace(".",","),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Prijs online inschatten</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
+    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":Number(i.estimated_value).toFixed(2).replace(".",","),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Prijs via databronnen zoeken</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
     '<div>'+input("expiry","Houdbaar tot",i.expiry,"date")+'</div>'+
     '<div class="wide lookup-row">'+input("ean","EAN / barcode",i.ean,"text",'inputmode="numeric" maxlength="14"')+'<button type="button" class="b2" data-lookup="ean">EAN opzoeken</button></div>'+
     '<div class="wide lookup-row">'+input("isbn","ISBN",i.isbn,"text",'maxlength="17"')+'<button type="button" class="b2" data-lookup="isbn">Boek opzoeken</button></div>'+
@@ -565,7 +567,7 @@ document.addEventListener("click",async function(e){
       await estimateItemValue(form);
     }finally{
       estimateButton.disabled=false;
-      estimateButton.textContent="Prijs online inschatten";
+      estimateButton.textContent="Prijs via databronnen zoeken";
     }
     return;
   }
