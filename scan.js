@@ -14,7 +14,7 @@ V.scan = function () {
     <div class="card panel" style="margin-top:24px">
       <div class="qr-camera-only">
         <p style="margin-top:0;color:var(--muted)">
-          Gebruik de achtercamera. Houd de streepjescode recht, scherp en volledig binnen het scanvlak.
+          Gebruik de achtercamera. Houd de hele barcode in beeld, met wat ruimte links en rechts. Tik eventueel op de barcode om scherp te stellen.
         </p>
 
         <div id="qr-reader" style="width:100%;overflow:hidden;border-radius:16px"></div>
@@ -200,15 +200,15 @@ document.addEventListener("click", async e => {
     await scanner.start(
       { facingMode: "environment" },
       {
-        fps: 15,
+        // Gebruik het volledige camerabeeld: lange 1D-streepjescodes
+        // worden vaak niet herkend wanneer ze door een klein qrbox worden afgesneden.
+        fps: 20,
         disableFlip: false,
-        qrbox: function(viewfinderWidth, viewfinderHeight) {
-          const width = Math.floor(viewfinderWidth * 0.94);
-          const height = Math.max(90, Math.min(
-            Math.floor(viewfinderHeight * 0.42),
-            Math.floor(width * 0.38)
-          ));
-          return { width: width, height: height };
+        aspectRatio: 1.777778,
+        videoConstraints: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
         }
       },
       async decodedText => {
