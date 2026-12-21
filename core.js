@@ -51,6 +51,7 @@ function clearState() {
   locId = {};
   pf = {};
   invs = [];
+  manuals = [];
 
   q = "";
   pe = false;
