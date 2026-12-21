@@ -1,4 +1,3 @@
-
 /* Pagina: familie en familie-instellingen */
 
 V.familieStart = function() {
@@ -67,13 +66,36 @@ V.familie = function() {
     `;
   }).join("");
 
+  const verlaten = familyRole === "owner"
+    ? `
+      <div class="card panel c">
+        <strong>Familie verlaten</strong>
+        <p style="color:var(--muted)">
+          Je bent eigenaar. Draag eerst het eigenaarschap over voordat je de familie kunt verlaten.
+          Zo blijft de familie beheerd en gaat de inventaris niet verloren.
+        </p>
+      </div>
+    `
+    : `
+      <div class="card panel c">
+        <p style="color:var(--muted)">
+          Je kunt deze familie verlaten. De familie en de inventaris blijven bestaan
+          voor de overige leden. Je verliest zelf daarna de toegang tot deze inventaris.
+        </p>
+        <button class="b1 full" data-a="leavefam"
+          style="background:var(--danger,#c62828);color:white">
+          Familie verlaten
+        </button>
+      </div>
+    `;
+
   return `
     <div class="top">
       <h1>Familie</h1>
       <p>Beheer de uitnodigingen voor je gedeelde inventaris.</p>
     </div>
 
-        ${invite ? `
+    ${invite ? `
       <div class="card panel c" style="margin-bottom:20px">
         <h2>Je bent uitgenodigd!</h2>
         <p>Je hebt een uitnodiging ontvangen om lid te worden van een familie.</p>
@@ -104,5 +126,8 @@ V.familie = function() {
         </div>
       `}
     </div>
+
+    <h2 class="s">Familiebeheer</h2>
+    ${verlaten}
   `;
 };
