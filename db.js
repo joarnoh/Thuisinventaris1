@@ -63,15 +63,15 @@ const auth = {
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
 
-  const m = await sb
+  const memberResult = await sb
     .from("members")
     .select("household_id,role")
     .eq("user_id", uid)
     .maybeSingle();
 
-  if (m.error) throw m.error;
+  if (memberResult.error) throw memberResult.error;
 
-  if (!m.data) {
+  if (!memberResult.data) {
     hh = null;
     hasFamily = false;
     familyRole = null;
@@ -83,11 +83,11 @@ async function loadAll() {
     return;
   }
 
-  hh = m.data.household_id;
+  hh = memberResult.data.household_id;
   hasFamily = true;
-  familyRole = m.data.role || null;
+  familyRole = memberResult.data.role || null;
 
-  const [l, i, p, v, m] = await Promise.all([
+  const [l, i, p, v, manualResult] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
     sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
     sb.from("profiles").select("*").maybeSingle(),
@@ -95,7 +95,7 @@ async function loadAll() {
     sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").eq("household_id", hh).order("created_at", { ascending: false })
   ]);
 
-  for (const r of [l, i, p, v, m]) {
+  for (const r of [l, i, p, v, manualResult]) {
     if (r.error) throw r.error;
   }
 
@@ -124,7 +124,7 @@ async function loadAll() {
     estimated_value: x.estimated_value === null ? null : Number(x.estimated_value)
   }));
 
-  manuals = m.data || [];
+  manuals = manualResult.data || [];
 
   const d = p.data || {};
 
