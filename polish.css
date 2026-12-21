@@ -414,3 +414,7 @@ main{
   .family-invite-row>.b1{width:auto!important;max-width:100%;white-space:normal}
   .tabs{min-width:min(360px,calc(100% - 24px))!important}
 }
+
+/* De actieve tab wordt door de schuivende lens gemarkeerd. */
+.tabs a[aria-current]{background:transparent!important;color:var(--text)!important;border-color:transparent!important}
+.tabs .lens{z-index:0!important}
