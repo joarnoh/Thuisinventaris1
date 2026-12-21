@@ -16,15 +16,50 @@ const A = {
   },
 
   forgot() {
-    sheet("Wachtwoord vergeten", "We sturen een link om een nieuw wachtwoord in te stellen.",
+    sheet(
+      "Wachtwoord vergeten",
+      "Vul je e-mailadres in. Als het adres bij een account hoort, ontvang je een herstel-link.",
       [{ n: "e", l: "E-mailadres", t: "email", r: 1 }],
       "Link versturen",
       d => {
-        auth.reset(d.e.trim()).then(() =>
-          toast("Als dit e-mailadres bekend is, is er een link verstuurd.")
-        );
-      }
+        const token = turnstileToken;
+        if (!token) {
+          toast("Voltooi eerst de Cloudflare-controle.");
+          return false;
+        }
+
+        const button = document.querySelector("#shw .b1");
+        if (button) button.disabled = true;
+
+        auth.reset(d.e.trim().toLowerCase(), token).then(result => {
+          resetTurnstile();
+
+          if (result.error) {
+            if (button) button.disabled = false;
+            const limited = result.error.status === 429 ||
+              /rate.?limit|too many requests/i.test(
+                String(result.error.code || "") + " " + String(result.error.message || "")
+              );
+            toast(limited
+              ? "Te veel verzoeken. Wacht enkele minuten en probeer opnieuw."
+              : "De herstel-aanvraag kon niet worden verwerkt. Probeer het later opnieuw.");
+            return;
+          }
+
+          closeSheet();
+          toast("Als dit e-mailadres bekend is, is er een herstel-link verstuurd.");
+        }).catch(() => {
+          resetTurnstile();
+          if (button) button.disabled = false;
+          toast("De herstel-aanvraag kon niet worden verwerkt. Probeer het later opnieuw.");
+        });
+
+        return false;
+      },
+      '<div id="forgot-turnstile-container" style="margin:14px 0"></div>'
     );
+
+    mountTurnstile("forgot-turnstile-container");
   },
 
   out() {
