@@ -1,33 +1,63 @@
-
 /* Pagina: inloggen en account maken */
 
 let turnstileWidgetId = null;
 let turnstileToken = "";
+let turnstileLoadListenerAttached = false;
+let turnstilePendingTargetId = "turnstile-container";
+let turnstileMountSequence = 0;
 
 function mountTurnstile(targetId = "turnstile-container") {
   const el = document.getElementById(targetId);
+  if (!el || !window.THUIS_CONFIG?.turnstileSiteKey) return;
 
-  if (!el || !window.turnstile || !window.THUIS_CONFIG?.turnstileSiteKey) return;
+  turnstilePendingTargetId = targetId;
+  const sequence = ++turnstileMountSequence;
 
-  if (turnstileWidgetId !== null) {
-    try {
-      window.turnstile.remove(turnstileWidgetId);
-    } catch {}
+  if (!window.turnstile) {
+    const script = document.querySelector(
+      'script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]'
+    );
+
+    if (script && !turnstileLoadListenerAttached) {
+      turnstileLoadListenerAttached = true;
+      script.addEventListener("load", () => {
+        turnstileLoadListenerAttached = false;
+        mountTurnstile(turnstilePendingTargetId);
+      }, { once: true });
+      script.addEventListener("error", () => {
+        turnstileLoadListenerAttached = false;
+      }, { once: true });
+    }
+    return;
   }
 
-  turnstileToken = "";
+  window.turnstile.ready(() => {
+    if (sequence !== turnstileMountSequence) return;
 
-  turnstileWidgetId = window.turnstile.render(el, {
-    sitekey: window.THUIS_CONFIG.turnstileSiteKey,
-    callback: token => {
-      turnstileToken = token;
-    },
-    "expired-callback": () => {
-      turnstileToken = "";
-    },
-    "error-callback": () => {
-      turnstileToken = "";
+    const target = document.getElementById(targetId);
+    if (!target) return;
+
+    if (turnstileWidgetId !== null) {
+      try {
+        window.turnstile.remove(turnstileWidgetId);
+      } catch {}
+      turnstileWidgetId = null;
     }
+
+    turnstileToken = "";
+
+    turnstileWidgetId = window.turnstile.render(target, {
+      sitekey: window.THUIS_CONFIG.turnstileSiteKey,
+      callback: token => {
+        turnstileToken = token;
+      },
+      "expired-callback": () => {
+        turnstileToken = "";
+      },
+      "error-callback": () => {
+        turnstileToken = "";
+      }
+    });
   });
 }
 
@@ -35,7 +65,11 @@ function resetTurnstile() {
   turnstileToken = "";
 
   if (window.turnstile && turnstileWidgetId !== null) {
-    window.turnstile.reset(turnstileWidgetId);
+    try {
+      window.turnstile.reset(turnstileWidgetId);
+    } catch {
+      turnstileWidgetId = null;
+    }
   }
 }
 
