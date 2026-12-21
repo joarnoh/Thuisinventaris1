@@ -139,7 +139,7 @@ A["detail-close"]=function(){closeSheet();};
 A.edit=function(id){const i=items.find(function(x){return x.id===id;});if(i)openItemEditor(i);};
 A.move=function(id){openMoveEditor(id);};
 A.manuals=function(id){
-  if(id)sessionStorage.setItem("thuisinventaris-manual-item",id);
+  try{if(id)sessionStorage.setItem("thuisinventaris-manual-item",id);}catch(e){}
   location.hash="#handleidingen";
 };
 A.export=function(){
@@ -190,9 +190,12 @@ V.handleidingen=function(){
 };
 
 A.openManual=async function(id){
+  const tab=window.open("about:blank","_blank");
+  if(tab)tab.opener=null;
   const result=await dbManualUrl(id);
-  if(result.error||!result.url){oops(result.error||new Error("Geen downloadlink ontvangen."),"Handleiding openen lukt niet.");return;}
-  window.open(result.url,"_blank","noopener,noreferrer");
+  if(result.error||!result.url){if(tab)tab.close();oops(result.error||new Error("Geen downloadlink ontvangen."),"Handleiding openen lukt niet.");return;}
+  if(tab)tab.location.href=result.url;
+  else location.href=result.url;
 };
 A.deleteManual=function(id){
   if(!confirm("Weet je zeker dat je deze handleiding wilt verwijderen?"))return;
@@ -251,3 +254,20 @@ document.addEventListener("submit",async function(e){
   }
 });
 
+
+const originalDeleteItem=A.del;
+A.del=function(id){
+  const attached=manuals.filter(function(m){return m.item_id===id;});
+  if(!attached.length){originalDeleteItem(id);return;}
+  const item=items.find(function(i){return i.id===id;});
+  if(!confirm("Bij dit voorwerp horen "+attached.length+" handleiding(en). Als je het voorwerp verwijdert, worden deze bestanden ook verwijderd. Doorgaan?"))return;
+  (async function(){
+    for(const manual of attached){
+      const error=await dbDeleteManual(manual.id);
+      if(error){oops(error,"De handleidingen konden niet allemaal worden verwijderd. Het voorwerp is behouden.");return;}
+    }
+    const error=await dbDelItem(id);
+    if(error){oops(error);return;}
+    render();toast("Voorwerp en bijbehorende handleidingen verwijderd.");
+  })();
+};
