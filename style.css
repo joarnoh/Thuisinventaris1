@@ -144,3 +144,10 @@ body.nofamily .tabs,body.nofamily .gear{display:none}
  #print-area th{background:#eee}
  #print-area .print-total{margin-top:5mm;font-weight:bold}
 }
+
+
+/* Externe vergelijkingsbronnen: handmatige controle, geen API-prijsdata. */
+.price-research-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:12px 0;padding:12px 0;border-top:1px solid var(--line)}
+.price-research-links strong{flex-basis:100%;font-size:13px}
+.price-research-links a{color:var(--text);font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.price-research-links p{flex-basis:100%;margin:0;color:var(--muted);font-size:11px;line-height:1.4}
