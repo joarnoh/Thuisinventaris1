@@ -1,6 +1,28 @@
 /* Uitbreidingen: eigenschappen, EAN/ISBN, handleidingen en export. */
 let manuals = [];
 
+list = function(){
+  const term=q.toLowerCase();
+  const results=items.filter(function(i){
+    return [i.name,i.location,i.brand,i.model,i.ean,i.isbn,i.author].join(" ").toLowerCase().includes(term);
+  }).reverse();
+  if(!results.length)return '<div class="card empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
+  return '<div class="card">'+results.map(function(i){
+    const value=i.estimated_value===null||i.estimated_value===undefined?'':'<span class="item-value">'+E(moneyFormat.format(Number(i.estimated_value)))+' per stuk</span>';
+    return '<div class="it"><div class="it-main">'+
+      '<button class="tx" data-a="detail" data-id="'+E(i.id)+'"><strong>'+E(i.name)+'</strong></button>'+
+      '<span class="item-meta">'+E(i.location)+' · '+E(i.quantity)+' stuks · '+E(i.qr)+'</span>'+
+      (i.brand||i.model?'<span class="item-meta">'+E([i.brand,i.model].filter(Boolean).join(" · "))+'</span>':'')+
+      value+(i.loanedTo?'<em>Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+
+      '</div><div class="it-actions">'+
+      '<button class="tx" data-a="edit" data-id="'+E(i.id)+'">Bewerken</button>'+
+      '<button class="tx" data-a="move" data-id="'+E(i.id)+'">Verplaatsen</button>'+
+      '<button class="tx" data-a="loan" data-id="'+E(i.id)+'">'+(i.loanedTo?'Retour':'Uitlenen')+'</button>'+
+      '<button class="tx red" data-a="del" data-id="'+E(i.id)+'">Verwijderen</button>'+
+      '</div></div>';
+  }).join('')+'</div>';
+};
+
 const moneyFormat = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"});
 const itemField = function(label,value){
   if(value===null||value===undefined||value==="") return "";
@@ -151,7 +173,9 @@ A.print=function(){
 };
 
 V.handleidingen=function(){
-  const options=items.map(function(i){return '<option value="'+E(i.id)+'">'+E(i.name)+' · '+E(i.location)+'</option>';}).join("");
+  let selectedItem="";
+  try{selectedItem=sessionStorage.getItem("thuisinventaris-manual-item")||"";sessionStorage.removeItem("thuisinventaris-manual-item");}catch(e){}
+  const options=items.map(function(i){return '<option value="'+E(i.id)+'" '+(i.id===selectedItem?'selected':'')+'>'+E(i.name)+' · '+E(i.location)+'</option>';}).join("");
   const cards=manuals.map(function(m){
     const item=items.find(function(i){return i.id===m.item_id;});
     return '<article class="card manual-card"><div><strong>'+E(m.title)+'</strong><small>'+E(item?item.name:"Voorwerp")+' · '+E(m.file_name)+' · '+E((m.file_size/1024/1024).toFixed(1))+' MB</small></div><div class="manual-card-actions"><button class="tx" data-a="openManual" data-id="'+E(m.id)+'">Openen</button><button class="tx red" data-a="deleteManual" data-id="'+E(m.id)+'">Verwijderen</button></div></article>';
