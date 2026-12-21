@@ -32,6 +32,262 @@ const itemValue = function(value){
   return value===null||value===undefined||value==="" ? "Niet ingevuld" : moneyFormat.format(Number(value));
 };
 
+
+/* Indicatieve live prijsindicatie op basis van openbare, recente prijswaarnemingen. */
+const livePriceEstimateCache = new Map();
+const LIVE_PRICE_CACHE_MS = 5 * 60 * 1000;
+const LIVE_PRICE_MAX_AGE_DAYS = 365;
+const OPEN_PRICES_API = "https://prices.openfoodfacts.org/api/v1/prices";
+
+function estimateIsbn10To13(value) {
+  const isbn = String(value || "").replace(/[-\s]/g, "").toUpperCase();
+  if (!/^\d{9}[\dX]$/.test(isbn)) return "";
+  const base = "978" + isbn.slice(0, 9);
+  let sum = 0;
+  for (let index = 0; index < base.length; index += 1) {
+    sum += Number(base[index]) * (index % 2 === 0 ? 1 : 3);
+  }
+  return base + String((10 - (sum % 10)) % 10);
+}
+
+function getLivePriceCode(form) {
+  const ean = String(form.elements.ean && form.elements.ean.value || "")
+    .replace(/[-\s]/g, "").trim();
+  if (/^(?:\d{8}|\d{12,14})$/.test(ean)) return ean;
+
+  const isbn = String(form.elements.isbn && form.elements.isbn.value || "")
+    .replace(/[-\s]/g, "").trim().toUpperCase();
+  if (/^(?:978|979)\d{10}$/.test(isbn)) return isbn;
+  return estimateIsbn10To13(isbn);
+}
+
+function medianOfNumbers(values) {
+  const sorted = values.slice().sort(function (a, b) { return a - b; });
+  if (!sorted.length) return null;
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function formatEstimateDate(value) {
+  if (!value) return "";
+  const date = new Date(String(value).length === 10 ? value + "T12:00:00Z" : value);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("nl-NL");
+}
+
+async function fetchOpenPriceEstimate(code) {
+  const cached = livePriceEstimateCache.get(code);
+  if (cached && Date.now() - cached.fetchedAt < LIVE_PRICE_CACHE_MS) return cached.value;
+
+  const params = new URLSearchParams({
+    product_code: code,
+    order_by: "-date",
+    size: "100",
+    page: "1"
+  });
+  const controller = new AbortController();
+  const timeout = setTimeout(function () { controller.abort(); }, 12000);
+
+  try {
+    const response = await fetch(OPEN_PRICES_API + "?" + params.toString(), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error("Open Prices gaf HTTP " + response.status + ".");
+    const payload = await response.json();
+    if (!payload || !Array.isArray(payload.items)) {
+      throw new Error("De prijsdatabase stuurde een onverwacht antwoord.");
+    }
+
+    const cutoff = Date.now() - LIVE_PRICE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+    const observations = payload.items.map(function (row) {
+      const location = row.location || {};
+      const dateText = row.date ? String(row.date).slice(0, 10) : "";
+      const date = dateText ? new Date(dateText + "T12:00:00Z").getTime() : NaN;
+      const discounted = !!row.price_is_discounted;
+      const regularPrice = Number(row.price_without_discount);
+      const actualPrice = Number(row.price);
+      const amount = discounted && Number.isFinite(regularPrice) && regularPrice > 0
+        ? regularPrice
+        : actualPrice;
+
+      return {
+        amount: amount,
+        currency: String(row.currency || "EUR").toUpperCase(),
+        dateText: dateText,
+        date: date,
+        country: String(location.osm_address_country_code || "").toUpperCase(),
+        discounted: discounted
+      };
+    }).filter(function (row) {
+      return Number.isFinite(row.amount) && row.amount > 0 &&
+        row.currency === "EUR" && Number.isFinite(row.date) &&
+        row.date >= cutoff && row.date <= Date.now() + 24 * 60 * 60 * 1000;
+    });
+
+    if (!observations.length) return null;
+
+    // Prefer Dutch observations when there are enough to form a meaningful sample.
+    const dutch = observations.filter(function (row) { return row.country === "NL"; });
+    const useDutch = dutch.length >= 2;
+    const selected = useDutch ? dutch : observations;
+    const values = selected.map(function (row) { return row.amount; });
+    const latest = selected.reduce(function (current, row) {
+      return !current || row.date > current.date ? row : current;
+    }, null);
+
+    const estimate = {
+      source: "Open Prices",
+      currency: "EUR",
+      median: medianOfNumbers(values),
+      min: Math.min.apply(null, values),
+      max: Math.max.apply(null, values),
+      count: selected.length,
+      latestDate: latest ? latest.dateText : "",
+      scope: useDutch ? "Nederland" : (dutch.length ? "europrijzen uit meerdere landen" : "internationale europrijzen"),
+      dutchCount: dutch.length,
+      totalCount: Number(payload.total) || observations.length,
+      truncated: Number(payload.total) > payload.items.length,
+      discountedCount: selected.filter(function (row) { return row.discounted; }).length,
+      fetchedAt: Date.now()
+    };
+
+    livePriceEstimateCache.set(code, { value: estimate, fetchedAt: Date.now() });
+    return estimate;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchGoogleBooksPriceEstimate(isbn) {
+  if (!/^(?:978|979)\d{10}$/.test(isbn)) return null;
+
+  const url = "https://www.googleapis.com/books/v1/volumes?q=isbn:" +
+    encodeURIComponent(isbn) + "&country=NL&maxResults=5";
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    cache: "no-store"
+  });
+  if (!response.ok) throw new Error("Google Books gaf HTTP " + response.status + ".");
+
+  const payload = await response.json();
+  const entry = (payload.items || []).find(function (candidate) {
+    const identifiers = candidate.volumeInfo && candidate.volumeInfo.industryIdentifiers || [];
+    return identifiers.some(function (identifier) {
+      return String(identifier.identifier || "").replace(/[-\s]/g, "").toUpperCase() === isbn;
+    });
+  });
+  if (!entry || !entry.saleInfo) return null;
+
+  const sale = entry.saleInfo;
+  // Do not mistake an e-book price for the value of a physical book.
+  if (sale.country !== "NL" || sale.saleability !== "FOR_SALE" || sale.isEbook !== false) return null;
+  const price = sale.retailPrice || sale.listPrice;
+  const amount = price && Number(price.amount);
+  if (!price || price.currencyCode !== "EUR" || !Number.isFinite(amount) || amount <= 0) return null;
+
+  return {
+    source: "Google Books",
+    currency: "EUR",
+    median: amount,
+    min: amount,
+    max: amount,
+    count: 1,
+    latestDate: "",
+    scope: "Nederland",
+    title: entry.volumeInfo && entry.volumeInfo.title || "",
+    note: "Google Books geeft één actuele verkoopprijs voor een niet-e-bookuitgave; dit is geen tweedehandsprijs.",
+    fetchedAt: Date.now()
+  };
+}
+
+function renderLivePriceEstimate(form, estimate) {
+  const target = form.querySelector("#price-estimate-results");
+  if (!target) return;
+
+  const confidence = estimate.count === 1
+    ? "Er is maar één prijswaarneming beschikbaar. Zie dit als een ruwe aanwijzing."
+    : estimate.count < 5
+      ? "Er zijn weinig waarnemingen; controleer de bandbreedte."
+      : "De mediaan dempt uitschieters en is daarom geschikter dan alleen de laagste prijs.";
+
+  const latest = estimate.latestDate
+    ? "Laatste prijswaarneming: " + formatEstimateDate(estimate.latestDate) + "."
+    : "Prijsinformatie is tijdens deze opzoeking live opgehaald.";
+
+  const extra = estimate.source === "Open Prices"
+    ? "Prijswaarnemingen: " + estimate.count + " · Gebied: " + estimate.scope +
+      (estimate.dutchCount ? " · Nederlandse waarnemingen: " + estimate.dutchCount : "") +
+      (estimate.truncated ? " · Er zijn meer waarnemingen dan in deze eerste pagina getoond." : "")
+    : estimate.note;
+
+  target.innerHTML =
+    '<div class="price-estimate-card">' +
+      '<div class="price-estimate-heading"><strong>Indicatieve winkelprijs</strong><span>Live gegevens</span></div>' +
+      '<div class="price-estimate-value">' + E(moneyFormat.format(estimate.median)) + '</div>' +
+      '<div class="price-estimate-range">' +
+        '<span><small>Laagste</small><strong>' + E(moneyFormat.format(estimate.min)) + '</strong></span>' +
+        '<span><small>Mediaan</small><strong>' + E(moneyFormat.format(estimate.median)) + '</strong></span>' +
+        '<span><small>Hoogste</small><strong>' + E(moneyFormat.format(estimate.max)) + '</strong></span>' +
+      '</div>' +
+      '<p class="price-estimate-meta">' + E(extra) + '</p>' +
+      '<p class="price-estimate-meta">' + E(latest) + '</p>' +
+      '<p class="price-estimate-note">' + E(confidence) + ' Dit is een winkelprijsindicatie, geen vastgestelde tweedehandswaarde of taxatie.</p>' +
+      '<div class="price-estimate-actions">' +
+        '<a href="https://prices.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Bron: ' + E(estimate.source) + ' ↗</a>' +
+        '<button type="button" class="b1" data-use-live-estimate data-value="' + E(Number(estimate.median).toFixed(2)) + '">Gebruik deze waarde</button>' +
+      '</div>' +
+    '</div>';
+}
+
+async function estimateItemValue(form) {
+  const target = form.querySelector("#price-estimate-results");
+  if (!target) return;
+
+  const code = getLivePriceCode(form);
+  if (!code) {
+    target.innerHTML = '<div class="price-estimate-empty">Vul eerst een geldige EAN- of ISBN-13-code in. De live prijsbron zoekt op de exacte barcode.</div>';
+    return;
+  }
+
+  target.innerHTML = '<div class="price-estimate-loading">Recente prijswaarnemingen ophalen…</div>';
+  let openPricesError = null;
+
+  try {
+    const estimate = await fetchOpenPriceEstimate(code);
+    if (estimate) {
+      renderLivePriceEstimate(form, estimate);
+      return;
+    }
+  } catch (error) {
+    openPricesError = error;
+    console.warn("Open Prices prijsopvraag mislukt:", error);
+  }
+
+  // Google Books is a narrow ISBN fallback; it is never used for ordinary EANs.
+  if (/^(?:978|979)\d{10}$/.test(code)) {
+    try {
+      const bookEstimate = await fetchGoogleBooksPriceEstimate(code);
+      if (bookEstimate) {
+        renderLivePriceEstimate(form, bookEstimate);
+        return;
+      }
+    } catch (error) {
+      console.warn("Google Books prijsopvraag mislukt:", error);
+    }
+  }
+
+  if (openPricesError) {
+    target.innerHTML = '<div class="price-estimate-empty">Live prijsgegevens konden niet worden opgehaald. Controleer je internetverbinding en probeer het opnieuw. Je kunt de waarde ook handmatig invullen.</div>';
+    return;
+  }
+
+  target.innerHTML = '<div class="price-estimate-empty">Geen recente prijswaarnemingen gevonden voor deze barcode. De openbare prijsdatabase bevat niet voor elk product gegevens. Vul de waarde handmatig in of probeer het later opnieuw.</div>';
+}
+
 function openItemEditor(item){
   if(!locs.length){toast("Maak eerst een locatie aan.");location.hash="#locaties";return;}
   const i=item||{};
@@ -47,7 +303,7 @@ function openItemEditor(item){
     '<div>'+input("serial_number","Serienummer",i.serial_number)+'</div>'+
     '<div>'+input("quantity","Aantal",i.quantity||1,"number",'min="1" max="9999" step="1" required')+'</div>'+
     '<div><label>Opslaglocatie<select name="location">'+opts+'</select></label></div>'+
-    '<div>'+input("estimated_value","Geschatte waarde (€)",i.estimated_value,"number",'min="0" max="999999999" step="0.01')+'</div>'+
+    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value,"number",'min="0" max="999999999" step="0.01')+'<button type="button" class="b2" data-estimate-price>Prijs online inschatten</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
     '<div>'+input("expiry","Houdbaar tot",i.expiry,"date")+'</div>'+
     '<div class="wide lookup-row">'+input("ean","EAN / barcode",i.ean,"text",'inputmode="numeric" maxlength="14"')+'<button type="button" class="b2" data-lookup="ean">EAN opzoeken</button></div>'+
     '<div class="wide lookup-row">'+input("isbn","ISBN",i.isbn,"text",'maxlength="17"')+'<button type="button" class="b2" data-lookup="isbn">Boek opzoeken</button></div>'+
@@ -241,6 +497,38 @@ A.deleteManual=function(id){
 };
 
 document.addEventListener("click",async function(e){
+  const useEstimate=e.target.closest("[data-use-live-estimate]");
+  if(useEstimate){
+    const form=useEstimate.closest("#item-editor");
+    const amount=Number(useEstimate.dataset.value);
+    if(form&&Number.isFinite(amount)&&amount>0){
+      form.elements.estimated_value.value=amount.toFixed(2);
+      const result=form.querySelector("#price-estimate-results");
+      if(result){
+        const note=document.createElement("p");
+        note.className="price-estimate-applied";
+        note.textContent="Waarde ingevuld. Sla het voorwerp op om deze waarde te bewaren.";
+        result.appendChild(note);
+      }
+    }
+    return;
+  }
+
+  const estimateButton=e.target.closest("[data-estimate-price]");
+  if(estimateButton){
+    const form=estimateButton.closest("#item-editor");
+    if(!form)return;
+    estimateButton.disabled=true;
+    estimateButton.textContent="Prijsgegevens ophalen…";
+    try{
+      await estimateItemValue(form);
+    }finally{
+      estimateButton.disabled=false;
+      estimateButton.textContent="Opnieuw inschatten";
+    }
+    return;
+  }
+
   const lookup=e.target.closest("[data-lookup]");
   if(lookup){
     const form=lookup.closest("#item-editor");
