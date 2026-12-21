@@ -61,20 +61,20 @@ V.familie = function() {
       </section>
     `;
 
-  return \`
+  return `
     <div class="family-layout">
       <header class="top">
         <h1>Familie</h1>
         <p>Werk samen aan één overzichtelijke inventaris voor je huishouden.</p>
       </header>
 
-      \${invite ? \`
+      ${invite ? `
         <section class="card family-invite">
           <h2>Je bent uitgenodigd</h2>
           <p>Accepteer de uitnodiging om toegang te krijgen tot de gedeelde familie-inventaris.</p>
           <button class="b1" data-a="joinfam">Uitnodiging accepteren</button>
         </section>
-      \` : ""}
+      ` : ""}
 
       <div class="family-grid">
         <div class="family-column">
@@ -90,15 +90,15 @@ V.familie = function() {
         <div class="family-column">
           <h2 class="s">Uitnodigingen</h2>
           <section class="card family-card invitation-card">
-            \${uitnodigingen || \`<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>\`}
+            ${uitnodigingen || `<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>`}
           </section>
         </div>
 
         <div class="family-column">
           <h2 class="s family-section-title">Familiebeheer &amp; eigenaarschap</h2>
-          \${verlaten}
+          ${verlaten}
         </div>
       </div>
     </div>
-  \`;;
+  `;
 };
