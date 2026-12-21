@@ -2,6 +2,7 @@
 (() => {
   const SEL = ".b1,.b2,.card,.tx,.it,.tabs a,.nav a,.search,label input,label select";
   const move = e => {
+    if (e.type === 'pointermove' && e.pointerType === 'touch') return;
     const start = e.target.closest && e.target.closest(SEL);
     for (let t = start; t; t = t.parentElement && t.parentElement.closest(SEL)) {
       const r = t.getBoundingClientRect();
