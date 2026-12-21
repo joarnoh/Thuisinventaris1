@@ -418,3 +418,76 @@ main{
 /* De actieve tab wordt door de schuivende lens gemarkeerd. */
 .tabs a[aria-current]{background:transparent!important;color:var(--text)!important;border-color:transparent!important}
 .tabs .lens{z-index:0!important}
+
+
+/* Inlogscherm: één rustige, gecentreerde kolom */
+body.out .nav {
+  display: none !important;
+}
+body.out main {
+  padding-top: 0 !important;
+  padding-bottom: 40px !important;
+}
+body.out .auth {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) 0 36px;
+  text-align: center;
+}
+body.out .auth-intro {
+  max-width: 100%;
+  margin: 0 auto 26px;
+  text-align: center;
+}
+body.out .auth-intro h1 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+body.out .auth-intro p {
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+body.out .auth .card {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 28px;
+  text-align: left;
+}
+body.out #turnstile-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 66px;
+  margin: 14px auto;
+  overflow: visible;
+}
+body.out #turnstile-container iframe {
+  max-width: 100%;
+}
+body.out .auth-footnote {
+  margin: 18px auto 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  body.out .auth {
+    max-width: 440px;
+    padding-top: 30px;
+  }
+  body.out .auth-intro {
+    margin-bottom: 22px;
+  }
+  body.out .auth .card {
+    padding: 22px 18px;
+    border-radius: 22px;
+  }
+}
