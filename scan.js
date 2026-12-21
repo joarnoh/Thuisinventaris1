@@ -103,6 +103,7 @@ V.scan = function () {
       '.scan-heading-note{margin-left:auto;color:var(--muted);font-size:12px}',
       '.scan-viewport{position:relative;overflow:hidden;border-radius:20px;background:#090a0d;min-height:260px;display:grid;place-items:center}',
       '#qr-video{display:block;width:100%;height:min(56vh,520px);height:min(56dvh,520px);min-height:260px;object-fit:contain;background:#090a0d}',
+      '.scan-camera-placeholder[hidden]{display:none!important}',
       '.scan-camera-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:24px;text-align:center;color:#fff;pointer-events:none}',
       '.scan-camera-placeholder span{font-size:16px;font-weight:650}',
       '.scan-camera-placeholder small{max-width:28ch;color:rgba(255,255,255,.72);font-size:13px}',
@@ -447,6 +448,7 @@ async function handleDecodedValue(value, source) {
   showScanResult("Code gelezen", "De code is gevonden via " + source + ". Gegevens worden verwerkt…", "success", text);
   setScanStatus("Code gelezen. Herkenning wordt verwerkt…", "success");
   await stopQrCamera();
+  qrCameraBusy = true;
 
   try {
     await handleInventoryScan(text);
