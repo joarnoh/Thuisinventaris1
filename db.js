@@ -188,7 +188,7 @@ async function dbAddItem(d) {
     ean: d.ean || null,
     isbn: d.isbn || null,
     author: d.author || null,
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
   }).select("id").single();
 
   if (r.error) return r.error;
@@ -211,7 +211,7 @@ async function dbAddItem(d) {
     ean: d.ean || "",
     isbn: d.isbn || "",
     author: d.author || "",
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
   });
 
   return null;
@@ -322,7 +322,7 @@ async function dbUpdateItem(id, d) {
     ean: d.ean || null,
     isbn: d.isbn || null,
     author: d.author || null,
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
   };
 
   const r = await sb.from("items").update(values).eq("id", id).eq("household_id", hh);
