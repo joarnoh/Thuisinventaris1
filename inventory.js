@@ -237,7 +237,7 @@ function renderLivePriceEstimate(form, estimate) {
       '<p class="price-estimate-meta">' + E(latest) + '</p>' +
       '<p class="price-estimate-note">' + E(confidence) + ' Dit is een winkelprijsindicatie, geen vastgestelde tweedehandswaarde of taxatie.</p>' +
       '<div class="price-estimate-actions">' +
-        '<a href="https://prices.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Bron: ' + E(estimate.source) + ' ↗</a>' +
+        '<a href="' + (estimate.source === "Google Books" ? "https://books.google.com/" : "https://prices.openfoodfacts.org/") + '" target="_blank" rel="noopener noreferrer">Bron: ' + E(estimate.source) + ' ↗</a>' +
         '<button type="button" class="b1" data-use-live-estimate data-value="' + E(Number(estimate.median).toFixed(2)) + '">Gebruik deze waarde</button>' +
       '</div>' +
     '</div>';
@@ -524,7 +524,7 @@ document.addEventListener("click",async function(e){
       await estimateItemValue(form);
     }finally{
       estimateButton.disabled=false;
-      estimateButton.textContent="Opnieuw inschatten";
+      estimateButton.textContent="Prijs online inschatten";
     }
     return;
   }
