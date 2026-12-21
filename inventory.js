@@ -81,8 +81,7 @@ function renderPriceResearchLinks(form) {
     '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Akieskeurig.nl+' + query + '" target="_blank" rel="noopener noreferrer">Kieskeurig ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Atweakers.net%2Fpricewatch+' + query + '" target="_blank" rel="noopener noreferrer">Tweakers Pricewatch ↗</a>' +
-    '<a href="https://www.google.com/search?q=site%3Amarktplaats.nl+' + query + '" target="_blank" rel="noopener noreferrer">Tweedehands vergelijken ↗</a>' +
-    '<p>Dit zijn zoekresultaten om zelf te controleren, geen gekoppelde prijs-API of automatisch berekende waarde.</p></div>';
+    '<p>Dit zijn zoekresultaten om zelf te controleren, geen gekoppelde prijs-API. Een tweedehandswaarde wordt niet automatisch berekend.</p></div>';
 }
 
 function medianOfNumbers(values) {
