@@ -40,11 +40,11 @@ const LIVE_PRICE_MAX_AGE_DAYS = 365;
 const OPEN_PRICES_API = "https://prices.openfoodfacts.org/api/v1/prices";
 
 function parseEuroAmount(value) {
-  let text = String(value == null ? "" : value).trim().replace(/[€\\s]/g, "");
+  let text = String(value == null ? "" : value).trim().replace(/[€\s]/g, "");
   if (!text) return null;
-  if (text.indexOf(",") >= 0) text = text.replace(/\\./g, "").replace(",", ".");
-  else if ((text.match(/\\./g) || []).length > 1) text = text.replace(/\\./g, "");
-  if (!/^\\d+(?:\\.\\d{1,2})?$/.test(text)) return NaN;
+  if (text.indexOf(",") >= 0) text = text.replace(/\./g, "").replace(",", ".");
+  else if ((text.match(/\./g) || []).length > 1) text = text.replace(/\./g, "");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return NaN;
   const amount = Number(text);
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) / 100 : NaN;
 }
