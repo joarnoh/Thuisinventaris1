@@ -104,9 +104,16 @@ document.addEventListener("submit", async e => {
         console.error("Supabase authenticatiefout:", r.error);
         resetTurnstile();
 
-        return err(
-          r.error.message || "Inloggen of registreren is niet gelukt."
-        );
+        const limited = r.error.status === 429 ||
+          /rate.?limit|too many requests/i.test(
+            String(r.error.code || "") + " " + String(r.error.message || "")
+          );
+
+        return err(limited
+          ? "Te veel verzoeken. Wacht enkele minuten en probeer opnieuw."
+          : reg
+            ? "Registreren is niet gelukt. Controleer je gegevens en probeer opnieuw."
+            : "Inloggen is niet gelukt. Controleer je e-mailadres en wachtwoord.");
       }
 
       resetTurnstile();
