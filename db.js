@@ -89,7 +89,7 @@ async function loadAll() {
 
   const [l, i, p, v, manualResult] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
-    sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
+    sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
     sb.from("profiles").select("*").maybeSingle(),
     sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
     sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").eq("household_id", hh).order("created_at", { ascending: false })
@@ -115,6 +115,7 @@ async function loadAll() {
     loanDate: x.loan_date ? x.loan_date.split("-").reverse().join("-") : "",
     expiry: x.expiry || "",
     description: x.description || "",
+    category: x.category || "",
     brand: x.brand || "",
     model: x.model || "",
     serial_number: x.serial_number || "",
@@ -180,6 +181,7 @@ async function dbAddItem(d) {
     qr,
     expiry: d.expiry || null,
     description: d.description || null,
+    category: d.category || null,
     brand: d.brand || null,
     model: d.model || null,
     serial_number: d.serial_number || null,
@@ -202,6 +204,7 @@ async function dbAddItem(d) {
     loanDate: "",
     expiry: d.expiry || "",
     description: d.description || "",
+    category: d.category || "",
     brand: d.brand || "",
     model: d.model || "",
     serial_number: d.serial_number || "",
@@ -312,6 +315,7 @@ async function dbUpdateItem(id, d) {
     quantity: d.quantity,
     expiry: d.expiry || null,
     description: d.description || null,
+    category: d.category || null,
     brand: d.brand || null,
     model: d.model || null,
     serial_number: d.serial_number || null,
