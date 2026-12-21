@@ -1,39 +1,74 @@
-
 /* Pagina: inloggen en account maken */
 
 let turnstileWidgetId = null;
 let turnstileToken = "";
+let turnstilePendingTarget = null;
+let turnstileLoadListenerBound = false;
+let turnstileMountGeneration = 0;
 
 function mountTurnstile(targetId = "turnstile-container") {
   const el = document.getElementById(targetId);
+  if (!el || !window.THUIS_CONFIG?.turnstileSiteKey) return;
 
-  if (!el || !window.turnstile || !window.THUIS_CONFIG?.turnstileSiteKey) return;
+  const generation = ++turnstileMountGeneration;
 
-  if (turnstileWidgetId !== null) {
-    try {
-      window.turnstile.remove(turnstileWidgetId);
-    } catch {}
+  if (!window.turnstile) {
+    turnstilePendingTarget = targetId;
+    const script = [...document.scripts].find(s =>
+      s.src.startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js")
+    );
+
+    if (script && !turnstileLoadListenerBound) {
+      turnstileLoadListenerBound = true;
+      script.addEventListener("load", () => {
+        turnstileLoadListenerBound = false;
+        const pendingTarget = turnstilePendingTarget;
+        turnstilePendingTarget = null;
+        if (pendingTarget) mountTurnstile(pendingTarget);
+      }, { once: true });
+
+      script.addEventListener("error", () => {
+        turnstileLoadListenerBound = false;
+        const target = document.getElementById(turnstilePendingTarget || targetId);
+        if (target) {
+          target.textContent =
+            "De Cloudflare-controle kon niet laden. Vernieuw de pagina en probeer opnieuw.";
+        }
+      }, { once: true });
+    }
+    return;
   }
 
-  turnstileToken = "";
+  const renderWidget = () => {
+    if (
+      generation !== turnstileMountGeneration ||
+      document.getElementById(targetId) !== el
+    ) return;
 
-  turnstileWidgetId = window.turnstile.render(el, {
-    sitekey: window.THUIS_CONFIG.turnstileSiteKey,
-    callback: token => {
-      turnstileToken = token;
-    },
-    "expired-callback": () => {
-      turnstileToken = "";
-    },
-    "error-callback": () => {
-      turnstileToken = "";
+    if (turnstileWidgetId !== null) {
+      try {
+        window.turnstile.remove(turnstileWidgetId);
+      } catch {}
     }
-  });
+
+    turnstileToken = "";
+    turnstileWidgetId = window.turnstile.render(el, {
+      sitekey: window.THUIS_CONFIG.turnstileSiteKey,
+      callback: token => { turnstileToken = token; },
+      "expired-callback": () => { turnstileToken = ""; },
+      "error-callback": () => { turnstileToken = ""; }
+    });
+  };
+
+  if (typeof window.turnstile.ready === "function") {
+    window.turnstile.ready(renderWidget);
+  } else {
+    renderWidget();
+  }
 }
 
 function resetTurnstile() {
   turnstileToken = "";
-
   if (window.turnstile && turnstileWidgetId !== null) {
     window.turnstile.reset(turnstileWidgetId);
   }
