@@ -122,8 +122,8 @@ async function lookupEan(form){
 }
 
 async function lookupIsbn(form){
-  const isbn=form.elements.isbn.value.replace(/[-\\s]/g,"").toUpperCase();
-  if(!/^(?:\\d{9}[\\dX]|\\d{13})$/.test(isbn)){toast("Vul een geldig ISBN-10 of ISBN-13 in.");return;}
+  const isbn=form.elements.isbn.value.replace(/[-\s]/g,"").toUpperCase();
+  if(!/^(?:\d{9}[\dX]|\d{13})$/.test(isbn)){toast("Vul een geldig ISBN-10 of ISBN-13 in.");return;}
   const status=form.querySelector("#lookup-status");
   status.textContent="Boekgegevens zoeken via Google Books…";
   let book=null;
@@ -134,7 +134,7 @@ async function lookupIsbn(form){
       const googleData=await googleResponse.json();
       const match=(googleData.items||[]).find(function(entry){
         const ids=(entry.volumeInfo&&entry.volumeInfo.industryIdentifiers)||[];
-        return ids.some(function(id){return String(id.identifier||"").replace(/[-\\s]/g,"").toUpperCase()===isbn;});
+        return ids.some(function(id){return String(id.identifier||"").replace(/[-\s]/g,"").toUpperCase()===isbn;});
       })||(googleData.items||[])[0];
       if(match&&match.volumeInfo){book=match.volumeInfo;source="Google Books";}
     }
