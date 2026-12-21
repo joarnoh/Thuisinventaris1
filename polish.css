@@ -5,8 +5,8 @@
   --text:#1d1d1f;
   --muted:#6e6e73;
   --line:rgba(0,0,0,.07);
-  --blue:#0071e3;
-  --blue2:#0077ed;
+  --blue:#1d1d1f;
+  --blue2:#6e6e73;
   --glass:rgba(255,255,255,.82);
   --g-fill:#f5f5f7;
   --g-hover:#ebebed;
@@ -23,8 +23,8 @@
   --text:#f5f5f7;
   --muted:#a1a1a6;
   --line:rgba(255,255,255,.12);
-  --blue:#2997ff;
-  --blue2:#40a2ff;
+  --blue:#f5f5f7;
+  --blue2:#a1a1a6;
   --glass:rgba(28,28,30,.82);
   --g-fill:#2c2c2e;
   --g-hover:#38383a;
@@ -188,3 +188,57 @@ h3{font-size:21px;letter-spacing:-.025em}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+
+/* Neutrale afwerking: geen blauwe accenten of decoratieve effecten */
+:root{
+  --bg:#ffffff;--surface:#f5f5f7;--text:#1d1d1f;--muted:#6e6e73;
+  --line:rgba(0,0,0,.08);--blue:#1d1d1f;--blue2:#6e6e73;
+  --glass:#ffffff;--g-fill:#f5f5f7;--g-hover:#ebebed;
+  --g-card:#f5f5f7;--g-bd:rgba(0,0,0,.08);--tab-on:#f5f5f7;
+  --drop:none;--rim:none;
+}
+:root[data-theme="dark"]{
+  --bg:#161617;--surface:#242426;--text:#f5f5f7;--muted:#a1a1a6;
+  --line:rgba(255,255,255,.12);--blue:#f5f5f7;--blue2:#a1a1a6;
+  --glass:#1d1d1f;--g-fill:#242426;--g-hover:#303033;
+  --g-card:#242426;--g-bd:rgba(255,255,255,.12);--tab-on:#303033;
+}
+html,body{background:var(--bg)!important}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter",sans-serif!important;color:var(--text)}
+body::before{display:none!important;background:none!important}
+.g,.nav,.tabs,.card,.sheet,.toast,.note,.b1,.b2,.search,label input,label select{
+  text-shadow:none!important;box-shadow:none!important;
+  background-image:none!important;filter:none!important;
+}
+.g,.nav,.tabs,.card,.sheet,.note{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body,.card,.sheet,.note,.tabs,.nav,.family-card,.family-invite,.family-start{
+  background-image:none!important;
+}
+.nav{background:var(--bg)!important;border-bottom:1px solid var(--line)!important}
+.tabs{background:var(--bg)!important;border:1px solid var(--line)!important}
+.card,.family-card,.family-invite,.family-start{
+  background:var(--surface)!important;border:1px solid var(--line)!important;
+  box-shadow:none!important;
+}
+.b1,.b1:hover,.tabs a[aria-current]{
+  background:var(--text)!important;color:var(--bg)!important;
+  border:1px solid var(--text)!important;box-shadow:none!important;
+}
+.b2{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.tx,.loc .n,.tabs a[aria-current],.tabs a:hover{color:var(--text)!important}
+.tx.red,.red,.family-danger .b1{color:var(--muted)!important}
+.tx.red:hover,.red:hover,.family-danger .b1:hover{color:#ff3b30!important}
+.family-danger .b1,.family-danger .b1:hover{
+  background:var(--surface)!important;border:1px solid var(--line)!important;
+}
+.sheet .bt button.b1{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.sheet .bt button.b1:hover{background:#ebebed!important;color:var(--text)!important}
+.search,label input,label select{background:var(--bg)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.search:focus,label input:focus,label select:focus,:focus-visible{
+  outline:2px solid var(--text)!important;outline-offset:3px!important;border-color:var(--text)!important;
+}
+#shw{backdrop-filter:none!important;background:rgba(0,0,0,.32)!important}
+.sheet{box-shadow:none!important;border:1px solid var(--line)!important}
