@@ -14,6 +14,7 @@ let user = "";
 let uid = null;
 let hh = null;
 let hasFamily = false;
+let familyRole = null;
 
 let items = [];
 let locs = [];
@@ -35,6 +36,7 @@ function clearState() {
   uid = null;
   hh = null;
   hasFamily = false;
+  familyRole = null;
 
   items = [];
   locs = [];

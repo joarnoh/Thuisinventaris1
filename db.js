@@ -1,4 +1,3 @@
-
 /* Database en inloggen via Supabase */
 
 const cfg = window.THUIS_CONFIG || {};
@@ -66,7 +65,7 @@ async function loadAll() {
 
   const m = await sb
     .from("members")
-    .select("household_id")
+    .select("household_id,role")
     .eq("user_id", uid)
     .maybeSingle();
 
@@ -75,6 +74,7 @@ async function loadAll() {
   if (!m.data) {
     hh = null;
     hasFamily = false;
+    familyRole = null;
     items = [];
     locs = [];
     locId = {};
@@ -84,6 +84,7 @@ async function loadAll() {
 
   hh = m.data.household_id;
   hasFamily = true;
+  familyRole = m.data.role || null;
 
   const [l, i, p, v] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
@@ -122,7 +123,7 @@ async function loadAll() {
     last_name: d.last_name || "",
     phone: d.phone || "",
     birthdate: d.birthdate || "",
-        profile_picture: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
+    profile_picture: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.avatar || "") ? d.avatar : ""
   };
 
   invs = v.data;
@@ -259,6 +260,15 @@ async function dbAcceptInvite(token) {
   const r = await sb.rpc("accept_invitation_link", {
     p_token: token
   });
+
+  if (r.error) return r.error;
+
+  await loadAll();
+  return null;
+}
+
+async function dbLeaveHousehold() {
+  const r = await sb.rpc("leave_household");
 
   if (r.error) return r.error;
 

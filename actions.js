@@ -1,4 +1,3 @@
-
 /* Knoppen: toevoegen, uitlenen, verwijderen, profiel, wachtwoord, familie en uitloggen */
 const done = msg => e => e ? oops(e) : (render(), toast(msg));
 
@@ -123,7 +122,6 @@ const A = {
     }
   },
 
-  
   async invite() {
     const b = document.querySelector('[data-a="invite"]');
     if (b) b.disabled = true;
@@ -152,6 +150,34 @@ const A = {
     }
   },
 
+  leavefam() {
+    sheet(
+      "Familie verlaten?",
+      "Je verliest direct toegang tot deze familie en de bijbehorende inventaris. De familie, spullen en locaties blijven bestaan voor de andere leden. Dit kan niet ongedaan worden gemaakt vanuit de app.",
+      [{ n: "c", l: "Typ VERLATEN om te bevestigen", r: 1 }],
+      "Familie verlaten",
+      async d => {
+        if (d.c.trim() !== "VERLATEN") {
+          toast("Typ VERLATEN om door te gaan.");
+          return false;
+        }
+
+        try {
+          const error = await dbLeaveHousehold();
+          if (error) {
+            oops(error);
+            return;
+          }
+
+          location.hash = "#familie";
+          render();
+          toast("Je hebt de familie verlaten.");
+        } catch (error) {
+          oops(error);
+        }
+      }
+    );
+  },
 
   add() {
     if (!locs.length) {
