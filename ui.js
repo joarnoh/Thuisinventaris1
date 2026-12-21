@@ -1,12 +1,12 @@
 /* Venster (sheet), melding en de lijst met spullen */
-function sheet(title,text,fields,ok,fn){
-  $("#shw").innerHTML=`<form class="card sheet"><h3>${title}</h3><p>${text}</p>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.n}">${f.o.map(o=>`<option ${o===f.v?"selected":""}>${E(o)}</option>`).join("")}</select>`:`<input name="${f.n}" type="${f.t||"text"}" value="${E(f.v||"")}" ${f.r?"required":""} ${f.t==="number"?'min="1"':""}>`}</label>`).join("")}<div class="bt"><button type="button" class="b2" id="x">Annuleren</button><button class="b1">${ok}</button></div></form>`;
+function sheet(title,text,fields,ok,fn,extraHTML=""){
+  $("#shw").innerHTML=`<form class="card sheet"><h3>${title}</h3><p>${text}</p>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.n}">${f.o.map(o=>`<option ${o===f.v?"selected":""}>${E(o)}</option>`).join("")}</select>`:`<input name="${f.n}" type="${f.t||"text"}" value="${E(f.v||"")}" ${f.r?"required":""} ${f.t==="number"?'min="1"':""}>`}</label>`).join("")}${extraHTML}<div class="bt"><button type="button" class="b2" id="x">Annuleren</button><button class="b1">${ok}</button></div></form>`;
   $("#shw").classList.add("on");
   const f=$("#shw form");f.querySelector("input,select,.b1").focus();
   $("#x").onclick=closeSheet;
   f.onsubmit=e=>{e.preventDefault();if(fn(Object.fromEntries(new FormData(f)))!==false)closeSheet()};
 }
-function closeSheet(){$("#shw").classList.remove("on")}
+function closeSheet(){$("#shw").classList.remove("on");if(!user&&!busy&&typeof render==="function")render()}
 $("#shw").onclick=e=>{if(e.target.id==="shw")closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
