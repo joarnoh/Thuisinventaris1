@@ -90,7 +90,7 @@ async function loadAll() {
   const [l, i, p, v, manualResult] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
     sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
-    sb.from("profiles").select("*").maybeSingle(),
+    sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
     sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").eq("household_id", hh).order("created_at", { ascending: false })
   ]);
