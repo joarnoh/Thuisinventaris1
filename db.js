@@ -63,15 +63,15 @@ const auth = {
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
 
-  const m = await sb
+  const memberResult = await sb
     .from("members")
     .select("household_id,role")
     .eq("user_id", uid)
     .maybeSingle();
 
-  if (m.error) throw m.error;
+  if (memberResult.error) throw memberResult.error;
 
-  if (!m.data) {
+  if (!memberResult.data) {
     hh = null;
     hasFamily = false;
     familyRole = null;
@@ -79,21 +79,23 @@ async function loadAll() {
     locs = [];
     locId = {};
     invs = [];
+    manuals = [];
     return;
   }
 
-  hh = m.data.household_id;
+  hh = memberResult.data.household_id;
   hasFamily = true;
-  familyRole = m.data.role || null;
+  familyRole = memberResult.data.role || null;
 
-  const [l, i, p, v] = await Promise.all([
+  const [l, i, p, v, manualResult] = await Promise.all([
     sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
-    sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id").eq("household_id", hh).order("created_at"),
+    sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
     sb.from("profiles").select("*").maybeSingle(),
-    sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at")
+    sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
+    sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").eq("household_id", hh).order("created_at", { ascending: false })
   ]);
 
-  for (const r of [l, i, p, v]) {
+  for (const r of [l, i, p, v, manualResult]) {
     if (r.error) throw r.error;
   }
 
@@ -111,8 +113,19 @@ async function loadAll() {
     location_id: x.location_id,
     loanedTo: x.loaned_to || "",
     loanDate: x.loan_date ? x.loan_date.split("-").reverse().join("-") : "",
-    expiry: x.expiry || ""
+    expiry: x.expiry || "",
+    description: x.description || "",
+    category: x.category || "",
+    brand: x.brand || "",
+    model: x.model || "",
+    serial_number: x.serial_number || "",
+    ean: x.ean || "",
+    isbn: x.isbn || "",
+    author: x.author || "",
+    estimated_value: x.estimated_value === null ? null : Number(x.estimated_value)
   }));
+
+  manuals = manualResult.data || [];
 
   const d = p.data || {};
 
@@ -166,7 +179,16 @@ async function dbAddItem(d) {
     location_id: locId[d.location],
     quantity: d.quantity,
     qr,
-    expiry: d.expiry || null
+    expiry: d.expiry || null,
+    description: d.description || null,
+    category: d.category || null,
+    brand: d.brand || null,
+    model: d.model || null,
+    serial_number: d.serial_number || null,
+    ean: d.ean || null,
+    isbn: d.isbn || null,
+    author: d.author || null,
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
   }).select("id").single();
 
   if (r.error) return r.error;
@@ -180,7 +202,16 @@ async function dbAddItem(d) {
     location_id: locId[d.location],
     loanedTo: "",
     loanDate: "",
-    expiry: d.expiry || ""
+    expiry: d.expiry || "",
+    description: d.description || "",
+    category: d.category || "",
+    brand: d.brand || "",
+    model: d.model || "",
+    serial_number: d.serial_number || "",
+    ean: d.ean || "",
+    isbn: d.isbn || "",
+    author: d.author || "",
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
   });
 
   return null;
@@ -274,4 +305,96 @@ async function dbLeaveHousehold() {
 
   await loadAll();
   return null;
+}
+
+
+async function dbUpdateItem(id, d) {
+  const values = {
+    name: d.name,
+    location_id: locId[d.location],
+    quantity: d.quantity,
+    expiry: d.expiry || null,
+    description: d.description || null,
+    category: d.category || null,
+    brand: d.brand || null,
+    model: d.model || null,
+    serial_number: d.serial_number || null,
+    ean: d.ean || null,
+    isbn: d.isbn || null,
+    author: d.author || null,
+    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Number(d.estimated_value)
+  };
+
+  const r = await sb.from("items").update(values).eq("id", id).eq("household_id", hh);
+  if (r.error) return r.error;
+
+  const item = items.find(x => x.id === id);
+  if (item) Object.assign(item, {
+    ...d,
+    location_id: values.location_id,
+    estimated_value: values.estimated_value
+  });
+  return null;
+}
+
+async function dbAddManual(file, itemId, title) {
+  if (!file || !itemId) return new Error("Kies een voorwerp en een bestand.");
+  if (file.size > 20 * 1024 * 1024) return new Error("Het bestand mag maximaal 20 MB zijn.");
+
+  const allowed = [
+    "application/pdf", "image/jpeg", "image/png", "image/webp",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ];
+  if (!allowed.includes(file.type)) return new Error("Gebruik een PDF, afbeelding of Word-document.");
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "handleiding";
+  const path = hh + "/" + itemId + "/" + crypto.randomUUID() + "-" + safeName;
+
+  const upload = await sb.storage.from("manuals").upload(path, file, {
+    contentType: file.type,
+    upsert: false
+  });
+  if (upload.error) return upload.error;
+
+  const row = await sb.from("manuals").insert({
+    household_id: hh,
+    item_id: itemId,
+    title: (title || file.name).trim().slice(0, 120),
+    storage_path: path,
+    file_name: file.name.slice(0, 180),
+    mime_type: file.type,
+    file_size: file.size,
+    uploaded_by: uid
+  }).select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").single();
+
+  if (row.error) {
+    await sb.storage.from("manuals").remove([path]);
+    return row.error;
+  }
+
+  manuals.unshift(row.data);
+  return null;
+}
+
+async function dbDeleteManual(id) {
+  const manual = manuals.find(x => x.id === id);
+  if (!manual) return new Error("Handleiding niet gevonden.");
+
+  const removed = await sb.storage.from("manuals").remove([manual.storage_path]);
+  if (removed.error) return removed.error;
+
+  const deleted = await sb.from("manuals").delete().eq("id", id).eq("household_id", hh);
+  if (deleted.error) return deleted.error;
+
+  manuals = manuals.filter(x => x.id !== id);
+  return null;
+}
+
+async function dbManualUrl(id) {
+  const manual = manuals.find(x => x.id === id);
+  if (!manual) return { error: new Error("Handleiding niet gevonden.") };
+
+  const result = await sb.storage.from("manuals").createSignedUrl(manual.storage_path, 60);
+  return { url: result.data && result.data.signedUrl, error: result.error };
 }
