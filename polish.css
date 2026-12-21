@@ -242,3 +242,175 @@ body,.card,.sheet,.note,.tabs,.nav,.family-card,.family-invite,.family-start{
 }
 #shw{backdrop-filter:none!important;background:rgba(0,0,0,.32)!important}
 .sheet{box-shadow:none!important;border:1px solid var(--line)!important}
+
+
+/* Familiepagina: gecentreerde Apple Account-indeling */
+main{
+  width:100%;
+  max-width:960px!important;
+  margin:0 auto!important;
+  padding:32px 24px 120px!important;
+}
+.nav div{
+  width:100%;
+  max-width:960px!important;
+  margin:0 auto!important;
+  padding:0 24px!important;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.family-layout{
+  width:100%;
+  max-width:680px;
+  margin:0 auto;
+}
+.family-layout>.top{
+  padding:0 0 28px!important;
+  text-align:left!important;
+}
+.family-layout>.top h1{
+  margin:0!important;
+  text-align:left;
+}
+.family-layout>.top p{
+  margin:8px 0 0!important;
+  max-width:60ch;
+  text-align:left;
+}
+.family-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:18px!important;
+  align-items:start;
+}
+.family-column{min-width:0;width:100%}
+.family-card{
+  width:100%;
+  padding:24px!important;
+}
+.family-card h2{
+  margin:0 0 7px!important;
+  font-size:19px!important;
+  line-height:1.25;
+}
+.family-card p{
+  margin:0!important;
+  max-width:56ch;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+}
+.family-invite-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+}
+.family-invite-copy{min-width:0;flex:1}
+.family-invite-row>.b1{
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0;
+  min-height:40px;
+  padding:10px 20px!important;
+  white-space:nowrap;
+}
+.family-layout h2.s{
+  margin:4px 0 10px!important;
+  font-size:17px!important;
+  font-weight:650;
+  letter-spacing:-.015em;
+}
+.invitation-card{
+  padding:0!important;
+}
+.invitation-card .empty{
+  padding:22px 24px!important;
+  text-align:left;
+  font-size:14px;
+  line-height:1.45;
+}
+.invitation-card .empty strong{
+  margin:0 0 3px;
+  font-size:15px;
+}
+.invitation-card .invitation-row{padding:14px 20px}
+.family-section-title{margin-top:2px!important}
+.family-invite{
+  margin:0 0 18px!important;
+  padding:22px 24px!important;
+}
+.family-invite p{margin:0 0 14px!important}
+.family-invite .b1{width:auto!important}
+.tabs{
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:fit-content!important;
+  min-width:360px;
+  max-width:calc(100% - 24px)!important;
+  padding:6px!important;
+  margin:0!important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  border-radius:20px!important;
+}
+.tabs div{width:100%;max-width:none;margin:0 auto;padding:0!important;display:flex}
+.tabs a{
+  flex:1 1 0;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+.tabs .lens{
+  display:block!important;
+  position:absolute;
+  pointer-events:none;
+  background:var(--tab-on)!important;
+  border:0!important;
+  box-shadow:none!important;
+  z-index:0;
+}
+.tabs a[aria-current]{
+  background:transparent!important;
+  color:var(--text)!important;
+  border-color:transparent!important;
+}
+.tabs a[aria-current] svg{color:inherit}
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --surface:#f5f5f7;
+  --text:#1d1d1f;
+  --muted:#6e6e73;
+  --glass:#ffffff;
+  --tab-on:#f0f0f2;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111113;
+  --surface:#1c1c1e;
+  --text:#f5f5f7;
+  --muted:#a1a1a6;
+  --glass:#1c1c1e;
+  --tab-on:#303033;
+}
+.b1,.b1:hover,.tabs a[aria-current]{
+  background:var(--text)!important;
+  color:var(--bg)!important;
+  border-color:var(--text)!important;
+}
+.family-invite-row>.b1{
+  background:var(--text)!important;
+  color:var(--bg)!important;
+}
+@media(max-width:700px){
+  main{padding:28px 18px 120px!important}
+  .nav div{padding:0 18px!important}
+  .family-layout>.top{padding:0 0 22px!important}
+  .family-invite-row{align-items:flex-start;flex-direction:column;gap:14px}
+  .family-invite-row>.b1{width:auto!important;max-width:100%;white-space:normal}
+  .tabs{min-width:min(360px,calc(100% - 24px))!important}
+}
