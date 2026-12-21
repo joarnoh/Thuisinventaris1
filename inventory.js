@@ -39,6 +39,16 @@ const LIVE_PRICE_CACHE_MS = 5 * 60 * 1000;
 const LIVE_PRICE_MAX_AGE_DAYS = 365;
 const OPEN_PRICES_API = "https://prices.openfoodfacts.org/api/v1/prices";
 
+function parseEuroAmount(value) {
+  let text = String(value == null ? "" : value).trim().replace(/[€\s]/g, "");
+  if (!text) return null;
+  if (text.indexOf(",") >= 0) text = text.replace(/\./g, "").replace(",", ".");
+  else if ((text.match(/\./g) || []).length > 1) text = text.replace(/\./g, "");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return NaN;
+  const amount = Number(text);
+  return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) / 100 : NaN;
+}
+
 function estimateIsbn10To13(value) {
   const isbn = String(value || "").replace(/[-\s]/g, "").toUpperCase();
   if (!/^\d{9}[\dX]$/.test(isbn)) return "";
@@ -76,9 +86,11 @@ function renderPriceResearchLinks(form) {
   const parts = ["name", "brand", "model"].map(function (key) {
     return String(form.elements[key] && form.elements[key].value || "").trim();
   }).filter(Boolean);
-  const query = encodeURIComponent(parts.join(" ") || getLivePriceCode(form) || "product");
-  return '<div class="price-research-links"><strong>Zelf actuele prijzen vergelijken</strong>' +
-    '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a>' +
+  const code = getLivePriceCode(form);
+  const searchTerms = parts.concat(code ? [code] : []);
+  const query = encodeURIComponent(searchTerms.join(" ") || "product");
+  return '<div class="price-research-links"><strong>Prijs niet automatisch gevonden? Bekijk actuele winkelprijzen</strong>' +
+    '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping – prijzen bekijken ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Akieskeurig.nl+' + query + '" target="_blank" rel="noopener noreferrer">Kieskeurig ↗</a>' +
     '<a href="https://www.google.com/search?q=site%3Atweakers.net%2Fpricewatch+' + query + '" target="_blank" rel="noopener noreferrer">Tweakers Pricewatch ↗</a>' +
     '<p>Dit zijn zoekresultaten om zelf te controleren, geen gekoppelde prijs-API. Een tweedehandswaarde wordt niet automatisch berekend.</p></div>';
@@ -334,7 +346,7 @@ function openItemEditor(item){
     '<div>'+input("serial_number","Serienummer",i.serial_number)+'</div>'+
     '<div>'+input("quantity","Aantal",i.quantity||1,"number",'min="1" max="9999" step="1" required')+'</div>'+
     '<div><label>Opslaglocatie<select name="location">'+opts+'</select></label></div>'+
-    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value,"number",'min="0" max="999999999" step="0.01')+'<button type="button" class="b2" data-estimate-price>Prijs online inschatten</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
+    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":Number(i.estimated_value).toFixed(2).replace(".",","),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Prijs via databronnen zoeken</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
     '<div>'+input("expiry","Houdbaar tot",i.expiry,"date")+'</div>'+
     '<div class="wide lookup-row">'+input("ean","EAN / barcode",i.ean,"text",'inputmode="numeric" maxlength="14"')+'<button type="button" class="b2" data-lookup="ean">EAN opzoeken</button></div>'+
     '<div class="wide lookup-row">'+input("isbn","ISBN",i.isbn,"text",'maxlength="17"')+'<button type="button" class="b2" data-lookup="isbn">Boek opzoeken</button></div>'+
@@ -533,7 +545,7 @@ document.addEventListener("click",async function(e){
     const form=useEstimate.closest("#item-editor");
     const amount=Number(useEstimate.dataset.value);
     if(form&&Number.isFinite(amount)&&amount>0){
-      form.elements.estimated_value.value=amount.toFixed(2);
+      form.elements.estimated_value.value=amount.toFixed(2).replace('.',',');
       const result=form.querySelector("#price-estimate-results");
       if(result){
         const note=document.createElement("p");
@@ -555,7 +567,7 @@ document.addEventListener("click",async function(e){
       await estimateItemValue(form);
     }finally{
       estimateButton.disabled=false;
-      estimateButton.textContent="Prijs online inschatten";
+      estimateButton.textContent="Prijs via databronnen zoeken";
     }
     return;
   }
@@ -577,11 +589,14 @@ document.addEventListener("submit",async function(e){
     e.preventDefault();
     const data=new FormData(form);
     const d={};
-    ["name","location","expiry","description","category","brand","model","serial_number","ean","isbn","author","estimated_value"].forEach(function(k){d[k]=String(data.get(k)||"").trim();});
+    ["name","location","expiry","description","category","brand","model","serial_number","ean","isbn","author"].forEach(function(k){d[k]=String(data.get(k)||"").trim();});
+    const rawEstimatedValue=String(data.get("estimated_value")||"").trim();
+    const parsedEstimatedValue=parseEuroAmount(rawEstimatedValue);
+    d.estimated_value=rawEstimatedValue===""? "": parsedEstimatedValue;
     d.quantity=Math.min(9999,Math.max(1,Math.floor(Number(data.get("quantity"))||1)));
     d.name=d.name.slice(0,120);
     if(!d.name){toast("Vul een naam in.");return;}
-    if(d.estimated_value!==""&&(!Number.isFinite(Number(d.estimated_value))||Number(d.estimated_value)<0)){toast("Vul een geldige geschatte waarde in.");return;}
+    if(d.estimated_value!==""&&!Number.isFinite(d.estimated_value)){toast("Vul een geldige waarde in, bijvoorbeeld 12,50.");return;}
     const id=form.dataset.itemId;
     const error=id?await dbUpdateItem(id,d):await dbAddItem(d);
     if(error){oops(error,"Opslaan lukt niet. Controleer of de database-uitbreiding is uitgevoerd.");return;}
