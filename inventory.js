@@ -165,10 +165,10 @@ A.export=function(){
   toast("Inventaris geëxporteerd als CSV.");
 };
 A.print=function(){
-  const headers=["Voorwerp","Aantal","Locatie","Merk / model","EAN / ISBN","Geschatte waarde"];
+  const headers=["Voorwerp","Categorie","Aantal","Locatie","Merk / model","Serienummer","Omschrijving","EAN / ISBN","Schrijver","Geschatte waarde"];
   const rows=items.map(function(i){
     const value=i.estimated_value===null?"—":moneyFormat.format(Number(i.estimated_value)*Number(i.quantity||1));
-    return "<tr><td>"+E(i.name)+"</td><td>"+E(i.quantity)+"</td><td>"+E(i.location)+"</td><td>"+E([i.brand,i.model].filter(Boolean).join(" / "))+"</td><td>"+E([i.ean,i.isbn].filter(Boolean).join(" / "))+"</td><td>"+E(value)+"</td></tr>";
+    return "<tr><td>"+E(i.name)+"</td><td>"+E(i.category)+"</td><td>"+E(i.quantity)+"</td><td>"+E(i.location)+"</td><td>"+E([i.brand,i.model].filter(Boolean).join(" / "))+"</td><td>"+E(i.serial_number)+"</td><td>"+E(i.description)+"</td><td>"+E([i.ean,i.isbn].filter(Boolean).join(" / "))+"</td><td>"+E(i.author)+"</td><td>"+E(value)+"</td></tr>";
   }).join("");
   const total=items.reduce(function(sum,i){return sum+(Number(i.estimated_value)||0)*(Number(i.quantity)||1);},0);
   const area=document.createElement("section");area.id="print-area";
