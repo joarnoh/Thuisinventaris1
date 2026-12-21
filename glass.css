@@ -1,331 +1,365 @@
-/* Liquid Glass in Apple-stijl.
-   Echt glas heeft: weinig kleur, sterke vervaging, een lichte rand die het licht vangt,
-   een glans die meebeweegt met de muis, en een veerkrachtige beweging.
-   Pas het glas aan met de variabelen in :root. */
-@property --hl{syntax:"<number>";inherits:false;initial-value:0}
-:root{
-  --spring:cubic-bezier(.34,1.56,.64,1);
-  --g-fill:rgba(255,255,255,.30);
-  --g-hover:rgba(255,255,255,.38);
-  --g-card:rgba(255,255,255,.7);
-  --g-bd:rgba(255,255,255,.55);
-  --rim:inset 1.5px 1.5px 1px -1px rgba(255,255,255,.95),inset -1px -1px 1px -1px rgba(255,255,255,.8),inset 0 0 14px rgba(255,255,255,.28);
-  --drop:0 10px 30px rgba(30,40,80,.12),0 2px 6px rgba(30,40,80,.06);
-  --tab-on:rgba(0,113,227,.14);
-  --b1-a:rgba(70,165,255,.95);--b1-b:rgba(0,105,225,.82);
-  --bgfx:none;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--g-fill:rgba(255,255,255,.10);--g-hover:rgba(255,255,255,.09);--g-card:rgba(40,40,44,.6);--g-bd:rgba(255,255,255,.18);--rim:inset 1.5px 1.5px 1px -1px rgba(255,255,255,.55),inset -1px -1px 1px -1px rgba(255,255,255,.3),inset 0 0 14px rgba(255,255,255,.06);--drop:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);--tab-on:rgba(41,151,255,.25);--b1-a:rgba(60,165,255,.92);--b1-b:rgba(10,100,225,.78);--bgfx:none}
-}
-:root[data-theme="dark"]{--g-fill:rgba(255,255,255,.10);--g-hover:rgba(255,255,255,.09);--g-card:rgba(40,40,44,.6);--g-bd:rgba(255,255,255,.18);--rim:inset 1.5px 1.5px 1px -1px rgba(255,255,255,.55),inset -1px -1px 1px -1px rgba(255,255,255,.3),inset 0 0 14px rgba(255,255,255,.06);--drop:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);--tab-on:rgba(41,151,255,.25);--b1-a:rgba(60,165,255,.92);--b1-b:rgba(10,100,225,.78);--bgfx:none}
+/* =========================================
+   CLEAN APPLE STYLE – THUIZINVENTARIS
+   Geen glow, geen AI-gradients, puur & strak
+   ========================================= */
 
-/* Effen achtergrond. Wil je kleur terug? Vul --bgfx in :root met radial-gradient(...) */
-body{background-image:var(--bgfx);background-attachment:fixed}
+:root {
+  --spring: cubic-bezier(.25, 1, .5, 1);
 
-/* Lichtglans die de muis volgt (positie komt uit js/glass.js) */
-.b2,.card,.tx,.it,.tabs a,.nav a,.search,label input,label select{
-  --hl:0;
-  background-image:radial-gradient(var(--sz,200px) circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,var(--hl)),transparent 70%)
-}
-.b1{--hl:0}
-.card{--sz:340px}
+  /* Kleurenpalet Light */
+  --bg: #FFFFFF;
+  --surface: #F5F5F7;
+  --surface-hover: #ECECEF;
+  --text: #1D1D1F;
+  --muted: #6E6E73;
+  --line: rgba(0, 0, 0, 0.08);
+  --line-strong: rgba(0, 0, 0, 0.14);
 
-/* Kaarten */
-.card{background-color:var(--g-card);border:1px solid var(--g-bd);box-shadow:var(--rim),var(--drop);-webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.03);backdrop-filter:blur(18px) saturate(190%) brightness(1.03);overflow:hidden;transition:--hl .3s,transform .4s var(--spring),box-shadow .3s}
-.card:hover{--hl:.28}
-.stat:hover,.loc:hover{--hl:.5;transform:translateY(-3px) scale(1.015);box-shadow:var(--rim),0 20px 44px rgba(30,40,80,.18)}
-.loc:active{transform:scale(.985)}
+  /* Strakke knopkleur (Antraciet i.p.v. AI-blauw) */
+  --accent: #1D1D1F;
+  --accent-hover: #333336;
+  --accent-text: #FFFFFF;
 
-/* Regels in een lijst */
-.it{transition:background-color .25s,--hl .3s}
-.it:hover{--hl:.45;background-color:var(--g-hover)}
-
-/* Knoppen */
-.b1,.b2{border:1px solid var(--g-bd);box-shadow:var(--rim),var(--drop);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);transition:--hl .3s,transform .4s var(--spring),box-shadow .3s,filter .2s}
-.b2{background-color:var(--g-fill);color:var(--blue)}
-.b1,.b1:hover{background-color:transparent;border-color:rgba(255,255,255,.5);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.2);
-  background-image:radial-gradient(160px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,calc(var(--hl)*.85)),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--b1-a),var(--b1-b))}
-.b1:hover,.b2:hover{--hl:.6;transform:translateY(-1px) scale(1.03);box-shadow:var(--rim),0 16px 36px rgba(30,40,80,.2)}
-.b1:active,.b2:active{transform:scale(.96);filter:brightness(.97)}
-
-/* Tekstknoppen en links in de balk worden bij aanwijzen een glazen pil */
-.tx,.nav a{padding:6px 12px;border:1px solid transparent;border-radius:980px;transition:--hl .3s,background-color .25s,border-color .25s,box-shadow .25s,transform .4s var(--spring)}
-.nav a{display:inline-flex;align-items:center;margin:0 -12px}
-.acts .tx{margin-right:-12px}.loc .tx{margin-left:-12px}
-.tx:hover,.nav a:hover{--hl:.55;background-color:var(--g-fill);border-color:var(--g-bd);box-shadow:var(--rim),var(--drop);transform:scale(1.04);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%)}
-.tx:active,.nav a:active{transform:scale(.95)}
-
-/* Bovenbalk */
-.nav{background:var(--g-card);border-bottom:1px solid var(--g-bd);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%)}
-body::before{background:var(--g-card)}
-
-/* Tabbalk: zwevend glazen kapsel */
-.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-bottom:0;max-width:520px;margin:0 auto;border:1px solid var(--g-bd);border-radius:32px;background:var(--g-card);box-shadow:var(--rim),0 12px 34px rgba(30,40,80,.18);-webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.03);backdrop-filter:blur(24px) saturate(200%) brightness(1.03)}
-.tabs div{padding:4px}
-.tabs a{margin:0 2px;padding:7px 0 6px;border:1px solid transparent;border-radius:26px;transition:--hl .3s,background-color .25s,border-color .25s,transform .4s var(--spring),color .2s}
-.tabs a svg{transition:transform .4s var(--spring)}
-.tabs a:hover{--hl:.55;background-color:var(--g-hover);border-color:var(--g-bd)}
-.tabs a:hover svg{transform:translateY(-1px) scale(1.1)}
-.tabs a:active{transform:scale(.94)}
-.tabs a{position:relative;z-index:1}
-.tabs a[aria-current]:hover{--hl:0;background-color:transparent;border-color:transparent}
-.tabs a.peek{color:var(--blue)}
-.tabs a.peek svg{transform:translateY(-2px) scale(1.2)}
-.tabs.dragging a:not(.peek){color:var(--muted)}
-.tabs{touch-action:none;-webkit-user-select:none;user-select:none}
-.tabs div{position:relative}
-
-/* De glazen lens onder het actieve tabblad (js/tabbar.js) */
-.lens{position:absolute;left:0;top:0;z-index:0;width:var(--lw,0px);height:var(--lh,0px);border-radius:26px;pointer-events:none;
-  transform:translate(var(--lx,0px),var(--ly,0px)) scale(var(--sx,1),var(--sy,1));
-  background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%),var(--tab-on);
-  border:1px solid var(--g-bd);box-shadow:var(--rim),0 4px 14px rgba(30,40,80,.14);
-  -webkit-backdrop-filter:blur(6px) saturate(200%) brightness(1.05);backdrop-filter:blur(6px) saturate(200%) brightness(1.05)}
-.lens.ready{transition:transform .55s var(--spring),width .45s var(--spring),height .45s var(--spring),opacity .25s,box-shadow .3s}
-.lens.press{--sx:1.06;--sy:1.1}
-.lens.drag{--sx:1.16;--sy:1.3;transition:transform .09s ease-out,width .3s,height .3s,opacity .25s;
-  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.04) 60%),rgba(255,255,255,.14);
-  box-shadow:var(--rim),0 16px 34px rgba(30,40,80,.3)}
-.lens.off{opacity:0;--sx:.7;--sy:.7}
-
-/* Invoervelden */
-label input,label select,.search{background-color:var(--g-fill);border:1px solid var(--g-bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.07),var(--rim);transition:--hl .3s,border-color .2s,box-shadow .25s}
-label input:hover,label select:hover,.search:hover{--hl:.35;border-color:rgba(255,255,255,.9)}
-label input:focus,label select:focus,.search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 28%,transparent),var(--rim)}
-.note{background:var(--g-fill);border:1px solid var(--g-bd)}
-
-/* Venster en melding */
-#shw{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.sheet{-webkit-backdrop-filter:blur(40px) saturate(200%);backdrop-filter:blur(40px) saturate(200%)}
-.toast{background:var(--g-card);color:var(--text);border:1px solid var(--g-bd);box-shadow:var(--rim),var(--drop);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-
-@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.b1:hover,.b2:hover,.tx:hover,.stat:hover,.loc:hover,.nav a:hover{transform:none}}
-/* Verbeterd contrast voor het lichte thema */
-
-:root:not([data-theme="dark"]) {
-  --g-fill: rgba(255,255,255,.88);
-  --g-hover: rgba(230,240,255,.95);
-  --g-card: rgba(255,255,255,.96);
-  --g-bd: rgba(30,60,100,.14);
-  --tab-on: rgba(0,113,227,.16);
-  --b1-a: #2997ff;
-  --b1-b: #0066cc;
+  --tab-on: rgba(0, 0, 0, 0.06);
+  --drop: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-/* Bovenbalk */
-:root:not([data-theme="dark"]) .nav {
-  background: rgba(255,255,255,.94);
-  border-bottom: 1px solid rgba(30,60,100,.12);
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-hover: #2C2C2E;
+    --text: #F5F5F7;
+    --muted: #98989D;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-strong: rgba(255, 255, 255, 0.18);
+
+    --accent: #F5F5F7;
+    --accent-hover: #E5E5EA;
+    --accent-text: #1D1D1F;
+
+    --tab-on: rgba(255, 255, 255, 0.12);
+    --drop: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
 }
 
-/* Tabbalk */
-:root:not([data-theme="dark"]) .tabs {
-  background: rgba(255,255,255,.96);
-  border-color: rgba(30,60,100,.16);
-}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #1C1C1E;
+  --surface-hover: #2C2C2E;
+  --text: #F5F5F7;
+  --muted: #98989D;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.18);
 
-/* Kaarten */
-:root:not([data-theme="dark"]) .card {
-  background-color: rgba(255,255,255,.96);
-  border-color: rgba(30,60,100,.12);
-  box-shadow: 0 5px 20px rgba(30,60,100,.09);
-}
+  --accent: #F5F5F7;
+  --accent-hover: #E5E5EA;
+  --accent-text: #1D1D1F;
 
-/* Knoppen */
-:root:not([data-theme="dark"]) .b1 {
-  background: linear-gradient(180deg,#2997ff,#0066cc);
-  color: #fff;
-  text-shadow: none;
-}
-
-/* Tekst en pictogrammen */
-:root:not([data-theme="dark"]) .brand,
-:root:not([data-theme="dark"]) .nav .gear {
-  color: #1d3553;
-  stroke: #1d3553;
+  --tab-on: rgba(255, 255, 255, 0.12);
+  --drop: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* =========================================
-   APPLE LIQUID GLASS – LIGHT THEME
+   BASIS & ACHTERGROND
    ========================================= */
 
-:root:not([data-theme="dark"]) {
-  --bg: #eef1f5;
-  --surface: rgba(255,255,255,.78);
-  --text: #20242c;
-  --muted: #777f8c;
-  --line: rgba(45,60,85,.09);
-  --blue: #287bd8;
-  --blue2: #438fe5;
-  --glass: rgba(255,255,255,.64);
-
-  --g-fill: rgba(255,255,255,.48);
-  --g-hover: rgba(255,255,255,.72);
-  --g-card: rgba(255,255,255,.72);
-  --g-bd: rgba(255,255,255,.78);
-
-  --tab-on: rgba(50,125,210,.12);
-  --b1-a: #5b9fe8;
-  --b1-b: #347bc9;
-
-  --drop:
-    0 12px 35px rgba(35,50,75,.075),
-    0 2px 8px rgba(35,50,75,.035);
-}
-
-/* Achtergrond */
-:root:not([data-theme="dark"]) body {
-  background:
-    radial-gradient(ellipse at 15% 0%, rgba(190,215,245,.32), transparent 48%),
-    radial-gradient(ellipse at 90% 100%, rgba(215,225,240,.42), transparent 45%),
-    #eef1f5;
-}
-
-/* Bovenbalk */
-:root:not([data-theme="dark"]) .nav {
-  background: rgba(246,248,251,.78) !important;
-  border-bottom: 1px solid rgba(255,255,255,.8);
-  box-shadow: 0 4px 20px rgba(40,55,80,.035);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-}
-
-/* Onderste navigatie */
-:root:not([data-theme="dark"]) .tabs {
-  background: rgba(248,250,253,.82) !important;
-  border: 1px solid rgba(255,255,255,.85);
-  box-shadow: 0 8px 28px rgba(35,50,75,.09);
-  backdrop-filter: blur(30px) saturate(170%);
-  -webkit-backdrop-filter: blur(30px) saturate(170%);
-}
-
-/* Kaarten */
-:root:not([data-theme="dark"]) .card {
-  background: rgba(255,255,255,.72) !important;
-  border: 1px solid rgba(255,255,255,.9);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.9),
-    0 8px 28px rgba(35,50,75,.055);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-}
-
-/* Primaire knoppen */
-:root:not([data-theme="dark"]) .b1 {
-  background: linear-gradient(145deg,#5b9fe8,#347bc9) !important;
-  color: white !important;
-  border: 1px solid rgba(255,255,255,.35);
-  box-shadow: 0 4px 12px rgba(52,123,201,.18);
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-
-:root:not([data-theme="dark"]) .b1:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(52,123,201,.24);
-}
-
-/* Tekst en pictogrammen */
-:root:not([data-theme="dark"]) .brand,
-:root:not([data-theme="dark"]) .nav .gear {
-  color: #26384f;
+body {
+  background: var(--bg) !important;
+  background-image: none !important;
+  color: var(--text);
 }
 
 /* =========================================
-   GLASS THEME SWITCH
+   KAARTEN & LIJSTEN
    ========================================= */
 
-button[data-a="theme"] {
+.card {
+  background: var(--surface) !important;
+  background-image: none !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+.stat:hover,
+.loc:hover {
+  background: var(--surface-hover) !important;
+  border-color: var(--line-strong) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.loc:active {
+  transform: scale(.99) !important;
+}
+
+.it {
+  background-image: none !important;
+  transition: background-color .15s ease;
+}
+
+.it:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* =========================================
+   KNOPPEN (GEEN BLAUW, GEEN GLOW)
+   ========================================= */
+
+/* Primaire knop (bijv. Opslaan / Toevoegen) */
+.b1 {
+  background: var(--accent) !important;
+  background-image: none !important;
+  color: var(--accent-text) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color .18s ease, transform .15s ease !important;
+}
+
+.b1:hover {
+  background: var(--accent-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.b1:active {
+  transform: scale(.97) !important;
+}
+
+/* Secundaire knop */
+.b2 {
+  background: var(--surface) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: background-color .18s ease, transform .15s ease !important;
+}
+
+.b2:hover {
+  background: var(--surface-hover) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.b2:active {
+  transform: scale(.97) !important;
+}
+
+/* Tekstknoppen & Uitloggen */
+.tx,
+.nav a {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 980px;
+  color: var(--text);
+  background-image: none !important;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 -12px;
+}
+
+.acts .tx { margin-right: -12px; }
+.loc .tx { margin-left: -12px; }
+
+.tx:hover,
+.nav a:hover {
+  background-color: var(--surface) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Maak uitlog-knop subtiel rood bij hover (pas selector aan indien nodig) */
+button[data-a="logout"]:hover,
+.logout:hover {
+  color: #FF3B30 !important;
+  background-color: rgba(255, 59, 48, 0.08) !important;
+}
+
+/* =========================================
+   BOVENBALK & TABBALK
+   ========================================= */
+
+.nav {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-theme="dark"] .nav {
+  background: rgba(0, 0, 0, 0.82) !important;
+}
+
+.brand,
+.nav .gear {
+  color: var(--text) !important;
+  stroke: var(--text) !important;
+}
+
+/* Onderste navigatiebalk */
+.tabs {
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
+  max-width: 520px;
+  margin: 0 auto;
+  border: 1px solid var(--line-strong) !important;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: var(--drop) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:root[data-theme="dark"] .tabs {
+  background: rgba(28, 28, 30, 0.9) !important;
+}
+
+.tabs div {
+  padding: 4px;
   position: relative;
-  isolation: isolate;
-  min-width: 116px;
-  min-height: 48px;
-  padding: 6px 13px !important;
-  gap: 10px !important;
-  border: 1px solid rgba(255,255,255,.85) !important;
-  border-radius: 30px !important;
-  background: rgba(255,255,255,.48) !important;
-  color: #34445a !important;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.95),
-    0 5px 16px rgba(35,50,75,.09);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  transition:
-    transform .3s cubic-bezier(.2,.8,.2,1),
-    box-shadow .3s ease,
-    background .3s ease;
-  overflow: hidden;
 }
 
-button[data-a="theme"]::before {
-  content: "";
+.tabs a {
+  position: relative;
+  z-index: 1;
+  margin: 0 2px;
+  padding: 7px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 26px;
+  color: var(--muted);
+  background-image: none !important;
+  transition: color .2s ease;
+}
+
+.tabs a[aria-current],
+.tabs a.peek {
+  color: var(--text) !important;
+}
+
+.tabs a svg {
+  filter: none !important;
+  transition: transform .2s ease;
+}
+
+/* De schuivende pil onder het actieve tabblad (zonder glas-glans) */
+.lens {
   position: absolute;
-  inset: 3px;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.72),
-    rgba(255,255,255,.16)
-  );
-  z-index: -1;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  width: var(--lw, 0px);
+  height: var(--lh, 0px);
+  border-radius: 26px;
+  pointer-events: none;
+  transform: translate(var(--lx, 0px), var(--ly, 0px)) scale(var(--sx, 1), var(--sy, 1));
+  background: var(--tab-on) !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-button[data-a="theme"]:hover {
-  transform: translateY(-2px) scale(1.035);
-  background: rgba(255,255,255,.78) !important;
-  box-shadow:
-    inset 0 1px 2px white,
-    0 9px 24px rgba(45,90,145,.14);
+.lens.ready {
+  transition: transform .35s var(--spring), width .3s var(--spring), height .3s var(--spring), opacity .2s;
 }
 
-button[data-a="theme"]:active {
-  transform: scale(.96);
+.lens.off {
+  opacity: 0;
 }
 
-button[data-a="theme"] span:first-child {
-  font-size: 19px !important;
-  filter: drop-shadow(0 1px 2px rgba(30,50,80,.12));
+/* =========================================
+   INVOERVELDEN & MODALS
+   ========================================= */
+
+label input,
+label select,
+.search {
+  background-color: var(--surface) !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: none !important;
+  transition: border-color .18s ease, background-color .18s ease;
 }
 
-button[data-a="theme"] span:last-child {
-  font-weight: 600;
-  letter-spacing: -.2px;
+label input:focus,
+label select:focus,
+.search:focus {
+  outline: none;
+  background-color: var(--bg) !important;
+  border-color: var(--text) !important;
+  box-shadow: none !important;
 }
 
-/* Donkere modus behoudt zijn eigen kleuren */
-:root[data-theme="dark"] button[data-a="theme"] {
-  background: rgba(35,48,68,.72) !important;
-  color: #f5f7fb !important;
-  border-color: rgba(255,255,255,.13) !important;
-  box-shadow: 0 5px 18px rgba(0,0,0,.2);
+.note {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
 }
 
-/* Compacte Apple Liquid Glass theme switch */
+#shw {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.sheet {
+  background: var(--bg) !important;
+  border-top: 1px solid var(--line);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.toast {
+  background: var(--text) !important;
+  color: var(--bg) !important;
+  border: none !important;
+  box-shadow: var(--drop) !important;
+  backdrop-filter: none !important;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+/* =========================================
+   STRAKKE THEME SWITCH (ZONDER GLOW)
+   ========================================= */
+
 button.theme-switch {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  flex: 0 0 76px;
-  width: 76px;
-  min-width: 76px;
-  height: 40px;
-  min-height: 40px;
-  padding: 4px !important;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.8) !important;
-  background: rgba(215,225,240,.48) !important;
-  color: #64748b;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.9),
-    0 3px 12px rgba(35,50,75,.10);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  flex: 0 0 72px;
+  width: 72px !important;
+  min-width: 72px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 3px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--line-strong) !important;
+  background: var(--surface) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
   cursor: pointer;
-  overflow: hidden;
-  transition: background .35s ease, box-shadow .35s ease;
 }
 
 .theme-switch-icon {
@@ -334,14 +368,13 @@ button.theme-switch {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  width: 30px;
   height: 30px;
-  transition: color .3s ease, opacity .3s ease;
 }
 
 .theme-switch-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .theme-switch-thumb {
@@ -349,261 +382,33 @@ button.theme-switch {
   z-index: 1;
   top: 3px;
   left: 3px;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.98),
-    rgba(235,242,250,.82)
-  );
-  border: 1px solid rgba(255,255,255,.95);
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,1),
-    0 2px 7px rgba(30,50,80,.16);
-  transition: transform .48s cubic-bezier(.22,1,.36,1);
+  background: var(--bg) !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+  transition: transform .3s var(--spring);
 }
 
-:root:not([data-theme="dark"]) .theme-switch .sun {
-  color: #287bd8;
-  opacity: 1;
-}
-
-:root:not([data-theme="dark"]) .theme-switch .moon {
-  color: #8290a2;
-  opacity: .65;
-}
-
-:root[data-theme="dark"] button.theme-switch {
-  background: rgba(35,48,68,.72) !important;
-  border-color: rgba(255,255,255,.16) !important;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.12),
-    0 4px 14px rgba(0,0,0,.24);
-}
-
-:root[data-theme="dark"] .theme-switch-thumb {
-  transform: translateX(36px);
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.95),
-    rgba(205,218,235,.85)
-  );
-}
-
-:root[data-theme="dark"] .theme-switch .sun {
-  color: #aab6c7;
-  opacity: .55;
-}
-
-:root[data-theme="dark"] .theme-switch .moon {
-  color: #347bc9;
-  opacity: 1;
-}
-
-button.theme-switch:hover {
-  box-shadow:
-    inset 0 1px 3px rgba(255,255,255,.9),
-    0 5px 16px rgba(45,100,170,.16);
-}
-
-button.theme-switch:active .theme-switch-thumb {
-  transform: scale(.91);
-}
-
-:root[data-theme="dark"] button.theme-switch:active .theme-switch-thumb {
-  transform: translateX(36px) scale(.91);
-}
-
-button.theme-switch:focus-visible {
-  outline: 3px solid rgba(40,123,216,.35);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  button.theme-switch,
-  .theme-switch-thumb,
-  .theme-switch-icon {
-    transition: none !important;
-  }
-}
-
-/* Apple switch: zon geel, maan wit */
-button.theme-switch .sun {
-  color: #f5bd45 !important;
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 3px rgba(245,189,69,.35));
-}
-
-button.theme-switch .moon {
-  color: #ffffff !important;
-  opacity: 1 !important;
-  filter: drop-shadow(0 1px 3px rgba(80,100,130,.35));
-}
-
-/* =========================================
-   APPLE LIQUID GLASS 2.0
-   Hover-lens + verbeterde thema-switch
-   ========================================= */
-
-/* --- 1. Navigatie: geen concurrerende hover-vlakken --- */
-
-.tabs a:hover:not([aria-current]),
-.tabs a:focus-visible:not([aria-current]) {
-  background-color: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-.tabs a:hover svg {
-  transform: translateY(-1px) scale(1.08);
-}
-
-/* De glazen lens volgt de muis */
-.tabs .lens {
-  opacity: 1;
-  will-change: transform, width, height;
-  transform-origin: center;
-}
-
-.tabs .lens.hover {
-  --sx: 1.035;
-  --sy: 1.10;
-
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255,255,255,.68),
-      rgba(255,255,255,.18) 45%,
-      rgba(255,255,255,.04) 100%
-    ),
-    var(--tab-on);
-
-  border-color: rgba(255,255,255,.72);
-
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,.9),
-    inset 0 -1px 1px rgba(255,255,255,.18),
-    0 5px 16px rgba(35,65,110,.12),
-    0 1px 3px rgba(35,65,110,.08);
-
-  -webkit-backdrop-filter: blur(9px) saturate(220%);
-  backdrop-filter: blur(9px) saturate(220%);
-}
-
-/* Actieve tab: rustig en helder */
-.tabs a[aria-current] {
-  color: var(--blue);
-}
-
-.tabs a[aria-current] svg {
-  filter: drop-shadow(0 1px 2px rgba(30,90,160,.12));
-}
-
-/* Donkere modus: koel, subtiel glas */
-:root[data-theme="dark"] .tabs .lens.hover {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255,255,255,.24),
-      rgba(255,255,255,.06) 55%,
-      rgba(255,255,255,.02)
-    ),
-    rgba(70,145,230,.22);
-
-  border-color: rgba(255,255,255,.24);
-
-  box-shadow:
-    inset 0 1px 1px rgba(255,255,255,.32),
-    inset 0 -1px 1px rgba(255,255,255,.08),
-    0 6px 20px rgba(0,0,0,.24);
-}
-
-/* --- 2. Drag: extra diepte --- */
-
-.tabs.dragging .lens {
-  filter: brightness(1.08);
-}
-
-.tabs .lens.drag {
-  --sx: 1.12;
-  --sy: 1.22;
-}
-
-/* --- 3. Thema-switch: iets groter --- */
-
-button.theme-switch {
-  width: 82px !important;
-  min-width: 82px !important;
-  flex: 0 0 82px !important;
-
-  height: 44px !important;
-  min-height: 44px !important;
-
-  padding: 4px !important;
-  border-radius: 999px !important;
-}
-
-/* Grotere glazen schuifknop */
-button.theme-switch .theme-switch-thumb {
-  width: 36px;
-  height: 36px;
-  top: 3px;
-  left: 3px;
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.98),
-    0 3px 9px rgba(30,50,80,.18),
-    0 1px 2px rgba(30,50,80,.08);
-}
-
-/* Positie in donkere modus */
 :root[data-theme="dark"] button.theme-switch .theme-switch-thumb {
-  transform: translateX(38px);
+  transform: translateX(34px);
 }
 
-/* Iets meer ruimte voor de iconen */
-button.theme-switch .theme-switch-icon {
-  width: 36px;
-  height: 34px;
-}
-
-button.theme-switch .theme-switch-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-/* Zonnig geel en helder wit */
-button.theme-switch .sun {
-  color: #f5bd45 !important;
-  opacity: 1 !important;
-  filter: drop-shadow(0 0 4px rgba(245,189,69,.42));
-}
-
+button.theme-switch .sun,
 button.theme-switch .moon {
-  color: #ffffff !important;
-  opacity: 1 !important;
-  filter: drop-shadow(0 1px 3px rgba(80,100,130,.4));
+  color: var(--text) !important;
+  filter: none !important;
+  opacity: 0.85 !important;
 }
 
-/* Subtiele interactie */
 button.theme-switch:hover {
-  transform: translateY(-1px) scale(1.025);
+  transform: none !important;
+  border-color: var(--text) !important;
 }
 
-button.theme-switch:active .theme-switch-thumb {
-  transform: scale(.93);
-}
-
-:root[data-theme="dark"] button.theme-switch:active .theme-switch-thumb {
-  transform: translateX(38px) scale(.93);
-}
-
-/* Toegankelijkheid */
 @media (prefers-reduced-motion: reduce) {
-  .tabs .lens,
-  .tabs a,
-  .tabs a svg {
-    transition: none !important;
+  * {
+    transition-duration: .01ms !important;
   }
 }
