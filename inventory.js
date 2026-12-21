@@ -122,23 +122,53 @@ async function lookupEan(form){
 }
 
 async function lookupIsbn(form){
-  const isbn=form.elements.isbn.value.replace(/[-\s]/g,"");
-  if(!/^(?:\d{10}|\d{13})$/.test(isbn)){toast("Vul een ISBN van 10 of 13 cijfers in.");return;}
+  const isbn=form.elements.isbn.value.replace(/[-\\s]/g,"").toUpperCase();
+  if(!/^(?:\\d{9}[\\dX]|\\d{13})$/.test(isbn)){toast("Vul een geldig ISBN-10 of ISBN-13 in.");return;}
   const status=form.querySelector("#lookup-status");
-  status.textContent="Boekgegevens ophalen…";
+  status.textContent="Boekgegevens zoeken via Google Books…";
+  let book=null;
+  let source="";
   try{
-    const response=await fetch("https://openlibrary.org/api/books?bibkeys=ISBN:"+encodeURIComponent(isbn)+"&format=json&jscmd=data");
-    if(!response.ok)throw new Error("De boekendatabase reageert niet.");
-    const data=await response.json();
-    const book=data["ISBN:"+isbn];
-    if(!book)throw new Error("Geen boek gevonden. Vul titel en schrijver handmatig in.");
-    if(book.title)form.elements.name.value=book.title;
-    if(!form.elements.category.value)form.elements.category.value="Boek";
-    if(book.authors&&book.authors.length)form.elements.author.value=book.authors.map(function(a){return a.name;}).join(", ");
-    if(book.publishers&&book.publishers.length&&!form.elements.description.value)form.elements.description.value="Uitgever: "+book.publishers.map(function(p){return p.name;}).join(", ");
-    form.elements.isbn.value=isbn;
-    status.textContent="Boekgegevens gevonden. Controleer titel en schrijver.";
-  }catch(error){status.textContent=error.message||"Opzoeken is niet gelukt.";}
+    const googleResponse=await fetch("https://www.googleapis.com/books/v1/volumes?q=isbn:"+encodeURIComponent(isbn)+"&maxResults=5");
+    if(googleResponse.ok){
+      const googleData=await googleResponse.json();
+      const match=(googleData.items||[]).find(function(entry){
+        const ids=(entry.volumeInfo&&entry.volumeInfo.industryIdentifiers)||[];
+        return ids.some(function(id){return String(id.identifier||"").replace(/[-\\s]/g,"").toUpperCase()===isbn;});
+      })||(googleData.items||[])[0];
+      if(match&&match.volumeInfo){book=match.volumeInfo;source="Google Books";}
+    }
+  }catch(error){}
+  if(!book){
+    status.textContent="Google Books gaf geen resultaat. Open Library proberen…";
+    try{
+      const response=await fetch("https://openlibrary.org/api/books?bibkeys=ISBN:"+encodeURIComponent(isbn)+"&format=json&jscmd=data");
+      if(response.ok){
+        const data=await response.json();
+        const openBook=data["ISBN:"+isbn];
+        if(openBook){
+          book={
+            title:openBook.title,
+            authors:(openBook.authors||[]).map(function(a){return a.name;}),
+            publisher:(openBook.publishers||[]).map(function(p){return p.name;}).join(", "),
+            description:""
+          };
+          source="Open Library";
+        }
+      }
+    }catch(error){}
+  }
+  if(!book){
+    status.textContent="Geen boekgegevens gevonden bij Google Books of Open Library. Controleer het ISBN of vul de gegevens handmatig in.";
+    return;
+  }
+  if(book.title)form.elements.name.value=book.title;
+  if(!form.elements.category.value)form.elements.category.value=(book.categories&&book.categories[0])||"Boek";
+  if(book.authors&&book.authors.length)form.elements.author.value=Array.isArray(book.authors)?book.authors.join(", "):book.authors;
+  if(book.publisher&&!form.elements.description.value)form.elements.description.value="Uitgever: "+book.publisher;
+  if(book.description&&!form.elements.description.value)form.elements.description.value=String(book.description).replace(/<[^>]*>/g," ").slice(0,2000);
+  form.elements.isbn.value=isbn;
+  status.textContent="Boekgegevens gevonden via "+source+". Controleer titel, schrijver en uitgever.";
 }
 
 A.add=function(){openItemEditor(null);};
