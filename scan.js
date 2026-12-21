@@ -65,15 +65,15 @@ V.scan = function () {
  */
 async function handleInventoryScan(rawValue) {
   const raw = String(rawValue || "").trim();
-  const compact = raw.replace(/[\\s-]/g, "");
-  const isIsbn13 = /^(978|979)\\d{10}$/.test(compact);
-  const isIsbn10 = /^\\d{9}[\\dX]$/i.test(compact);
-  const isEan = /^(?:\\d{8}|\\d{12,14})$/.test(compact);
+  const compact = raw.replace(/[\s-]/g, "");
+  const isIsbn13 = /^(978|979)\d{10}$/.test(compact);
+  const isIsbn10 = /^\d{9}[\dX]$/i.test(compact);
+  const isEan = /^(?:\d{8}|\d{12,14})$/.test(compact);
 
   if (isIsbn13 || isIsbn10) {
     const existing = items.find(function (item) {
-      return String(item.isbn || "").replace(/[-\\s]/g, "") === compact ||
-        (isIsbn13 && String(item.ean || "").replace(/[-\\s]/g, "") === compact);
+      return String(item.isbn || "").replace(/[-\s]/g, "") === compact ||
+        (isIsbn13 && String(item.ean || "").replace(/[-\s]/g, "") === compact);
     });
 
     if (existing) {
@@ -99,7 +99,7 @@ async function handleInventoryScan(rawValue) {
 
   if (isEan) {
     const existing = items.find(function (item) {
-      return String(item.ean || "").replace(/[-\\s]/g, "") === compact;
+      return String(item.ean || "").replace(/[-\s]/g, "") === compact;
     });
 
     if (existing) {
