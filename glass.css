@@ -24,24 +24,8 @@
   --drop: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --surface: #1C1C1E;
-    --surface-hover: #2C2C2E;
-    --text: #F5F5F7;
-    --muted: #98989D;
-    --line: rgba(255, 255, 255, 0.10);
-    --line-strong: rgba(255, 255, 255, 0.18);
+/* Automatische systeem-dark-mode uitgeschakeld; donker thema alleen na expliciete keuze. */
 
-    --accent: #F5F5F7;
-    --accent-hover: #E5E5EA;
-    --accent-text: #1D1D1F;
-
-    --tab-on: rgba(255, 255, 255, 0.12);
-    --drop: 0 4px 12px rgba(0, 0, 0, 0.3);
-  }
-}
 
 :root[data-theme="dark"] {
   --bg: #000000;
