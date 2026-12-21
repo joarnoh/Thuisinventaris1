@@ -110,16 +110,22 @@ async function fetchOpenPriceEstimate(code) {
 
   try {
     const variants = getLivePriceCodeVariants(code);
-    const responses = await Promise.all(variants.map(async function (variant) {
-      const params = new URLSearchParams({ product_code: variant, order_by: "-date", size: "100", page: "1" });
-      const response = await fetch(OPEN_PRICES_API + "?" + params.toString(), {
-        method: "GET", headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal
-      });
-      if (!response.ok) throw new Error("Open Prices gaf HTTP " + response.status + ".");
-      const payload = await response.json();
-      if (!payload || !Array.isArray(payload.items)) throw new Error("De prijsdatabase stuurde een onverwacht antwoord.");
-      return { variant: variant, payload: payload };
+    const attempts = await Promise.all(variants.map(async function (variant) {
+      try {
+        const params = new URLSearchParams({ product_code: variant, order_by: "-date", size: "100", page: "1" });
+        const response = await fetch(OPEN_PRICES_API + "?" + params.toString(), {
+          method: "GET", headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Open Prices gaf HTTP " + response.status + ".");
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.items)) throw new Error("De prijsdatabase stuurde een onverwacht antwoord.");
+        return { variant: variant, payload: payload };
+      } catch (error) {
+        return { variant: variant, error: error };
+      }
     }));
+    const responses = attempts.filter(function (attempt) { return !attempt.error; });
+    if (!responses.length && attempts.length) throw attempts[0].error;
 
     const cutoff = Date.now() - LIVE_PRICE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
     const seen = new Set();
