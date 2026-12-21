@@ -61,38 +61,44 @@ V.familie = function() {
       </section>
     `;
 
-  return `
-    <header class="top">
-      <h1>Familie</h1>
-      <p>Werk samen aan één overzichtelijke inventaris voor je huishouden.</p>
-    </header>
+  return \`
+    <div class="family-layout">
+      <header class="top">
+        <h1>Familie</h1>
+        <p>Werk samen aan één overzichtelijke inventaris voor je huishouden.</p>
+      </header>
 
-    ${invite ? `
-      <section class="card family-invite">
-        <h2>Je bent uitgenodigd</h2>
-        <p>Accepteer de uitnodiging om toegang te krijgen tot de gedeelde familie-inventaris.</p>
-        <button class="b1" data-a="joinfam">Uitnodiging accepteren</button>
-      </section>
-    ` : ""}
-
-    <div class="family-grid">
-      <div class="family-column">
-        <section class="card family-card">
-          <h2>Leden uitnodigen</h2>
-          <p>Voeg iemand toe aan je huishouden met een persoonlijke uitnodigingslink.</p>
-          <button class="b1 full" data-a="invite">Uitnodigingslink aanmaken</button>
+      \${invite ? \`
+        <section class="card family-invite">
+          <h2>Je bent uitgenodigd</h2>
+          <p>Accepteer de uitnodiging om toegang te krijgen tot de gedeelde familie-inventaris.</p>
+          <button class="b1" data-a="joinfam">Uitnodiging accepteren</button>
         </section>
+      \` : ""}
 
-        <h2 class="s">Uitnodigingen</h2>
-        <section class="card">
-          ${uitnodigingen || `<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>`}
-        </section>
-      </div>
+      <div class="family-grid">
+        <div class="family-column">
+          <section class="card family-card family-invite-row">
+            <div class="family-invite-copy">
+              <h2>Leden uitnodigen</h2>
+              <p>Voeg iemand toe aan je huishouden met een persoonlijke uitnodigingslink.</p>
+            </div>
+            <button class="b1" data-a="invite">Uitnodigingslink aanmaken</button>
+          </section>
+        </div>
 
-      <div class="family-column">
-        <h2 class="s family-section-title">Familiebeheer</h2>
-        ${verlaten}
+        <div class="family-column">
+          <h2 class="s">Uitnodigingen</h2>
+          <section class="card family-card invitation-card">
+            \${uitnodigingen || \`<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>\`}
+          </section>
+        </div>
+
+        <div class="family-column">
+          <h2 class="s family-section-title">Familiebeheer &amp; eigenaarschap</h2>
+          \${verlaten}
+        </div>
       </div>
     </div>
-  `;
+  \`;;
 };
