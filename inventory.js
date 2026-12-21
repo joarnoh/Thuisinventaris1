@@ -217,6 +217,9 @@ function renderLivePriceEstimate(form, estimate) {
   const latest = estimate.latestDate
     ? "Laatste prijswaarneming: " + formatEstimateDate(estimate.latestDate) + "."
     : "Prijsinformatie is tijdens deze opzoeking live opgehaald.";
+  const noteText = estimate.source === "Open Prices"
+    ? "Open Prices bevat vooral prijswaarnemingen van levensmiddelen. Voor apparaten, meubels en gereedschap zijn vaak geen prijzen beschikbaar. Dit is een winkelprijsindicatie, geen tweedehandswaarde of taxatie."
+    : (estimate.note || "Dit is een indicatieve winkelprijs, geen vastgestelde tweedehandswaarde of taxatie.");
 
   const extra = estimate.source === "Open Prices"
     ? "Prijswaarnemingen: " + estimate.count + " · Gebied: " + estimate.scope +
@@ -235,7 +238,7 @@ function renderLivePriceEstimate(form, estimate) {
       '</div>' +
       '<p class="price-estimate-meta">' + E(extra) + '</p>' +
       '<p class="price-estimate-meta">' + E(latest) + '</p>' +
-      '<p class="price-estimate-note">' + E(confidence) + ' Dit is een winkelprijsindicatie, geen vastgestelde tweedehandswaarde of taxatie.</p>' +
+      '<p class="price-estimate-note">' + E(confidence) + ' ' + E(noteText) + '</p>' +
       '<div class="price-estimate-actions">' +
         '<a href="' + (estimate.source === "Google Books" ? "https://books.google.com/" : "https://prices.openfoodfacts.org/") + '" target="_blank" rel="noopener noreferrer">Bron: ' + E(estimate.source) + ' ↗</a>' +
         '<button type="button" class="b1" data-use-live-estimate data-value="' + E(Number(estimate.median).toFixed(2)) + '">Gebruik deze waarde</button>' +
