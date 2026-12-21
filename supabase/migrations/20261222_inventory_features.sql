@@ -3,6 +3,7 @@
 
 alter table public.items
   add column if not exists description text,
+  add column if not exists category text,
   add column if not exists brand text,
   add column if not exists model text,
   add column if not exists serial_number text,
@@ -13,6 +14,7 @@ alter table public.items
 
 alter table public.items
   drop constraint if exists items_description_length_check,
+  drop constraint if exists items_category_length_check,
   drop constraint if exists items_brand_length_check,
   drop constraint if exists items_model_length_check,
   drop constraint if exists items_serial_number_length_check,
@@ -23,6 +25,7 @@ alter table public.items
 
 alter table public.items
   add constraint items_description_length_check check (description is null or char_length(description) <= 2000),
+  add constraint items_category_length_check check (category is null or char_length(category) <= 120),
   add constraint items_brand_length_check check (brand is null or char_length(brand) <= 120),
   add constraint items_model_length_check check (model is null or char_length(model) <= 120),
   add constraint items_serial_number_length_check check (serial_number is null or char_length(serial_number) <= 120),
