@@ -491,3 +491,56 @@ body.out .auth-footnote {
     border-radius: 22px;
   }
 }
+
+
+/* Destructieve acties: direct rood, met een helderdere rode hover. */
+:root {
+  --danger: #d70015;
+  --danger-hover: #ff453a;
+}
+:root[data-theme="dark"] {
+  --danger: #ff453a;
+  --danger-hover: #ff6961;
+}
+
+/* Tekstacties zoals voorwerp verwijderen, locatie verwijderen en uitloggen. */
+.tx.red,
+.red {
+  color: var(--danger) !important;
+  transition: color .16s ease, background-color .16s ease, transform .16s ease;
+}
+.tx.red:hover,
+.red:hover {
+  color: var(--danger-hover) !important;
+  background: color-mix(in srgb, var(--danger-hover) 10%, transparent) !important;
+  border-radius: 8px;
+}
+
+/* Bevestigingsknoppen voor verwijderen, intrekken, familie verlaten en uitloggen. */
+.family-danger .b1,
+.sheet .bt button.b1.danger-action {
+  background: var(--danger) !important;
+  color: #fff !important;
+  border: 1px solid var(--danger) !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--danger) 22%, transparent) !important;
+  transition: background-color .16s ease, border-color .16s ease,
+    box-shadow .16s ease, transform .16s ease;
+}
+.family-danger .b1:hover,
+.sheet .bt button.b1.danger-action:hover {
+  background: var(--danger-hover) !important;
+  color: #fff !important;
+  border-color: var(--danger-hover) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--danger-hover) 30%, transparent) !important;
+  transform: translateY(-1px);
+}
+.family-danger .b1:active,
+.sheet .bt button.b1.danger-action:active {
+  transform: scale(.985);
+}
+.family-danger .b1:focus-visible,
+.sheet .bt button.b1.danger-action:focus-visible,
+.tx.red:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--danger) 38%, transparent) !important;
+  outline-offset: 3px !important;
+}
