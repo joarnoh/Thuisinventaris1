@@ -14,7 +14,7 @@ V.scan = function () {
     <div class="card panel" style="margin-top:24px">
       <div class="qr-camera-only">
         <p style="margin-top:0;color:var(--muted)">
-          Houd de code rustig voor de camera. QR-codes en gangbare productbarcodes worden herkend.
+          Gebruik de achtercamera. Houd de streepjescode recht, scherp en volledig binnen het scanvlak.
         </p>
 
         <div id="qr-reader" style="width:100%;overflow:hidden;border-radius:16px"></div>
@@ -46,13 +46,10 @@ V.scan = function () {
     </div>
 
     <style>
-      .qr-camera-only { display:none; }
-
-      @media (max-width:700px) {
-        .qr-camera-only { display:block; }
-        #qr-reader { margin:12px 0; }
-        #qr-reader video { border-radius:16px; }
-      }
+      .qr-camera-only { display:block; }
+      #qr-reader { margin:12px 0; min-height:180px; }
+      #qr-reader video { width:100%; border-radius:16px; object-fit:cover; }
+      #qr-reader__dashboard_section_csr button { margin:6px; }
     </style>
   `;
 };
@@ -203,9 +200,16 @@ document.addEventListener("click", async e => {
     await scanner.start(
       { facingMode: "environment" },
       {
-        fps: 10,
-        qrbox: { width: 300, height: 160 },
-        aspectRatio: 1.777778
+        fps: 15,
+        disableFlip: false,
+        qrbox: function(viewfinderWidth, viewfinderHeight) {
+          const width = Math.floor(viewfinderWidth * 0.94);
+          const height = Math.max(90, Math.min(
+            Math.floor(viewfinderHeight * 0.42),
+            Math.floor(width * 0.38)
+          ));
+          return { width: width, height: height };
+        }
       },
       async decodedText => {
         await stopQrCamera();
@@ -224,7 +228,10 @@ document.addEventListener("click", async e => {
     }
   } catch (error) {
     await stopQrCamera();
-    message.textContent = "Camera starten lukt niet. Controleer de cameratoestemming van je browser.";
+    console.error("Barcode scanner kon niet starten:", error);
+    message.textContent = error && error.name === "NotAllowedError"
+      ? "Geen cameratoegang. Geef deze website toestemming voor de camera in je browser."
+      : "Camera starten lukt niet. Controleer de cameratoestemming en probeer de camera opnieuw.";
   } finally {
     qrCameraStarting = false;
 
