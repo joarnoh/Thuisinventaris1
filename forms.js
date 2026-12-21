@@ -11,7 +11,7 @@ document.addEventListener("submit", async e => {
     const i = items.find(x => String(x.qr).toLowerCase() === c);
 
     $("#res").innerHTML = i
-      ? `<div class="note">Gevonden: <strong>${E(i.name)}</strong><br>${E(i.location)}</div><button class="b2" data-a="go" data-n="${E(i.name)}">Bekijk voorwerp</button>`
+      ? `<div class="note">Gevonden: <strong>${E(i.name)}</strong><br>${E(i.location)}</div><button class="b2" data-a="detail" data-id="${E(i.id)}">Bekijk voorwerp</button>`
       : `<div class="note">Geen voorwerp gevonden met deze QR-code.</div>`;
   }
 
