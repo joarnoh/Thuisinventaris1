@@ -52,23 +52,23 @@ function estimateIsbn10To13(value) {
 
 function getLivePriceCode(form) {
   const ean = String(form.elements.ean && form.elements.ean.value || "")
-    .replace(/[-\\s]/g, "").trim();
-  if (/^(?:\\d{8}|\\d{12,14})$/.test(ean)) return ean;
+    .replace(/[-\s]/g, "").trim();
+  if (/^(?:\d{8}|\d{12,14})$/.test(ean)) return ean;
 
   const isbn = String(form.elements.isbn && form.elements.isbn.value || "")
-    .replace(/[-\\s]/g, "").trim().toUpperCase();
-  if (/^(?:978|979)\\d{10}$/.test(isbn)) return isbn;
+    .replace(/[-\s]/g, "").trim().toUpperCase();
+  if (/^(?:978|979)\d{10}$/.test(isbn)) return isbn;
   return estimateIsbn10To13(isbn);
 }
 
 function getLivePriceCodeVariants(code) {
-  const value = String(code || "").replace(/\\D/g, "");
+  const value = String(code || "").replace(/\D/g, "");
   const variants = [value];
   if (value.length === 12) variants.push("0" + value);
   if (value.length === 13) variants.push("0" + value);
   if (value.length === 14 && value.charAt(0) === "0") variants.push(value.slice(1));
   return Array.from(new Set(variants.filter(function (candidate) {
-    return /^(?:\\d{8}|\\d{12,14})$/.test(candidate);
+    return /^(?:\d{8}|\d{12,14})$/.test(candidate);
   })));
 }
 
