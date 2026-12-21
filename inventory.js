@@ -61,6 +61,29 @@ function getLivePriceCode(form) {
   return estimateIsbn10To13(isbn);
 }
 
+function getLivePriceCodeVariants(code) {
+  const value = String(code || "").replace(/\D/g, "");
+  const variants = [value];
+  if (value.length === 12) variants.push("0" + value);
+  if (value.length === 13) variants.push("0" + value);
+  if (value.length === 14 && value.charAt(0) === "0") variants.push(value.slice(1));
+  return Array.from(new Set(variants.filter(function (candidate) {
+    return /^(?:\d{8}|\d{12,14})$/.test(candidate);
+  })));
+}
+
+function renderPriceResearchLinks(form) {
+  const parts = ["name", "brand", "model"].map(function (key) {
+    return String(form.elements[key] && form.elements[key].value || "").trim();
+  }).filter(Boolean);
+  const query = encodeURIComponent(parts.join(" ") || getLivePriceCode(form) || "product");
+  return '<div class="price-research-links"><strong>Zelf actuele prijzen vergelijken</strong>' +
+    '<a href="https://www.google.com/search?tbm=shop&q=' + query + '" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a>' +
+    '<a href="https://www.google.com/search?q=site%3Akieskeurig.nl+' + query + '" target="_blank" rel="noopener noreferrer">Kieskeurig ↗</a>' +
+    '<a href="https://www.google.com/search?q=site%3Atweakers.net%2Fpricewatch+' + query + '" target="_blank" rel="noopener noreferrer">Tweakers Pricewatch ↗</a>' +
+    '<p>Dit zijn zoekresultaten om zelf te controleren, geen gekoppelde prijs-API. Een tweedehandswaarde wordt niet automatisch berekend.</p></div>';
+}
+
 function medianOfNumbers(values) {
   const sorted = values.slice().sort(function (a, b) { return a - b; });
   if (!sorted.length) return null;
@@ -77,91 +100,95 @@ function formatEstimateDate(value) {
 }
 
 async function fetchOpenPriceEstimate(code) {
-  const cached = livePriceEstimateCache.get(code);
+  const cacheKey = String(code || "");
+  const cached = livePriceEstimateCache.get(cacheKey);
   if (cached && Date.now() - cached.fetchedAt < LIVE_PRICE_CACHE_MS) return cached.value;
 
-  const params = new URLSearchParams({
-    product_code: code,
-    order_by: "-date",
-    size: "100",
-    page: "1"
-  });
   const controller = new AbortController();
-  const timeout = setTimeout(function () { controller.abort(); }, 12000);
+  const timeout = setTimeout(function () { controller.abort(); }, 18000);
 
   try {
-    const response = await fetch(OPEN_PRICES_API + "?" + params.toString(), {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error("Open Prices gaf HTTP " + response.status + ".");
-    const payload = await response.json();
-    if (!payload || !Array.isArray(payload.items)) {
-      throw new Error("De prijsdatabase stuurde een onverwacht antwoord.");
-    }
+    const variants = getLivePriceCodeVariants(code);
+    const attempts = await Promise.all(variants.map(async function (variant) {
+      try {
+        const params = new URLSearchParams({ product_code: variant, order_by: "-date", size: "100", page: "1" });
+        const response = await fetch(OPEN_PRICES_API + "?" + params.toString(), {
+          method: "GET", headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Open Prices gaf HTTP " + response.status + ".");
+        const payload = await response.json();
+        if (!payload || !Array.isArray(payload.items)) throw new Error("De prijsdatabase stuurde een onverwacht antwoord.");
+        return { variant: variant, payload: payload };
+      } catch (error) {
+        return { variant: variant, error: error };
+      }
+    }));
+    const responses = attempts.filter(function (attempt) { return !attempt.error; });
+    if (!responses.length && attempts.length) throw attempts[0].error;
 
     const cutoff = Date.now() - LIVE_PRICE_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
-    const observations = payload.items.map(function (row) {
-      const location = row.location || {};
-      const dateText = row.date ? String(row.date).slice(0, 10) : "";
-      const date = dateText ? new Date(dateText + "T12:00:00Z").getTime() : NaN;
-      const discounted = !!row.price_is_discounted;
-      const regularPrice = Number(row.price_without_discount);
-      const actualPrice = Number(row.price);
-      const amount = discounted && Number.isFinite(regularPrice) && regularPrice > 0
-        ? regularPrice
-        : actualPrice;
-
-      return {
-        amount: amount,
-        currency: String(row.currency || "EUR").toUpperCase(),
-        dateText: dateText,
-        date: date,
-        country: String(location.osm_address_country_code || "").toUpperCase(),
-        discounted: discounted
-      };
-    }).filter(function (row) {
-      return Number.isFinite(row.amount) && row.amount > 0 &&
-        row.currency === "EUR" && Number.isFinite(row.date) &&
-        row.date >= cutoff && row.date <= Date.now() + 24 * 60 * 60 * 1000;
+    const seen = new Set();
+    const observations = [];
+    let totalCount = 0;
+    let truncated = false;
+    responses.forEach(function (result) {
+      const payload = result.payload;
+      totalCount += Number(payload.total) || payload.items.length;
+      truncated = truncated || Number(payload.total) > payload.items.length;
+      payload.items.forEach(function (row) {
+        const location = row.location || {};
+        const dateText = row.date ? String(row.date).slice(0, 10) : "";
+        const date = dateText ? new Date(dateText + "T12:00:00Z").getTime() : NaN;
+        const discounted = !!row.price_is_discounted;
+        const regularPrice = Number(row.price_without_discount);
+        const actualPrice = Number(row.price);
+        const amount = discounted && Number.isFinite(regularPrice) && regularPrice > 0 ? regularPrice : actualPrice;
+        const identity = row.id !== undefined && row.id !== null
+          ? String(row.id)
+          : [result.variant, dateText, actualPrice, row.currency, location.id || ""].join("|");
+        if (seen.has(identity)) return;
+        seen.add(identity);
+        observations.push({
+          amount: amount, currency: String(row.currency || "EUR").toUpperCase(),
+          dateText: dateText, date: date,
+          country: String(location.osm_address_country_code || "").toUpperCase(),
+          discounted: discounted
+        });
+      });
     });
 
-    if (!observations.length) return null;
+    const recent = observations.filter(function (row) {
+      return Number.isFinite(row.amount) && row.amount > 0 && row.currency === "EUR" &&
+        Number.isFinite(row.date) && row.date >= cutoff && row.date <= Date.now() + 86400000;
+    });
+    if (!recent.length) {
+      livePriceEstimateCache.set(cacheKey, { value: null, fetchedAt: Date.now() });
+      return null;
+    }
 
-    // Prefer Dutch observations when there are enough to form a meaningful sample.
-    const dutch = observations.filter(function (row) { return row.country === "NL"; });
+    const dutch = recent.filter(function (row) { return row.country === "NL"; });
     const useDutch = dutch.length >= 2;
-    const selected = useDutch ? dutch : observations;
+    const selected = useDutch ? dutch : recent;
     const values = selected.map(function (row) { return row.amount; });
     const latest = selected.reduce(function (current, row) {
       return !current || row.date > current.date ? row : current;
     }, null);
-
     const estimate = {
-      source: "Open Prices",
-      currency: "EUR",
-      median: medianOfNumbers(values),
-      min: Math.min.apply(null, values),
-      max: Math.max.apply(null, values),
-      count: selected.length,
-      latestDate: latest ? latest.dateText : "",
+      source: "Open Prices", currency: "EUR", median: medianOfNumbers(values),
+      min: Math.min.apply(null, values), max: Math.max.apply(null, values),
+      count: selected.length, latestDate: latest ? latest.dateText : "",
       scope: useDutch ? "Nederland" : (dutch.length ? "europrijzen uit meerdere landen" : "internationale europrijzen"),
-      dutchCount: dutch.length,
-      totalCount: Number(payload.total) || observations.length,
-      truncated: Number(payload.total) > payload.items.length,
+      dutchCount: dutch.length, totalCount: totalCount, truncated: truncated,
       discountedCount: selected.filter(function (row) { return row.discounted; }).length,
+      matchedCodes: responses.filter(function (result) { return result.payload.items.length > 0; }).map(function (result) { return result.variant; }),
       fetchedAt: Date.now()
     };
-
-    livePriceEstimateCache.set(code, { value: estimate, fetchedAt: Date.now() });
+    livePriceEstimateCache.set(cacheKey, { value: estimate, fetchedAt: Date.now() });
     return estimate;
   } finally {
     clearTimeout(timeout);
   }
 }
-
 async function fetchGoogleBooksPriceEstimate(isbn) {
   if (!/^(?:978|979)\d{10}$/.test(isbn)) return null;
 
@@ -239,6 +266,7 @@ function renderLivePriceEstimate(form, estimate) {
       '<p class="price-estimate-meta">' + E(extra) + '</p>' +
       '<p class="price-estimate-meta">' + E(latest) + '</p>' +
       '<p class="price-estimate-note">' + E(confidence) + ' ' + E(noteText) + '</p>' +
+      renderPriceResearchLinks(form) +
       '<div class="price-estimate-actions">' +
         '<a href="' + (estimate.source === "Google Books" ? "https://books.google.com/" : "https://prices.openfoodfacts.org/") + '" target="_blank" rel="noopener noreferrer">Bron: ' + E(estimate.source) + ' ↗</a>' +
         '<button type="button" class="b1" data-use-live-estimate data-value="' + E(Number(estimate.median).toFixed(2)) + '">Gebruik deze waarde</button>' +
@@ -252,7 +280,7 @@ async function estimateItemValue(form) {
 
   const code = getLivePriceCode(form);
   if (!code) {
-    target.innerHTML = '<div class="price-estimate-empty">Vul eerst een geldige EAN- of ISBN-13-code in. De live prijsbron zoekt op de exacte barcode.</div>';
+    target.innerHTML = '<div class="price-estimate-empty">Vul een geldige EAN- of ISBN-code in voor een exacte prijsopvraag. Je kunt ook op naam, merk en model vergelijken.</div>' + renderPriceResearchLinks(form);
     return;
   }
 
@@ -284,11 +312,11 @@ async function estimateItemValue(form) {
   }
 
   if (openPricesError) {
-    target.innerHTML = '<div class="price-estimate-empty">Live prijsgegevens konden niet worden opgehaald. Controleer je internetverbinding en probeer het opnieuw. Je kunt de waarde ook handmatig invullen.</div>';
+    target.innerHTML = '<div class="price-estimate-empty">Live prijsgegevens konden niet worden opgehaald. Controleer je internetverbinding en probeer het opnieuw. Je kunt de waarde ook handmatig invullen.</div>' + renderPriceResearchLinks(form);
     return;
   }
 
-  target.innerHTML = '<div class="price-estimate-empty">Geen recente prijswaarnemingen gevonden voor deze barcode. De openbare prijsdatabase bevat niet voor elk product gegevens. Vul de waarde handmatig in of probeer het later opnieuw.</div>';
+  target.innerHTML = '<div class="price-estimate-empty">Geen recente prijswaarnemingen gevonden voor deze barcode. De openbare prijsdatabase bevat niet voor elk product gegevens. Er wordt geen prijs verzonnen. Vergelijk hieronder zelf actuele winkel- en tweedehandsresultaten of vul de waarde handmatig in.</div>' + renderPriceResearchLinks(form);
 }
 
 function openItemEditor(item){
@@ -360,10 +388,10 @@ async function lookupEan(form){
   status.textContent="Productgegevens ophalen…";
   try{
     let product=null;
-    const catalogues=["world.openfoodfacts.org","world.openproductsfacts.org"];
+    const catalogues=["world.openfoodfacts.org","world.openproductsfacts.org","world.openbeautyfacts.org","world.openpetfoodfacts.org"];
     for(const host of catalogues){
       try{
-        const response=await fetch("https://"+host+"/api/v2/product/"+encodeURIComponent(ean)+".json?fields=product_name,brands,generic_name,quantity,categories");
+        const response=await fetch("https://"+host+"/api/v2/product/"+encodeURIComponent(ean)+".json?product_type=all&cc=nl&lc=nl&fields=product_name,brands,generic_name,quantity,categories");
         if(!response.ok)continue;
         const data=await response.json();
         if(data.status===1&&data.product){product=data.product;break;}
