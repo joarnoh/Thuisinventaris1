@@ -5,6 +5,32 @@ let qrCameraStarting = false;
 let qrCameraBusy = false;
 let qrCameraTorchOn = false;
 let qrLastNoCodeNotice = 0;
+let qrLibraryPromise = null;
+
+function ensureQrLibrary() {
+  if (window.Html5Qrcode && window.Html5QrcodeSupportedFormats) return Promise.resolve();
+  if (qrLibraryPromise) return qrLibraryPromise;
+
+  qrLibraryPromise = new Promise(function (resolve, reject) {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    script.async = true;
+    script.onload = function () {
+      if (window.Html5Qrcode && window.Html5QrcodeSupportedFormats) resolve();
+      else {
+        qrLibraryPromise = null;
+        reject(new Error('De scannerbibliotheek is niet volledig geladen. Vernieuw de pagina en probeer opnieuw.'));
+      }
+    };
+    script.onerror = function () {
+      qrLibraryPromise = null;
+      reject(new Error('De scannerbibliotheek kon niet worden geladen. Controleer je internetverbinding en probeer opnieuw.'));
+    };
+    document.head.appendChild(script);
+  });
+
+  return qrLibraryPromise;
+}
 
 V.scan = function () {
   return [
@@ -234,10 +260,6 @@ async function startQrCamera() {
   const stopButton = document.querySelector('#qr-camera-stop');
   const flashButton = document.querySelector('#qr-camera-flash');
 
-  if (!window.Html5Qrcode || !window.Html5QrcodeSupportedFormats) {
-    setScanStatus('De scannerbibliotheek is niet geladen. Vernieuw de pagina en probeer opnieuw.', 'error');
-    return;
-  }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     setScanStatus('Deze browser biedt geen cameratoegang. Open de website via HTTPS in een recente browser.', 'error');
     return;
@@ -253,6 +275,7 @@ async function startQrCamera() {
 
   let scanner = null;
   try {
+    await ensureQrLibrary();
     const cameras = await Html5Qrcode.getCameras();
     let cameraConfig = { facingMode: 'environment' };
     if (cameras && cameras.length) {
@@ -319,7 +342,9 @@ async function startQrCamera() {
       ? 'Geen cameratoegang. Geef Thuisinventaris toestemming voor de camera in je browserinstellingen.'
       : error && error.name === 'NotFoundError'
         ? 'Geen camera gevonden op dit apparaat.'
-        : 'Camera starten lukt niet. Controleer de cameratoestemming en probeer het opnieuw.';
+        : error && error.message
+          ? error.message
+          : 'Camera starten lukt niet. Controleer de cameratoestemming en probeer het opnieuw.';
     setScanStatus(message, 'error');
     if (startButton) {
       startButton.hidden = false;
@@ -350,14 +375,11 @@ async function toggleQrTorch() {
 
 async function scanBarcodeImage(file) {
   if (!file) return;
-  if (!window.Html5Qrcode) {
-    showScanResult('Foto scannen niet beschikbaar', 'De scannerbibliotheek is niet geladen.', 'error');
-    return;
-  }
   await stopQrCamera();
   setScanStatus('Barcode in de foto zoeken…', 'info');
   let scanner = null;
   try {
+    await ensureQrLibrary();
     scanner = new Html5Qrcode('qr-reader', { formatsToSupport: getScanFormats() });
     const decoded = await scanner.scanFile(file, true);
     const input = document.querySelector('#qr');
@@ -366,8 +388,11 @@ async function scanBarcodeImage(file) {
     await handleInventoryScan(decoded);
   } catch (error) {
     console.error('Foto kon niet worden gescand:', error);
-    showScanResult('Geen barcode gevonden op deze foto', 'Maak een nieuwe foto waarop de volledige barcode scherp, recht en goed verlicht zichtbaar is.', 'warning');
-    setScanStatus('Geen leesbare code gevonden in de gekozen foto.', 'warning');
+    const message = error && error.message && /scannerbibliotheek/i.test(error.message)
+      ? error.message
+      : 'Maak een nieuwe foto waarop de volledige barcode scherp, recht en goed verlicht zichtbaar is.';
+    showScanResult('Geen barcode gevonden op deze foto', message, 'warning');
+    setScanStatus(message, 'warning');
   } finally {
     if (scanner) {
       try { scanner.clear(); } catch (error) {}
