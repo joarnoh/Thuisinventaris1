@@ -1,3 +1,11 @@
+/* Thema herstellen vóór de eerste render; licht is de standaard. */
+try {
+  const savedTheme = localStorage.getItem("thuisinventaris-theme");
+  document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+} catch {
+  document.documentElement.dataset.theme = "light";
+}
+
 /* Basis: hulpfuncties en de gegevens die de app in het geheugen houdt */
 
 const $ = s => document.querySelector(s);
