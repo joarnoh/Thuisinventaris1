@@ -191,25 +191,20 @@ const A = {
       "Je verliest direct toegang tot deze familie en de bijbehorende inventaris. De familie, spullen en locaties blijven bestaan voor de andere leden. Dit kan niet ongedaan worden gemaakt vanuit de app.",
       [{ n: "c", l: "Typ VERLATEN om te bevestigen", r: 1 }],
       "Familie verlaten",
-      async d => {
+      d => {
+        // Niet async: sheet() houdt het venster alleen open bij een directe false.
         if (d.c.trim() !== "VERLATEN") {
           toast("Typ VERLATEN om door te gaan.");
           return false;
         }
 
-        try {
-          const error = await dbLeaveHousehold();
-          if (error) {
-            oops(error);
-            return;
-          }
+        dbLeaveHousehold().then(error => {
+          if (error) return oops(error);
 
           location.hash = "#familie";
           render();
           toast("Je hebt de familie verlaten.");
-        } catch (error) {
-          oops(error);
-        }
+        }).catch(error => oops(error));
       }
     );
   },
@@ -345,4 +340,13 @@ document.addEventListener("click", e => {
 
   const f = A[b.dataset.a];
   f && f(b.dataset.id, b.dataset.n);
+});
+
+/* Kaarten met role="button" ook met Enter en spatie bedienen */
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  if (!e.target.matches('[role="button"][data-a]')) return;
+
+  e.preventDefault();
+  e.target.click();
 });

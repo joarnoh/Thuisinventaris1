@@ -481,7 +481,6 @@ async function startZXingOnVideo(session, reason) {
     if (qrSession !== session || !session.active) return;
 
     session.mode = "zxing";
-    session.detector = null;
     session.reader = new ZXingBrowser.BrowserMultiFormatReader();
     setScanStatus(reason || "De compatibiliteitsscanner wordt gestart…", "info");
 
@@ -503,11 +502,17 @@ async function startZXingOnVideo(session, reason) {
       return;
     }
     session.controls = controls;
+    session.detector = null;
     session.stream = session.video.srcObject || session.stream;
     setScanStatus("Scanner actief · ZXing compatibiliteitsscanner. Richt de camera op een barcode.", "info");
   } catch (error) {
     console.error("ZXing kon niet starten:", error);
-    if (qrSession === session && session.active) {
+    if (qrSession === session && session.active && session.detector && session.detectionErrors < 3) {
+      // De tweede scanner is niet beschikbaar: ga door met de ingebouwde scanner.
+      session.mode = "native";
+      setScanStatus("Scanner actief · ingebouwde scanner. Houd de volledige barcode scherp in beeld.", "info");
+      startNativeDetection(session);
+    } else if (qrSession === session && session.active) {
       setScanStatus(error && error.message ? error.message : "De compatibiliteitsscanner kon niet starten.", "error");
     }
   } finally {
