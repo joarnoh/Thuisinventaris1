@@ -4,13 +4,15 @@ let manuals = [];
 list = function(){
   const term=q.toLowerCase();
   const results=items.filter(function(i){
-    return [i.name,i.location,i.category,i.brand,i.model,i.ean,i.isbn,i.author,(boxOf(i.id)||{}).name].join(" ").toLowerCase().includes(term);
+    return matchesFilter(i)&&[i.name,i.location,i.category,i.brand,i.model,i.ean,i.isbn,i.author,(boxOf(i.id)||{}).name].join(" ").toLowerCase().includes(term);
   }).reverse();
-  if(!results.length)return '<div class="empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
+  sortItems(results);
+  const covers=photoCovers(),anyPhoto=results.some(function(i){return covers.has(i.id);});
+  if(!results.length)return '<div class="empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm of een ander filter.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
   return '<div class="items">'+results.map(function(i){
     const id='data-id="'+E(i.id)+'"';
     const value=i.estimated_value===null||i.estimated_value===undefined?'':E(moneyFormat.format(Number(i.estimated_value)))+(Number(i.quantity)>1?'<small>per stuk</small>':'');
-    return '<div class="it"><div class="it-main" data-a="detail" '+id+'>'+
+    return '<div class="it"><div class="it-main'+(anyPhoto?' with-photo':'')+'" data-a="detail" '+id+'>'+(anyPhoto?photoCover(covers.get(i.id)):'')+
       '<button class="it-name" data-a="detail" '+id+' translate="no">'+E(i.name)+'</button>'+
       '<p class="it-meta"><span class="plate">'+E(i.qr)+'</span><span translate="no">'+E(i.location)+'</span>'+(Number(i.quantity)>1?'<span>'+E(pieces(i.quantity))+'</span>':'')+
       (i.loanedTo?'<em class="loan">Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+'</p>'+
@@ -19,6 +21,7 @@ list = function(){
       '<button data-a="edit" '+id+'>Bewerken</button>'+
       '<button data-a="move" '+id+'>Verplaatsen</button>'+
       '<button data-a="loan" '+id+'>'+(i.loanedTo?'Retour':'Uitlenen')+'</button>'+
+      (extras?'<button data-a="toshopping" '+id+'>Op boodschappenlijst</button>':'')+
       '<button class="red" data-a="del" '+id+'>Verwijderen</button>'+
       '</div></details></div>';
   }).join('')+'</div>';
@@ -380,11 +383,16 @@ function openItemEditor(item,draft){
     '<div>'+input("quantity","Aantal",i.quantity||1,"number",'min="1" max="9999" step="1" required')+'</div>'+
     '<div><label>Opslaglocatie<select name="location">'+opts+'</select></label></div>'+
     '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":amountText(i.estimated_value),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Waarde zoeken</button></div><label class="check"><input type="checkbox" id="auto-value" '+(autoValueOn()?"checked":"")+'><span>Waarde automatisch zoeken als ik niets invul</span></label><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
+    (extras?'<div>'+input("purchase_date","Gekocht op",i.purchase_date,"date")+'</div>'+
+    '<div>'+input("purchase_price","Aankoopprijs per stuk (€)",i.purchase_price===null||i.purchase_price===undefined?"":amountText(i.purchase_price),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'</div>'+
+    '<div class="wide warranty-field">'+input("warranty_until","Garantie tot",i.warranty_until,"date")+'<div role="group" aria-label="Garantie na aankoop">'+[1,2,5].map(function(n){return '<button type="button" class="b2" data-warranty="'+n+'">'+n+' jaar</button>';}).join("")+'</div></div>':'')+
     '<div>'+input("expiry","Houdbaar tot",i.expiry,"date")+'</div>'+
     '<div class="wide lookup-row">'+input("ean","EAN / barcode",i.ean,"text",'inputmode="numeric" maxlength="14"')+'<button type="button" class="b2" data-lookup="ean">EAN opzoeken</button></div>'+
     '<div class="wide lookup-row">'+input("isbn","ISBN",i.isbn,"text",'maxlength="17"')+'<button type="button" class="b2" data-lookup="isbn">Boek opzoeken</button></div>'+
     '<div>'+input("author","Schrijver / auteur",i.author,"text",'maxlength="180"')+'</div>'+
     '<label class="wide">Omschrijving<textarea name="description" maxlength="2000">'+E(i.description||"")+'</textarea></label>'+
+    (extras?'<label class="wide">Foto\'s toevoegen (optioneel)<input name="photos" type="file" accept="image/*" multiple></label>'+
+    '<label class="wide">Aankoopbon toevoegen (optioneel)<input name="receipt" type="file" accept="image/*,application/pdf"></label>':'')+
     '</div><p class="lookup-status" id="lookup-status" role="status"></p>'+
     '<div class="feature-actions"><button type="button" class="b2" id="item-cancel">Annuleren</button><button class="b1">'+(item?'Wijzigingen opslaan':'Voorwerp toevoegen')+'</button></div>'+
     '</form>';
@@ -398,16 +406,16 @@ function openItemEditor(item,draft){
 function openItemDetails(id){
   const i=items.find(function(x){return x.id===id;});
   if(!i){toast("Voorwerp niet gevonden.");return;}
-  const attached=manuals.filter(function(m){return m.item_id===id;}).length;
-  const html='<div class="card sheet feature-sheet"><div class="detail-head"><span class="plate">'+E(i.qr)+'</span><div><h3 translate="no">'+E(i.name)+'</h3><p><span translate="no">'+E(i.location)+'</span>, <span>'+E(pieces(i.quantity))+'</span></p></div></div>'+
+  const attached=filesOf(id,"manual").length;
+  const html='<div class="card sheet feature-sheet"><div class="detail-head"><span class="plate">'+E(i.qr)+'</span><div><h3 translate="no">'+E(i.name)+'</h3><p><span translate="no">'+E(i.location)+'</span>, <span>'+E(pieces(i.quantity))+'</span></p></div></div>'+photoStrip(i)+
     '<div class="detail-list">'+
     itemField("Categorie",i.category)+itemField("Merk",i.brand)+itemField("Model / type",i.model)+itemField("Serienummer",i.serial_number)+
     itemField("Omschrijving",i.description)+itemField("EAN",i.ean)+itemField("ISBN",i.isbn)+
-    itemField("Schrijver / auteur",i.author)+itemField("Houdbaar tot",i.expiry)+
+    itemField("Schrijver / auteur",i.author)+itemField("Houdbaar tot",dateText(i.expiry))+itemField("Gekocht op",dateText(i.purchase_date))+itemField("Aankoopprijs per stuk",i.purchase_price===null?"":itemValue(i.purchase_price))+itemField("Garantie",warrantyText(i))+
     itemField("Geschatte waarde per stuk",i.estimated_value===null?"":itemValue(i.estimated_value))+
     itemField("Geschatte waarde totaal",i.estimated_value===null?"":itemValue(Number(i.estimated_value)*Number(i.quantity||1)))+
     itemField("Bij verdeling toegewezen aan",partyName(estateAlloc[i.id]))+itemField("Doos",(boxOf(i.id)||{}).name)+itemField("Uitgeleend aan",i.loanedTo)+itemField("Uitgeleend op",i.loanDate)+
-    itemField("Handleidingen",attached)+'</div>'+
+    itemField("Handleidingen",attached)+'</div>'+receiptList(i)+
     '<div class="detail-actions"><button class="b2" data-a="move" data-id="'+E(i.id)+'">Verplaatsen</button>'+
     '<button class="b2" data-a="edit" data-id="'+E(i.id)+'">Bewerken</button>'+
     '<button class="b2" data-a="manuals" data-id="'+E(i.id)+'">Handleidingen</button>'+
@@ -436,12 +444,13 @@ A.manuals=function(id){
   location.hash="#handleidingen";
 };
 A.export=function(){
-  const headers=["Naam","Aantal","Locatie","QR-code","Categorie","Merk","Model","Serienummer","Omschrijving","EAN","ISBN","Schrijver","Houdbaar tot","Uitgeleend aan","Toegewezen aan","Aantal handleidingen","Geschatte waarde per stuk (EUR)","Geschatte waarde totaal (EUR)"];
+  const headers=["Naam","Aantal","Locatie","QR-code","Categorie","Merk","Model","Serienummer","Omschrijving","EAN","ISBN","Schrijver","Houdbaar tot","Uitgeleend aan","Toegewezen aan","Aantal handleidingen","Geschatte waarde per stuk (EUR)","Geschatte waarde totaal (EUR)","Gekocht op","Aankoopprijs per stuk (EUR)","Garantie tot"];
   const escapeCell=function(v){let s=String(v===null||v===undefined?"":v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
   const rows=items.map(function(i){return [
-    i.name,i.quantity,i.location,i.qr,i.category,i.brand,i.model,i.serial_number,i.description,i.ean,i.isbn,i.author,i.expiry,i.loanedTo,partyName(estateAlloc[i.id]),manuals.filter(function(m){return m.item_id===i.id;}).length,
+    i.name,i.quantity,i.location,i.qr,i.category,i.brand,i.model,i.serial_number,i.description,i.ean,i.isbn,i.author,i.expiry,i.loanedTo,partyName(estateAlloc[i.id]),filesOf(i.id,"manual").length,
     i.estimated_value===null?"":amountText(i.estimated_value),
-    i.estimated_value===null?"":amountText(Number(i.estimated_value)*Number(i.quantity||1))
+    i.estimated_value===null?"":amountText(Number(i.estimated_value)*Number(i.quantity||1)),
+    i.purchase_date,i.purchase_price===null?"":amountText(i.purchase_price),i.warranty_until
   ].map(escapeCell).join(";");});
   const csv="\uFEFF"+headers.map(t).map(escapeCell).join(";")+"\r\n"+rows.join("\r\n");
   saveFile(new Blob([csv],{type:"text/csv;charset=utf-8"}),"thuisinventaris-"+new Date().toISOString().slice(0,10)+".csv");
@@ -461,7 +470,10 @@ function printPage(html){
   document.body.appendChild(area);document.body.classList.add("print-mode");
   const cleanup=function(){document.body.classList.remove("print-mode");area.remove();window.removeEventListener("afterprint",cleanup);};
   window.addEventListener("afterprint",cleanup);
-  window.print();
+  /* Foto's eerst volledig inlezen, anders staan er lege vakken op papier. */
+  const images=Array.from(area.querySelectorAll("img"));
+  if(images.length)Promise.all(images.map(function(i){return i.decode().catch(function(){});})).then(function(){if(area.isConnected)window.print();});
+  else window.print();
   setTimeout(cleanup,120000);
 }
 
@@ -469,7 +481,7 @@ V.handleidingen=function(){
   let selectedItem="";
   try{selectedItem=sessionStorage.getItem("thuisinventaris-manual-item")||"";sessionStorage.removeItem("thuisinventaris-manual-item");}catch(e){}
   const options=items.map(function(i){return '<option value="'+E(i.id)+'" translate="no" '+(i.id===selectedItem?'selected':'')+'>'+E(i.name)+' · '+E(i.location)+'</option>';}).join("");
-  const cards=manuals.map(function(m){
+  const cards=manuals.filter(function(m){return (m.kind||"manual")==="manual";}).map(function(m){
     const item=items.find(function(i){return i.id===m.item_id;});
     return '<article class="card manual-card"><div translate="no"><strong>'+E(m.title)+'</strong><small><span>'+E(item?item.name:"Voorwerp")+'</span><span>'+E(m.file_name)+'</span><span>'+E((m.file_size/1024/1024).toFixed(1))+' MB</span></small></div><div class="manual-card-actions"><button class="tx" data-a="openManual" data-id="'+E(m.id)+'">Openen</button><button class="tx red" data-a="deleteManual" data-id="'+E(m.id)+'">Verwijderen</button></div></article>';
   }).join("");
@@ -539,7 +551,7 @@ document.addEventListener("submit",async function(e){
     e.preventDefault();
     const data=new FormData(form);
     const d={};
-    ["name","location","expiry","description","category","brand","model","serial_number","ean","isbn","author"].forEach(function(k){d[k]=String(data.get(k)||"").trim();});
+    ["name","location","expiry","description","category","brand","model","serial_number","ean","isbn","author","purchase_date","warranty_until"].forEach(function(k){d[k]=String(data.get(k)||"").trim();});
     const rawEstimatedValue=String(data.get("estimated_value")||"").trim();
     const parsedEstimatedValue=parseEuroAmount(rawEstimatedValue);
     d.estimated_value=rawEstimatedValue===""? "": parsedEstimatedValue;
@@ -547,11 +559,26 @@ document.addEventListener("submit",async function(e){
     d.name=d.name.slice(0,120);
     if(!d.name){toast("Vul een naam in.");return;}
     if(d.estimated_value!==""&&!Number.isFinite(d.estimated_value)){toast("Vul een geldige waarde in, bijvoorbeeld 12,50.");return;}
+    const rawPrice=String(data.get("purchase_price")||"").trim();
+    d.purchase_price=rawPrice===""?"":parseEuroAmount(rawPrice);
+    if(d.purchase_price!==""&&!Number.isFinite(d.purchase_price)){toast("Vul een geldige aankoopprijs in, bijvoorbeeld 12,50.");return;}
+    const button=form.querySelector(".feature-actions .b1");
+    if(button.disabled)return;
+    button.disabled=true;
     const id=form.dataset.itemId;
     const error=id?await dbUpdateItem(id,d):await dbAddItem(d);
-    if(error){oops(error,"Opslaan lukt niet. Controleer of de database-uitbreiding is uitgevoerd.");return;}
-    closeSheet();render();toast(id?"Voorwerp bijgewerkt.":"Voorwerp toegevoegd.");
-    if(d.estimated_value===""&&autoValueOn())autoValue(id||items[items.length-1].id);
+    if(error){button.disabled=false;oops(error,"Opslaan lukt niet. Controleer of de database-uitbreiding is uitgevoerd.");return;}
+    const savedId=id||items[items.length-1].id;
+    const files=data.getAll("photos").map(function(f){return [f,"photo"];}).concat([[data.get("receipt"),"receipt"]]).filter(function(x){return x[0]&&x[0].size;});
+    let problem="";
+    if(files.length){
+      button.textContent="Bestanden opslaan…";
+      problem=await saveFiles(savedId,files);
+    }
+    /* Alleen het eigen venster sluiten: tijdens het opslaan kan er al een ander open zijn. */
+    if(form.isConnected)closeSheet();
+    render();toast(problem?"Het voorwerp is opgeslagen, maar: "+t(problem):id?"Voorwerp bijgewerkt.":"Voorwerp toegevoegd.");
+    if(d.estimated_value===""&&autoValueOn())autoValue(savedId);
   }
   if(form.id==="move-editor"){
     e.preventDefault();
@@ -576,21 +603,3 @@ document.addEventListener("submit",async function(e){
     render();toast("Handleiding opgeslagen.");
   }
 });
-
-
-const originalDeleteItem=A.del;
-A.del=function(id){
-  const attached=manuals.filter(function(m){return m.item_id===id;});
-  if(!attached.length){originalDeleteItem(id);return;}
-  const item=items.find(function(i){return i.id===id;});
-  if(!confirm(t("Bij dit voorwerp horen "+attached.length+" handleiding(en). Als je het voorwerp verwijdert, worden deze bestanden ook verwijderd. Doorgaan?")))return;
-  (async function(){
-    for(const manual of attached){
-      const error=await dbDeleteManual(manual.id);
-      if(error){oops(error,"De handleidingen konden niet allemaal worden verwijderd. Het voorwerp is behouden.");return;}
-    }
-    const error=await dbDelItem(id);
-    if(error){oops(error);return;}
-    render();toast("Voorwerp en bijbehorende handleidingen verwijderd.");
-  })();
-};

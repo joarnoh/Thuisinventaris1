@@ -1,11 +1,11 @@
 /* Eerste keer inloggen: taal, uiterlijk en naam kiezen, daarna een korte uitleg. De uitleg staat ook bij Instellingen. */
 let onboarding=false,welcomeStep=0,welcomeName="";
 const TOUR=[
-  ["Al je spullen bij elkaar","Voeg voorwerpen toe op naam, met een barcode of als boek. Per voorwerp bewaar je merk, serienummer, waarde en aan wie je het hebt uitgeleend.","M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"],
+  ["Al je spullen bij elkaar","Voeg voorwerpen toe op naam, met een barcode of als boek. Per voorwerp bewaar je foto's, de aankoopbon, garantie, waarde en aan wie je het hebt uitgeleend.","M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"],
   ["Scannen in plaats van typen","Richt je camera op een barcode of ISBN. De app zoekt de gegevens op en vult ze in. Controleer ze altijd even.","M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M4 12h16"],
   ["Locaties en dozen","Geef elke kamer of kast een locatie. Maak bij Locaties ook dozen aan, druk de QR-code af en plak die op de doos. Eén scan toont wat erin zit.","M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21zM9.5 9.5a2.5 2.5 0 105 0 2.5 2.5 0 10-5 0"],
-  ["Samen met je familie","Nodig huisgenoten uit bij Familie. Jullie delen dan dezelfde inventaris. Met de ronde knop rechtsonder open je de familiechat.","M21 12a8 8 0 01-8 8H4l1.8-3.2A8 8 0 1121 12z"],
-  ["Bewaren, afdrukken en verdelen","Onderaan bij Spullen vind je handleidingen, exporteren en afdrukken. Bij een erfenis of scheiding helpt Boedel verdelen om alles eerlijk te verdelen.","M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"]
+  ["Samen met je familie","Nodig huisgenoten uit bij Familie. Jullie delen dan dezelfde inventaris en boodschappenlijst. Met de ronde knop rechtsonder open je de familiechat.","M21 12a8 8 0 01-8 8H4l1.8-3.2A8 8 0 1121 12z"],
+  ["Bewaren, afdrukken en verdelen","Onderaan bij Spullen vind je herinneringen, een overzicht voor de verzekering, handleidingen, afdrukken en de prullenbak. Bij een erfenis of scheiding helpt Boedel verdelen om alles eerlijk te verdelen.","M7 9V4h10v5M7 17H4v-8h16v8h-3M7 14h10v6H7z"]
 ];
 /* Een lijst met voltooide stappen is geen knop: alleen de tekst zegt waar je bent. */
 const tourCard=function(n){

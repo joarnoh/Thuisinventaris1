@@ -69,7 +69,11 @@ const A = {
 
   out() {
     sheet("Uitloggen?", "Weet je zeker dat je wilt uitloggen?", [],
-      "Uitloggen", () => { auth.signOut(); }
+      "Uitloggen", async () => {
+        // Eerst dit apparaat afmelden: daarna mag dat niet meer.
+        await Promise.race([pushOff(), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+        auth.signOut();
+      }
     );
   },
 
@@ -93,7 +97,7 @@ const A = {
 
   delacc() {
     sheet("Account verwijderen?",
-      "Je account, profiel en chatberichten worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen en handleidingen. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.",
+      "Je account, profiel en chatberichten worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen, foto's en andere bestanden. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.",
       [{ n: "c", l: "Bevestiging", r: 1 }],
       "Definitief verwijderen",
       d => {
@@ -299,11 +303,13 @@ const A = {
     if (!i) return;
 
     sheet("Voorwerp verwijderen?",
-      E(i.name) + " wordt uit je inventaris gehaald.",
+      extras
+        ? E(i.name) + " gaat naar de prullenbak. Je kunt het 30 dagen lang terugzetten."
+        : E(i.name) + " wordt uit je inventaris gehaald, met de bijbehorende bestanden.",
       [],
       "Verwijderen",
       () => {
-        dbDelItem(id).then(done("Voorwerp verwijderd."));
+        dbDelItem(id).then(done(extras ? "Voorwerp naar de prullenbak verplaatst." : "Voorwerp verwijderd."));
       }
     );
   },
@@ -341,6 +347,11 @@ const A = {
       return;
     }
 
+    if (trash.some(i => i.location === n)) {
+      toast("In de prullenbak liggen nog voorwerpen van deze locatie. Zet ze terug of verwijder ze definitief.");
+      return;
+    }
+
     sheet("Locatie verwijderen?",
       E(n) + " wordt uit je lijst gehaald.",
       [],
@@ -367,6 +378,8 @@ const A = {
   },
 
   go(id, n) {
+    // Vanaf een andere pagina wil je alles op die plek zien, zonder een eerder gekozen filter.
+    if (location.hash !== "#spullen") filterBy = "";
     q = n;
     if (location.hash === "#spullen") {
       render();

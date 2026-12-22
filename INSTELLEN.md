@@ -25,6 +25,16 @@
 
 Iedereen kan per dag 20 waarden laten zoeken (`DAY_LIMIT` in de functie). Zonder deze stappen werkt de rest van de app gewoon en gebruikt *Waarde zoeken* alleen Open Prices en Google Books.
 
+**Foto's, bonnen, garantie, prullenbak, boodschappenlijst en herinneringen aanzetten.** Voer `supabase/migrations/20261228_photos_and_reminders.sql` één keer uit in de *SQL Editor*. Zonder dit bestand werkt de rest van de app gewoon door. Foto's worden verkleind opgeslagen, ongeveer 0,3 MB per stuk; het gratis pakket van Supabase heeft 1 GB opslag.
+
+**Meldingen op telefoon en computer aanzetten.** Doe eerst de stap hierboven.
+
+1. Kies in Supabase *Edge Functions → Deploy a new function → Via Editor*. Noem de functie precies `push`, vervang de voorbeeldcode door de inhoud van `supabase/functions/push/index.ts` en klik op *Deploy*.
+2. Zet bij de instellingen van de functie *Verify JWT with legacy secret* uit. De functie controleert zelf of iemand is ingelogd.
+3. Open de app, ga naar *Instellingen → Meldingen*, zet ze aan en kies *Testmelding sturen*. Elk familielid doet dit op zijn eigen apparaat.
+
+Je hoeft geen sleutels in te vullen: de functie maakt ze bij het eerste gebruik en bewaart ze in een tabel die alleen de server kan lezen. Op een iPhone of iPad werken meldingen alleen als de app via *Deel → Zet op beginscherm* op het beginscherm staat (vanaf iOS 16.4). Herinneringen gaan elke dag om 8 uur UTC de deur uit; dat regelt `pg_cron` in de database. Gebruik je een ander Supabase-project, pas dan onderaan het SQL-bestand het adres aan en voer het blok *Dagelijkse herinnering* uit.
+
 **E-mails in de stijl van de app.** De e-mails staan in `supabase/templates` en kiezen zelf de taal van de gebruiker.
 
 1. Stel een eigen e-mailverzender in bij *Authentication → Emails → SMTP Settings*. Zonder eigen verzender stuurt Supabase alleen e-mails naar leden van je eigen Supabase-team en maximaal 2 per uur, dus dan kan je familie geen account bevestigen. Met Gmail: host `smtp.gmail.com`, poort `465`, je Gmail-adres als gebruikersnaam en afzender, en een [app-wachtwoord](https://myaccount.google.com/apppasswords) als wachtwoord (niet je gewone wachtwoord).

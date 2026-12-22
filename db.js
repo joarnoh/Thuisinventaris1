@@ -79,6 +79,68 @@ async function fetchAll(query) {
   }
 }
 
+/* Kolommen uit 20261228_photos_and_reminders.sql. Bestaan ze nog niet, dan werkt de rest van de app gewoon door. */
+const ITEM_COLUMNS = "id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value";
+const FILE_COLUMNS = "id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at";
+let extras = false;
+let trash = [];
+let shopping = [];
+
+async function withExtras(run) {
+  const r = await run(true);
+  return r.error && ["42703", "PGRST204"].includes(r.error.code) ? { ...await run(false), old: true } : r;
+}
+
+const amountOf = v => v === "" || v == null ? null : Math.round(Number(v) * 100) / 100;
+
+const toItem = (x, location) => ({
+    id: x.id,
+    name: x.name,
+    quantity: x.quantity,
+    qr: x.qr,
+    location: location || "",
+    location_id: x.location_id,
+    loanedTo: x.loaned_to || "",
+    loanDate: x.loan_date ? x.loan_date.split("-").reverse().join("-") : "",
+    loan_date: x.loan_date || "",
+    expiry: x.expiry || "",
+    description: x.description || "",
+    category: x.category || "",
+    brand: x.brand || "",
+    model: x.model || "",
+    serial_number: x.serial_number || "",
+    ean: x.ean || "",
+    isbn: x.isbn || "",
+    author: x.author || "",
+    estimated_value: x.estimated_value === null ? null : Number(x.estimated_value),
+    purchase_date: x.purchase_date || "",
+    purchase_price: amountOf(x.purchase_price),
+    warranty_until: x.warranty_until || "",
+    deleted_at: x.deleted_at || ""
+});
+
+/* Wat iemand in het formulier invult, zoals de database het bewaart */
+const itemRow = d => ({
+    name: d.name,
+    location_id: locId[d.location],
+    quantity: d.quantity,
+    expiry: d.expiry || null,
+    description: d.description || null,
+    category: d.category || null,
+    brand: d.brand || null,
+    model: d.model || null,
+    serial_number: d.serial_number || null,
+    ean: d.ean || null,
+    isbn: d.isbn || null,
+    author: d.author || null,
+    estimated_value: amountOf(d.estimated_value),
+    ...(extras ? {
+      purchase_date: d.purchase_date || null,
+      purchase_price: amountOf(d.purchase_price),
+      warranty_until: d.warranty_until || null
+    } : {})
+});
+
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
 
@@ -99,6 +161,8 @@ async function loadAll() {
     locId = {};
     invs = [];
     manuals = [];
+    trash = [];
+    shopping = [];
     resetEstate();
     resetBoxes();
     return;
@@ -110,10 +174,10 @@ async function loadAll() {
 
   const [l, i, p, v, manualResult] = await Promise.all([
     fetchAll(() => sb.from("locations").select("id,name", { count: "exact" }).eq("household_id", hh).order("name").order("id")),
-    fetchAll(() => sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value", { count: "exact" }).eq("household_id", hh).order("created_at").order("id")),
+    withExtras(more => fetchAll(() => sb.from("items").select(ITEM_COLUMNS + (more ? ",purchase_date,purchase_price,warranty_until,deleted_at" : ""), { count: "exact" }).eq("household_id", hh).order("created_at").order("id"))),
     sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
-    fetchAll(() => sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at", { count: "exact" }).eq("household_id", hh).order("created_at", { ascending: false }).order("id"))
+    withExtras(more => fetchAll(() => sb.from("manuals").select(FILE_COLUMNS + (more ? ",kind,thumb" : ""), { count: "exact" }).eq("household_id", hh).order("created_at", { ascending: false }).order("id")))
   ]);
 
   for (const r of [l, i, p, v, manualResult]) {
@@ -125,26 +189,10 @@ async function loadAll() {
 
   const nm = Object.fromEntries(l.data.map(x => [x.id, x.name]));
 
-  items = i.data.map(x => ({
-    id: x.id,
-    name: x.name,
-    quantity: x.quantity,
-    qr: x.qr,
-    location: nm[x.location_id] || "",
-    location_id: x.location_id,
-    loanedTo: x.loaned_to || "",
-    loanDate: x.loan_date ? x.loan_date.split("-").reverse().join("-") : "",
-    expiry: x.expiry || "",
-    description: x.description || "",
-    category: x.category || "",
-    brand: x.brand || "",
-    model: x.model || "",
-    serial_number: x.serial_number || "",
-    ean: x.ean || "",
-    isbn: x.isbn || "",
-    author: x.author || "",
-    estimated_value: x.estimated_value === null ? null : Number(x.estimated_value)
-  }));
+  extras = !i.old && !manualResult.old;
+  const all = i.data.map(x => toItem(x, nm[x.location_id]));
+  items = all.filter(x => !x.deleted_at);
+  trash = all.filter(x => x.deleted_at);
 
   manuals = manualResult.data || [];
 
@@ -162,7 +210,8 @@ async function loadAll() {
 
   invs = v.data;
 
-  await Promise.all([loadEstate(), loadBoxes()]);
+  await Promise.all([loadEstate(), loadBoxes(), loadShopping()]);
+  emptyOldTrash();
 }
 
 async function dbAddLoc(name) {
@@ -193,25 +242,9 @@ const nextQr = rows => "QR" + (rows.reduce(
 ) + 1);
 
 async function dbAddItem(d) {
-  let qr = nextQr(items);
+  let qr = nextQr(items.concat(trash));
 
-  const insert = () => sb.from("items").insert({
-    household_id: hh,
-    name: d.name,
-    location_id: locId[d.location],
-    quantity: d.quantity,
-    qr,
-    expiry: d.expiry || null,
-    description: d.description || null,
-    category: d.category || null,
-    brand: d.brand || null,
-    model: d.model || null,
-    serial_number: d.serial_number || null,
-    ean: d.ean || null,
-    isbn: d.isbn || null,
-    author: d.author || null,
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
-  }).select("id").single();
+  const insert = () => sb.from("items").insert({ household_id: hh, qr, ...itemRow(d) }).select("id").single();
 
   let r = await insert();
 
@@ -228,27 +261,7 @@ async function dbAddItem(d) {
 
   if (r.error) return r.error;
 
-  items.push({
-    id: r.data.id,
-    name: d.name,
-    quantity: d.quantity,
-    qr,
-    location: d.location,
-    location_id: locId[d.location],
-    loanedTo: "",
-    loanDate: "",
-    expiry: d.expiry || "",
-    description: d.description || "",
-    category: d.category || "",
-    brand: d.brand || "",
-    model: d.model || "",
-    serial_number: d.serial_number || "",
-    ean: d.ean || "",
-    isbn: d.isbn || "",
-    author: d.author || "",
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
-  });
-
+  items.push(toItem({ ...itemRow(d), id: r.data.id, qr }, d.location));
   return null;
 }
 
@@ -260,18 +273,105 @@ async function dbLoan(i, who) {
 
   if (r.error) return r.error;
 
+  i.loan_date = who ? new Date().toISOString().slice(0, 10) : "";
   i.loanedTo = who;
   i.loanDate = who ? new Date().toLocaleDateString(locale()) : "";
   return null;
 }
 
-async function dbDelItem(id) {
-  const r = await sb.from("items").delete().eq("id", id);
+/* ===== Verwijderen en prullenbak ===== */
+const TRASH_DAYS = 30;
 
+/* Definitief: eerst de bestanden, dan de rij. Mislukt het opruimen, dan blijft het voorwerp staan. */
+async function dbPurgeItem(id) {
+  if (extras) {
+    // Een familielid kan het voorwerp intussen hebben teruggezet: dan mag het niet meer weg.
+    const now = await sb.from("items").select("deleted_at").eq("id", id).eq("household_id", hh).maybeSingle();
+    if (now.error) return now.error;
+    if (now.data && !now.data.deleted_at) return { code: "P0001", message: "Dit voorwerp is intussen teruggezet. Ververs de pagina." };
+  }
+  const paths = manuals.filter(m => m.item_id === id).map(m => m.storage_path);
+
+  if (paths.length) {
+    const removed = await sb.storage.from("manuals").remove(paths);
+    if (removed.error) return removed.error;
+  }
+
+  const r = await sb.from("items").delete().eq("id", id).eq("household_id", hh);
   if (r.error) return r.error;
 
+  manuals = manuals.filter(m => m.item_id !== id);
   items = items.filter(x => x.id !== id);
+  trash = trash.filter(x => x.id !== id);
   return null;
+}
+
+async function dbDelItem(id) {
+  if (!extras) return dbPurgeItem(id);
+
+  const deleted_at = new Date().toISOString();
+  const r = await sb.from("items").update({ deleted_at }).eq("id", id).eq("household_id", hh);
+  if (r.error) return r.error;
+
+  const item = items.find(x => x.id === id);
+  items = items.filter(x => x.id !== id);
+  if (item) trash.push({ ...item, deleted_at });
+  return null;
+}
+
+async function dbRestoreItem(id) {
+  const r = await sb.from("items").update({ deleted_at: null }).eq("id", id).eq("household_id", hh).select("id");
+  if (r.error) return r.error;
+
+  const item = trash.find(x => x.id === id);
+  trash = trash.filter(x => x.id !== id);
+  // Een familielid kan het voorwerp intussen definitief hebben verwijderd.
+  if (!r.data.length) return new Error("Voorwerp bestaat niet meer.");
+  if (item) items.push({ ...item, deleted_at: "" });
+  return null;
+}
+
+/* Op de achtergrond: wat langer dan 30 dagen in de prullenbak ligt, verdwijnt definitief. */
+async function emptyOldTrash() {
+  const limit = Date.now() - TRASH_DAYS * 864e5;
+  try {
+    for (const x of trash.filter(x => Date.parse(x.deleted_at) < limit)) {
+      const error = await dbPurgeItem(x.id);
+      if (error) return console.warn("Prullenbak opruimen lukt niet:", error);
+    }
+  } catch (error) {
+    console.warn("Prullenbak opruimen lukt niet:", error);
+  }
+}
+
+/* ===== Boodschappenlijst ===== */
+async function loadShopping() {
+  if (!extras) { shopping = []; return null; }
+  const home = hh;
+  const r = await fetchAll(() => sb.from("shopping_items").select("id,name,done", { count: "exact" }).eq("household_id", home).order("created_at").order("id"));
+  if (r.error) { console.warn("Boodschappenlijst laden lukt niet:", r.error); return r.error; }
+  if (hh === home) shopping = r.data;
+  return null;
+}
+
+async function dbAddShopping(name) {
+  const r = await sb.from("shopping_items").insert({ household_id: hh, name }).select("id,name,done").single();
+  // De lijst kan intussen al zijn ververst.
+  if (!r.error && !shopping.some(s => s.id === r.data.id)) shopping.push(r.data);
+  return r.error;
+}
+
+async function dbCheckShopping(id, isDone) {
+  const r = await sb.from("shopping_items").update({ done: isDone }).eq("id", id);
+  const x = shopping.find(s => s.id === id);
+  if (!r.error && x) x.done = isDone;
+  return r.error;
+}
+
+async function dbDelShopping(ids) {
+  const r = await sb.from("shopping_items").delete().in("id", ids);
+  if (!r.error) shopping = shopping.filter(s => !ids.includes(s.id));
+  return r.error;
 }
 
 async function dbSaveProfile(o) {
@@ -384,22 +484,7 @@ async function dbDeleteAccount() {
 }
 
 async function dbUpdateItem(id, d) {
-  const values = {
-    name: d.name,
-    location_id: locId[d.location],
-    quantity: d.quantity,
-    expiry: d.expiry || null,
-    description: d.description || null,
-    category: d.category || null,
-    brand: d.brand || null,
-    model: d.model || null,
-    serial_number: d.serial_number || null,
-    ean: d.ean || null,
-    isbn: d.isbn || null,
-    author: d.author || null,
-    estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
-  };
-
+  const values = itemRow(d);
   const r = await sb.from("items").update(values).eq("id", id).eq("household_id", hh);
   if (r.error) return r.error;
 
@@ -407,11 +492,16 @@ async function dbUpdateItem(id, d) {
   if (item) Object.assign(item, {
     ...d,
     location_id: values.location_id,
-    estimated_value: values.estimated_value
+    estimated_value: values.estimated_value,
+    ...(extras ? { purchase_price: values.purchase_price } : {})
   });
   leaveBoxAfterMove(id, values.location_id);
   return null;
 }
+
+const filesOf = (itemId, kind) => manuals.filter(m => m.item_id === itemId && (m.kind || "manual") === kind);
+/* De foto die het eerst is toegevoegd, staat in de lijst. */
+const photosOf = itemId => filesOf(itemId, "photo").reverse();
 
 /* Vult een gevonden waarde alleen in als er intussen niets anders is ingevuld. */
 async function dbFillValue(id, value) {
@@ -423,7 +513,8 @@ async function dbFillValue(id, value) {
   return { done: true };
 }
 
-async function dbAddManual(file, itemId, title) {
+/* kind: "manual", "photo" of "receipt"; thumb is een klein voorbeeld voor in de lijst */
+async function dbAddManual(file, itemId, title, kind = "manual", thumb = null) {
   if (!file || !itemId) return new Error("Kies een voorwerp en een bestand.");
   if (file.size > 20 * 1024 * 1024) return new Error("Het bestand mag maximaal 20 MB zijn.");
 
@@ -451,8 +542,9 @@ async function dbAddManual(file, itemId, title) {
     file_name: file.name.slice(0, 180),
     mime_type: file.type,
     file_size: file.size,
-    uploaded_by: uid
-  }).select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").single();
+    uploaded_by: uid,
+    ...(extras ? { kind, thumb } : {})
+  }).select(FILE_COLUMNS + (extras ? ",kind,thumb" : "")).single();
 
   if (row.error) {
     await sb.storage.from("manuals").remove([path]);

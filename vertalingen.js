@@ -69,7 +69,7 @@ Wijzigen lukt niet. Log opnieuw in en probeer het nog eens.|Changing failed. Sig
 Wachtwoord gewijzigd.|Password changed.|Passwort geändert.|Mot de passe modifié.|密码已更改。
 Account verwijderen|Delete account|Konto löschen|Supprimer le compte|删除账户
 Account verwijderen?|Delete account?|Konto löschen?|Supprimer le compte ?|删除账户？
-Je account, profiel en chatberichten worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen en handleidingen. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.|Your account, profile and chat messages will be permanently deleted. If you are the last one in this household, all items and manuals disappear too. If you are the owner and there are other members, the longest-standing member becomes the owner. Type DELETE to confirm.|Dein Konto, Profil und deine Chatnachrichten werden endgültig gelöscht. Bist du die letzte Person in diesem Haushalt, verschwinden auch alle Gegenstände und Anleitungen. Bist du Eigentümer und gibt es weitere Mitglieder, wird das am längsten zugehörige Mitglied Eigentümer. Tippe LÖSCHEN zur Bestätigung.|Votre compte, votre profil et vos messages seront définitivement supprimés. Si vous êtes la dernière personne du foyer, tous les objets et modes d’emploi disparaissent aussi. Si vous êtes propriétaire et qu’il reste d’autres membres, le plus ancien devient propriétaire. Tapez SUPPRIMER pour confirmer.|您的账户、个人资料和聊天消息将被永久删除。如果您是该家庭的最后一位成员，所有物品和说明书也会删除。如果您是所有者且还有其他成员，加入时间最长的成员将成为所有者。请输入“删除”以确认。
+Je account, profiel en chatberichten worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen, foto's en andere bestanden. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.|Your account, profile and chat messages will be permanently deleted. If you are the last one in this household, all items, photos and other files disappear too. If you are the owner and there are other members, the longest-standing member becomes the owner. Type DELETE to confirm.|Dein Konto, Profil und deine Chatnachrichten werden endgültig gelöscht. Bist du die letzte Person in diesem Haushalt, verschwinden auch alle Gegenstände, Fotos und anderen Dateien. Bist du Eigentümer und gibt es weitere Mitglieder, wird das am längsten zugehörige Mitglied Eigentümer. Tippe LÖSCHEN zur Bestätigung.|Votre compte, votre profil et vos messages seront définitivement supprimés. Si vous êtes la dernière personne du foyer, tous les objets, photos et autres fichiers disparaissent aussi. Si vous êtes propriétaire et qu’il reste d’autres membres, le plus ancien devient propriétaire. Tapez SUPPRIMER pour confirmer.|您的账户、个人资料和聊天消息将被永久删除。如果您是该家庭的最后一位成员，所有物品、照片和其他文件也会删除。如果您是所有者且还有其他成员，加入时间最长的成员将成为所有者。请输入“删除”以确认。
 Bevestiging|Confirmation|Bestätigung|Confirmation|确认
 Definitief verwijderen|Delete permanently|Endgültig löschen|Supprimer définitivement|永久删除
 VERWIJDER|DELETE|LÖSCHEN|SUPPRIMER|删除
@@ -495,15 +495,15 @@ Aan de slag|Get started|Los geht’s|Commencer|开始使用
 Uitleg overslaan|Skip the tour|Einführung überspringen|Passer la visite|跳过介绍
 Je naam kon niet worden opgeslagen. Vul hem in bij Mijn profiel.|Your name could not be saved. Enter it under My profile.|Dein Name konnte nicht gespeichert werden. Trage ihn unter Mein Profil ein.|Votre prénom n’a pas pu être enregistré. Saisissez-le dans Mon profil.|无法保存您的名字，请在“我的资料”中填写。
 Al je spullen bij elkaar|All your things together|Alle deine Sachen beisammen|Toutes vos affaires réunies|所有物品集中管理
-Voeg voorwerpen toe op naam, met een barcode of als boek. Per voorwerp bewaar je merk, serienummer, waarde en aan wie je het hebt uitgeleend.|Add items by name, with a barcode or as a book. For each item you can store the brand, serial number, value and who you lent it to.|Füge Gegenstände per Name, Barcode oder als Buch hinzu. Zu jedem speicherst du Marke, Seriennummer, Wert und an wen du ihn verliehen hast.|Ajoutez des objets par nom, par code-barres ou comme livre. Pour chacun, conservez la marque, le numéro de série, la valeur et la personne à qui vous l’avez prêté.|可按名称、条形码或图书添加物品，并记录品牌、序列号、价值以及借给了谁。
+Voeg voorwerpen toe op naam, met een barcode of als boek. Per voorwerp bewaar je foto's, de aankoopbon, garantie, waarde en aan wie je het hebt uitgeleend.|Add items by name, with a barcode or as a book. For each item you keep photos, the receipt, warranty, value and who you lent it to.|Füge Gegenstände per Name, Barcode oder als Buch hinzu. Zu jedem speicherst du Fotos, Kaufbeleg, Garantie, Wert und an wen du ihn verliehen hast.|Ajoutez des objets par nom, code-barres ou comme livre. Pour chacun, conservez photos, ticket de caisse, garantie, valeur et à qui vous l’avez prêté.|可按名称、条形码或图书添加物品。每件物品都可保存照片、小票、保修、价值以及借给了谁。
 Scannen in plaats van typen|Scan instead of typing|Scannen statt tippen|Scanner au lieu de taper|扫描代替输入
 Richt je camera op een barcode of ISBN. De app zoekt de gegevens op en vult ze in. Controleer ze altijd even.|Point your camera at a barcode or ISBN. The app looks up the details and fills them in. Always give them a quick check.|Richte deine Kamera auf einen Barcode oder eine ISBN. Die App sucht die Daten und trägt sie ein. Prüfe sie immer kurz.|Pointez votre caméra vers un code-barres ou un ISBN. L’application cherche les données et les remplit. Vérifiez-les toujours.|将相机对准条形码或 ISBN，应用会查找并填入信息，请务必核对。
 Locaties en dozen|Locations and boxes|Orte und Kartons|Emplacements et cartons|位置和箱子
 Geef elke kamer of kast een locatie. Maak bij Locaties ook dozen aan, druk de QR-code af en plak die op de doos. Eén scan toont wat erin zit.|Give every room or cabinet a location. Under Locations you can also create boxes, print the QR code and stick it on the box. One scan shows what is inside.|Gib jedem Raum oder Schrank einen Ort. Unter Orte legst du auch Kartons an, druckst den QR-Code und klebst ihn auf. Ein Scan zeigt, was drin ist.|Donnez un emplacement à chaque pièce ou armoire. Dans Emplacements, créez aussi des cartons, imprimez le code QR et collez-le. Un scan montre le contenu.|为每个房间或柜子设置位置。您还可以在“位置”中创建箱子、打印二维码并贴上，一扫即知内容。
 Samen met je familie|Together with your family|Gemeinsam mit deiner Familie|Avec votre famille|与家人一起
-Nodig huisgenoten uit bij Familie. Jullie delen dan dezelfde inventaris. Met de ronde knop rechtsonder open je de familiechat.|Invite housemates under Family. You then share the same inventory. The round button at the bottom right opens the family chat.|Lade Mitbewohner unter Familie ein. Ihr teilt dann dasselbe Inventar. Der runde Knopf unten rechts öffnet den Familienchat.|Invitez les membres du foyer dans Famille. Vous partagez alors le même inventaire. Le bouton rond en bas à droite ouvre la discussion familiale.|在“家庭”中邀请同住者，共享同一份清单。点击右下角的圆形按钮可打开家庭聊天。
+Nodig huisgenoten uit bij Familie. Jullie delen dan dezelfde inventaris en boodschappenlijst. Met de ronde knop rechtsonder open je de familiechat.|Invite housemates under Family. You then share the same inventory and shopping list. The round button at the bottom right opens the family chat.|Lade Mitbewohner unter Familie ein. Ihr teilt dann dasselbe Inventar und dieselbe Einkaufsliste. Der runde Knopf unten rechts öffnet den Familienchat.|Invitez les membres du foyer dans Famille. Vous partagez alors le même inventaire et la même liste de courses. Le bouton rond en bas à droite ouvre la discussion familiale.|在“家庭”中邀请同住者，共享同一份物品清单和购物清单。点击右下角的圆形按钮可打开家庭聊天。
 Bewaren, afdrukken en verdelen|Store, print and divide|Aufbewahren, drucken und teilen|Conserver, imprimer et partager|保存、打印和分割
-Onderaan bij Spullen vind je handleidingen, exporteren en afdrukken. Bij een erfenis of scheiding helpt Boedel verdelen om alles eerlijk te verdelen.|At the bottom of Items you will find manuals, export and print. For an inheritance or divorce, Divide estate helps you share everything fairly.|Unten bei Gegenstände findest du Anleitungen, Export und Drucken. Bei Erbschaft oder Scheidung hilft Nachlass teilen, alles gerecht aufzuteilen.|En bas de la page Objets, vous trouverez les modes d’emploi, l’export et l’impression. En cas d’héritage ou de divorce, Partager les biens aide à tout répartir équitablement.|在“物品”页面底部可找到说明书、导出和打印。遇到继承或离婚时，“财产分割”可帮助公平分配。
+Onderaan bij Spullen vind je herinneringen, een overzicht voor de verzekering, handleidingen, afdrukken en de prullenbak. Bij een erfenis of scheiding helpt Boedel verdelen om alles eerlijk te verdelen.|At the bottom of Items you will find reminders, an insurance overview, manuals, print and the bin. For an inheritance or divorce, Divide estate helps you share everything fairly.|Unten bei Gegenstände findest du Erinnerungen, eine Übersicht für die Versicherung, Anleitungen, Drucken und den Papierkorb. Bei Erbschaft oder Scheidung hilft Nachlass teilen, alles gerecht aufzuteilen.|En bas de la page Objets : rappels, récapitulatif pour l’assurance, modes d’emploi, impression et corbeille. En cas d’héritage ou de divorce, Partager les biens aide à tout répartir équitablement.|在“物品”页面底部可找到提醒、保险清单、说明书、打印和回收站。遇到继承或离婚时，“财产分割”可帮助公平分配。
 Waarde zoeken|Find value|Wert suchen|Chercher la valeur|查询价值
 Zoeken…|Searching…|Wird gesucht…|Recherche…|搜索中…
 Waarde automatisch zoeken als ik niets invul|Look up the value automatically if I leave it empty|Wert automatisch suchen, wenn ich nichts eintrage|Chercher la valeur automatiquement si je ne saisis rien|未填写时自动查询价值
@@ -521,6 +521,130 @@ Het tegoed voor zoekopdrachten is op. Probeer het later opnieuw.|The search allo
 Je hebt vandaag het maximale aantal waarden opgezocht. Probeer het morgen opnieuw.|You have reached today’s maximum number of lookups. Try again tomorrow.|Du hast heute die maximale Anzahl Suchen erreicht. Versuche es morgen erneut.|Vous avez atteint le nombre maximal de recherches du jour. Réessayez demain.|您今天的查询次数已达上限，请明天再试。
 Google en eBay zijn nu niet bereikbaar. Probeer het later opnieuw.|Google and eBay cannot be reached right now. Try again later.|Google und eBay sind gerade nicht erreichbar. Versuche es später erneut.|Google et eBay sont injoignables. Réessayez plus tard.|目前无法连接 Google 和 eBay，请稍后重试。
 De gevonden waarde kon niet worden opgeslagen.|The value found could not be saved.|Der gefundene Wert konnte nicht gespeichert werden.|La valeur trouvée n’a pas pu être enregistrée.|无法保存找到的价值。
+Probeer een andere zoekterm of een ander filter.|Try another search term or filter.|Versuche einen anderen Suchbegriff oder Filter.|Essayez un autre terme ou un autre filtre.|请尝试其他搜索词或筛选条件。
+Op boodschappenlijst|Add to shopping list|Auf die Einkaufsliste|Ajouter aux courses|加入购物清单
+Voorwerp naar de prullenbak verplaatst.|Item moved to the bin.|Gegenstand in den Papierkorb verschoben.|Objet placé dans la corbeille.|物品已移到回收站。
+In de prullenbak liggen nog voorwerpen van deze locatie. Zet ze terug of verwijder ze definitief.|The bin still contains items from this location. Restore them or delete them permanently.|Im Papierkorb liegen noch Gegenstände von diesem Ort. Stelle sie wieder her oder lösche sie endgültig.|La corbeille contient encore des objets de cet emplacement. Restaurez-les ou supprimez-les définitivement.|回收站中仍有该位置的物品，请恢复或永久删除它们。
+Gekocht op|Purchased on|Gekauft am|Acheté le|购买日期
+Aankoopprijs per stuk (€)|Purchase price each (€)|Kaufpreis pro Stück (€)|Prix d’achat unitaire (€)|单件购买价 (€)
+Aankoopprijs per stuk (EUR)|Purchase price each (EUR)|Kaufpreis pro Stück (EUR)|Prix d’achat unitaire (EUR)|单件购买价 (EUR)
+Aankoopprijs per stuk|Purchase price each|Kaufpreis pro Stück|Prix d’achat unitaire|单件购买价
+Garantie tot|Warranty until|Garantie bis|Garantie jusqu’au|保修至
+Garantie na aankoop|Warranty after purchase|Garantie nach dem Kauf|Garantie après l’achat|购买后的保修期
+Garantie|Warranty|Garantie|Garantie|保修
+Foto's toevoegen (optioneel)|Add photos (optional)|Fotos hinzufügen (optional)|Ajouter des photos (facultatif)|添加照片（可选）
+Aankoopbon toevoegen (optioneel)|Add receipt (optional)|Kaufbeleg hinzufügen (optional)|Ajouter le ticket de caisse (facultatif)|添加购物小票（可选）
+Vul een geldige aankoopprijs in, bijvoorbeeld 12,50.|Enter a valid purchase price, for example 12.50.|Gib einen gültigen Kaufpreis ein, zum Beispiel 12,50.|Saisissez un prix d’achat valide, par exemple 12,50.|请输入有效的购买价，例如 12.50。
+Bestanden opslaan…|Saving files…|Dateien werden gespeichert…|Enregistrement des fichiers…|正在保存文件…
+Tonen|Show|Anzeigen|Afficher|显示
+Sorteren|Sort|Sortieren|Trier|排序
+Alle spullen|All items|Alle Gegenstände|Tous les objets|所有物品
+Nieuwste eerst|Newest first|Neueste zuerst|Plus récents|最新优先
+Naam (A–Z)|Name (A–Z)|Name (A–Z)|Nom (A–Z)|名称 (A–Z)
+Hoogste waarde|Highest value|Höchster Wert|Valeur la plus haute|价值从高到低
+Laagste waarde|Lowest value|Niedrigster Wert|Valeur la plus basse|价值从低到高
+Eerst over de datum|Expiring first|Läuft zuerst ab|Expire en premier|最先到期
+Zonder waarde|Without value|Ohne Wert|Sans valeur|没有价值
+Zonder serienummer|Without serial number|Ohne Seriennummer|Sans numéro de série|没有序列号
+Zonder foto|Without photo|Ohne Foto|Sans photo|没有照片
+Zonder aankoopbon|Without receipt|Ohne Kaufbeleg|Sans ticket de caisse|没有购物小票
+Met garantie|Under warranty|Mit Garantie|Sous garantie|保修期内
+Herinneringen|Reminders|Erinnerungen|Rappels|提醒
+Overzicht voor verzekering|Insurance overview|Übersicht für die Versicherung|Récapitulatif d’assurance|保险清单
+Ontbrekende waarden zoeken|Find missing values|Fehlende Werte suchen|Chercher les valeurs manquantes|查询缺少的价值
+Prullenbak|Bin|Papierkorb|Corbeille|回收站
+Prullenbak legen|Empty bin|Papierkorb leeren|Vider la corbeille|清空回收站
+Prullenbak legen?|Empty the bin?|Papierkorb leeren?|Vider la corbeille ?|清空回收站？
+Alle voorwerpen hebben al een waarde.|All items already have a value.|Alle Gegenstände haben schon einen Wert.|Tous les objets ont déjà une valeur.|所有物品都已有价值。
+Voeg eerst een voorwerp toe.|Add an item first.|Füge zuerst einen Gegenstand hinzu.|Ajoutez d’abord un objet.|请先添加物品。
+Zoeken starten|Start searching|Suche starten|Lancer la recherche|开始查询
+Je kunt per voorwerp 10 foto's bewaren.|You can keep 10 photos per item.|Du kannst pro Gegenstand 10 Fotos speichern.|Vous pouvez conserver 10 photos par objet.|每件物品最多保存 10 张照片。
+Deze foto kan niet worden gelezen. Kies een JPG- of PNG-bestand.|This photo cannot be read. Choose a JPG or PNG file.|Dieses Foto kann nicht gelesen werden. Wähle eine JPG- oder PNG-Datei.|Cette photo est illisible. Choisissez un fichier JPG ou PNG.|无法读取该照片，请选择 JPG 或 PNG 文件。
+Dit bestand kan niet worden gelezen. Kies een foto of een pdf.|This file cannot be read. Choose a photo or a PDF.|Diese Datei kann nicht gelesen werden. Wähle ein Foto oder eine PDF.|Ce fichier est illisible. Choisissez une photo ou un PDF.|无法读取该文件，请选择照片或 PDF。
+Het bestand mag maximaal 20 MB zijn.|The file may be at most 20 MB.|Die Datei darf höchstens 20 MB groß sein.|Le fichier ne doit pas dépasser 20 Mo.|文件不能超过 20 MB。
+De foto kon niet worden opgeslagen.|The photo could not be saved.|Das Foto konnte nicht gespeichert werden.|La photo n’a pas pu être enregistrée.|无法保存照片。
+De bon kon niet worden opgeslagen.|The receipt could not be saved.|Der Beleg konnte nicht gespeichert werden.|Le ticket n’a pas pu être enregistré.|无法保存小票。
+Foto toevoegen|Add photo|Foto hinzufügen|Ajouter une photo|添加照片
+Foto's toevoegen|Add photos|Fotos hinzufügen|Ajouter des photos|添加照片
+Aankoopbon|Receipt|Kaufbeleg|Ticket de caisse|购物小票
+Bon toevoegen|Add receipt|Beleg hinzufügen|Ajouter un ticket|添加小票
+Opslaan…|Saving…|Wird gespeichert…|Enregistrement…|正在保存…
+Bon opgeslagen.|Receipt saved.|Beleg gespeichert.|Ticket enregistré.|小票已保存。
+Foto opgeslagen.|Photo saved.|Foto gespeichert.|Photo enregistrée.|照片已保存。
+Foto's opgeslagen.|Photos saved.|Fotos gespeichert.|Photos enregistrées.|照片已保存。
+Foto|Photo|Foto|Photo|照片
+Foto verwijderen|Delete photo|Foto löschen|Supprimer la photo|删除照片
+De foto kan niet worden geladen. Probeer het opnieuw.|The photo cannot be loaded. Try again.|Das Foto kann nicht geladen werden. Versuche es erneut.|Impossible de charger la photo. Réessayez.|无法加载照片，请重试。
+Deze foto definitief verwijderen?|Delete this photo permanently?|Dieses Foto endgültig löschen?|Supprimer définitivement cette photo ?|永久删除这张照片？
+Deze bon definitief verwijderen?|Delete this receipt permanently?|Diesen Beleg endgültig löschen?|Supprimer définitivement ce ticket ?|永久删除这张小票？
+Verwijderen lukt niet. Probeer het opnieuw.|Deleting failed. Try again.|Löschen fehlgeschlagen. Versuche es erneut.|La suppression a échoué. Réessayez.|删除失败，请重试。
+Foto verwijderd.|Photo deleted.|Foto gelöscht.|Photo supprimée.|照片已删除。
+Bon verwijderd.|Receipt deleted.|Beleg gelöscht.|Ticket supprimé.|小票已删除。
+Dit onderdeel is nog niet ingeschakeld. De beheerder van deze app moet eerst het bestand 20261228_photos_and_reminders.sql uitvoeren in Supabase.|This feature is not enabled yet. The administrator of this app must first run 20261228_photos_and_reminders.sql in Supabase.|Diese Funktion ist noch nicht aktiviert. Der Betreiber dieser App muss zuerst die Datei 20261228_photos_and_reminders.sql in Supabase ausführen.|Cette fonction n’est pas encore activée. L’administrateur doit d’abord exécuter 20261228_photos_and_reminders.sql dans Supabase.|此功能尚未启用，管理员需先在 Supabase 中运行 20261228_photos_and_reminders.sql。
+Over de datum|Expired|Abgelaufen|Périmé|已过期
+Vervalt vandaag|Expires today|Läuft heute ab|Expire aujourd’hui|今天到期
+Vervalt morgen|Expires tomorrow|Läuft morgen ab|Expire demain|明天到期
+Garantie is verlopen|Warranty has ended|Garantie ist abgelaufen|Garantie expirée|保修已过期
+Garantie eindigt vandaag|Warranty ends today|Garantie endet heute|La garantie se termine aujourd’hui|保修今天到期
+Garantie eindigt morgen|Warranty ends tomorrow|Garantie endet morgen|La garantie se termine demain|保修明天到期
+Bekijken|View|Ansehen|Voir|查看
+Wat binnenkort je aandacht vraagt.|What needs your attention soon.|Was bald deine Aufmerksamkeit braucht.|Ce qui demande bientôt votre attention.|近期需要您留意的事项。
+Houdbaarheid|Expiry|Haltbarkeit|Péremption|保质期
+Niets vervalt binnen 30 dagen.|Nothing expires within 30 days.|In den nächsten 30 Tagen läuft nichts ab.|Rien n’expire dans les 30 jours.|30 天内没有到期物品。
+Geen garantie eindigt binnen 60 dagen.|No warranty ends within 60 days.|In den nächsten 60 Tagen endet keine Garantie.|Aucune garantie ne se termine dans les 60 jours.|60 天内没有保修到期。
+Niets is langer dan 30 dagen uitgeleend.|Nothing has been on loan for more than 30 days.|Nichts ist länger als 30 Tage verliehen.|Rien n’est prêté depuis plus de 30 jours.|没有借出超过 30 天的物品。
+Wil je een seintje op je telefoon? Zet meldingen aan bij|Want an alert on your phone? Turn on notifications under|Möchtest du einen Hinweis auf dem Handy? Aktiviere Mitteilungen unter|Envie d’une alerte sur votre téléphone ? Activez les notifications dans|想在手机上收到提醒？请开启通知：
+Overzicht voor de verzekering|Insurance overview|Übersicht für die Versicherung|Récapitulatif pour l’assurance|保险清单
+Handig bij brand, inbraak of waterschade: alles op papier of als pdf.|Useful after fire, burglary or water damage: everything on paper or as a PDF.|Praktisch bei Brand, Einbruch oder Wasserschaden: alles auf Papier oder als PDF.|Utile en cas d’incendie, de cambriolage ou de dégât des eaux : tout sur papier ou en PDF.|遇到火灾、盗窃或水损时很有用：可打印或保存为 PDF。
+Afdrukken of pdf maken|Print or make PDF|Drucken oder PDF erstellen|Imprimer ou créer un PDF|打印或生成 PDF
+Totaal|Total|Gesamt|Total|合计
+Nog aan te vullen|Still to complete|Noch zu ergänzen|À compléter|有待补充
+Hoe completer de gegevens, hoe makkelijker je laat zien wat je had. Dit hoeft niet voor alles, begin met je duurste spullen.|The more complete the details, the easier it is to show what you owned. You don’t need this for everything; start with your most valuable items.|Je vollständiger die Angaben, desto leichter zeigst du, was du hattest. Das muss nicht für alles sein, beginne mit deinen teuersten Sachen.|Plus les données sont complètes, plus il est facile de montrer ce que vous possédiez. Commencez par vos objets les plus chers.|资料越完整，越容易证明您拥有的物品。不必全部补齐，可先从最贵重的开始。
+Bewaar het overzicht ook buiten je huis, bijvoorbeeld in je e-mail. Je verzekeraar kan om de originele bonnen vragen.|Also keep the overview outside your home, for example in your email. Your insurer may ask for the original receipts.|Bewahre die Übersicht auch außerhalb deiner Wohnung auf, zum Beispiel in deinen E-Mails. Deine Versicherung kann die Originalbelege verlangen.|Conservez aussi ce récapitulatif hors de chez vous, par exemple dans vos e-mails. Votre assureur peut demander les tickets originaux.|请在家以外的地方也保存一份，例如电子邮箱。保险公司可能会要求提供原始小票。
+Voeg eerst voorwerpen toe bij Spullen.|First add items under Items.|Füge zuerst unter Gegenstände etwas hinzu.|Ajoutez d’abord des objets dans Objets.|请先在“物品”中添加物品。
+Gekocht|Purchased|Gekauft|Acheté|购买
+Bon|Receipt|Beleg|Ticket|小票
+Ja|Yes|Ja|Oui|有
+De waarden zijn schattingen, ingevuld door de gebruikers.|The values are estimates, entered by the users.|Die Werte sind Schätzungen, von den Nutzern eingetragen.|Les valeurs sont des estimations saisies par les utilisateurs.|价值为用户填写的估算值。
+Boodschappen|Shopping|Einkaufen|Courses|购物
+Lijst|Shopping|Einkauf|Courses|购物
+Eén lijst voor je hele familie.|One list for your whole family.|Eine Liste für deine ganze Familie.|Une seule liste pour toute la famille.|全家共用一份清单。
+Wat heb je nodig?|What do you need?|Was brauchst du?|De quoi avez-vous besoin ?|需要买什么？
+De lijst is leeg|The list is empty|Die Liste ist leer|La liste est vide|清单为空
+Typ hierboven wat je nodig hebt. Bij Spullen zet je een voorwerp op de lijst via het menu met de drie puntjes.|Type above what you need. Under Items you can add an item to the list with the three-dot menu.|Gib oben ein, was du brauchst. Unter Gegenstände setzt du etwas über das Drei-Punkte-Menü auf die Liste.|Saisissez ci-dessus ce qu’il vous faut. Dans Objets, ajoutez un objet à la liste via le menu à trois points.|在上方输入所需物品。在“物品”中，可通过三点菜单加入清单。
+Afgevinkte wissen|Clear checked items|Abgehakte entfernen|Effacer les articles cochés|清除已勾选
+Dit staat al op de boodschappenlijst.|This is already on the shopping list.|Das steht schon auf der Einkaufsliste.|Cet article est déjà dans la liste.|购物清单中已有此项。
+Op de boodschappenlijst gezet.|Added to the shopping list.|Auf die Einkaufsliste gesetzt.|Ajouté à la liste de courses.|已加入购物清单。
+Na 30 dagen verdwijnen voorwerpen hier vanzelf, met hun foto's en bestanden.|After 30 days items disappear from here automatically, along with their photos and files.|Nach 30 Tagen verschwinden Gegenstände hier von selbst, samt Fotos und Dateien.|Après 30 jours, les objets disparaissent d’ici automatiquement, avec leurs photos et fichiers.|30 天后，物品及其照片和文件会自动删除。
+De prullenbak is leeg|The bin is empty|Der Papierkorb ist leer|La corbeille est vide|回收站为空
+De prullenbak is leeg.|The bin is empty.|Der Papierkorb ist leer.|La corbeille est vide.|回收站已清空。
+Verwijder je een voorwerp, dan kun je het hier terugzetten.|If you delete an item, you can restore it here.|Löschst du einen Gegenstand, kannst du ihn hier wiederherstellen.|Si vous supprimez un objet, vous pouvez le restaurer ici.|删除的物品可以在这里恢复。
+Terugzetten|Restore|Wiederherstellen|Restaurer|恢复
+Terugzetten lukt niet. Ververs de pagina en probeer het opnieuw.|Restoring failed. Refresh the page and try again.|Wiederherstellen fehlgeschlagen. Lade die Seite neu und versuche es erneut.|La restauration a échoué. Actualisez la page et réessayez.|恢复失败，请刷新页面后重试。
+Voorwerp teruggezet.|Item restored.|Gegenstand wiederhergestellt.|Objet restauré.|物品已恢复。
+Definitief verwijderen?|Delete permanently?|Endgültig löschen?|Supprimer définitivement ?|永久删除？
+Voorwerp definitief verwijderd.|Item permanently deleted.|Gegenstand endgültig gelöscht.|Objet définitivement supprimé.|物品已永久删除。
+Alle voorwerpen in de prullenbak en hun bestanden zijn daarna niet meer terug te halen.|All items in the bin and their files can no longer be recovered after this.|Alle Gegenstände im Papierkorb und ihre Dateien lassen sich danach nicht mehr wiederherstellen.|Tous les objets de la corbeille et leurs fichiers seront ensuite irrécupérables.|回收站中的所有物品及其文件将无法恢复。
+Meldingen|Notifications|Mitteilungen|Notifications|通知
+Op een iPhone of iPad werken meldingen als de app op je beginscherm staat. Open deze site in Safari, tik op Delen, kies Zet op beginscherm en open de app daarna vanaf je beginscherm.|On an iPhone or iPad, notifications work when the app is on your Home Screen. Open this site in Safari, tap Share, choose Add to Home Screen and then open the app from your Home Screen.|Auf iPhone und iPad funktionieren Mitteilungen, wenn die App auf dem Home-Bildschirm liegt. Öffne diese Seite in Safari, tippe auf Teilen, wähle Zum Home-Bildschirm und öffne die App dann von dort.|Sur iPhone et iPad, les notifications fonctionnent si l’app est sur l’écran d’accueil. Ouvrez ce site dans Safari, touchez Partager, choisissez Sur l’écran d’accueil, puis ouvrez l’app depuis cet écran.|在 iPhone 或 iPad 上，需将应用添加到主屏幕才能接收通知。请用 Safari 打开本站，点击“共享”，选择“添加到主屏幕”，然后从主屏幕打开应用。
+Deze browser ondersteunt geen meldingen.|This browser does not support notifications.|Dieser Browser unterstützt keine Mitteilungen.|Ce navigateur ne prend pas en charge les notifications.|此浏览器不支持通知。
+Je hebt meldingen voor deze site geblokkeerd. Sta ze toe in de instellingen van je browser of telefoon en open de app opnieuw.|You have blocked notifications for this site. Allow them in your browser or phone settings and reopen the app.|Du hast Mitteilungen für diese Seite blockiert. Erlaube sie in den Einstellungen deines Browsers oder Handys und öffne die App erneut.|Vous avez bloqué les notifications de ce site. Autorisez-les dans les réglages de votre navigateur ou téléphone, puis rouvrez l’app.|您已阻止此网站的通知。请在浏览器或手机设置中允许，然后重新打开应用。
+Meldingen zijn nog niet ingeschakeld. De uitleg voor de beheerder staat in INSTELLEN.md.|Notifications are not enabled yet. Instructions for the administrator are in INSTELLEN.md.|Mitteilungen sind noch nicht eingerichtet. Die Anleitung für den Betreiber steht in INSTELLEN.md.|Les notifications ne sont pas encore activées. Les explications pour l’administrateur sont dans INSTELLEN.md.|通知尚未启用，管理员说明见 INSTELLEN.md。
+Meldingen op dit apparaat|Notifications on this device|Mitteilungen auf diesem Gerät|Notifications sur cet appareil|此设备上的通知
+Ook als de app dicht is.|Even when the app is closed.|Auch wenn die App geschlossen ist.|Même quand l’app est fermée.|应用关闭时也会通知。
+Chatberichten|Chat messages|Chatnachrichten|Messages de discussion|聊天消息
+De afzender en het bericht staan in de melding.|The notification shows the sender and the message.|Absender und Nachricht stehen in der Mitteilung.|La notification affiche l’expéditeur et le message.|通知中会显示发送者和消息内容。
+Bijna over de datum, einde van garantie en lang uitgeleend.|Nearly expired, end of warranty and long loans.|Bald abgelaufen, Garantieende und lange Verliehenes.|Bientôt périmé, fin de garantie et prêts de longue durée.|即将到期、保修到期和长期借出。
+Testmelding sturen|Send test notification|Testmitteilung senden|Envoyer une notification de test|发送测试通知
+Zonder toestemming kan de app geen meldingen sturen.|Without permission the app cannot send notifications.|Ohne Erlaubnis kann die App keine Mitteilungen senden.|Sans autorisation, l’app ne peut pas envoyer de notifications.|未经允许，应用无法发送通知。
+Meldingen staan aan op dit apparaat.|Notifications are on for this device.|Mitteilungen sind auf diesem Gerät aktiviert.|Les notifications sont activées sur cet appareil.|此设备已开启通知。
+Meldingen staan uit op dit apparaat.|Notifications are off for this device.|Mitteilungen sind auf diesem Gerät deaktiviert.|Les notifications sont désactivées sur cet appareil.|此设备已关闭通知。
+Meldingen aanpassen lukt niet. Probeer het opnieuw.|Changing notifications failed. Try again.|Mitteilungen konnten nicht geändert werden. Versuche es erneut.|La modification des notifications a échoué. Réessayez.|更改通知设置失败，请重试。
+Testmelding verstuurd.|Test notification sent.|Testmitteilung gesendet.|Notification de test envoyée.|测试通知已发送。
+De testmelding kon niet worden verstuurd.|The test notification could not be sent.|Die Testmitteilung konnte nicht gesendet werden.|La notification de test n’a pas pu être envoyée.|无法发送测试通知。
+Terug|Back|Zurück|Retour|返回
+Uitgeleend|Lent out|Verliehen|Prêtés|已借出
+Dit voorwerp is intussen teruggezet. Ververs de pagina.|This item has been restored in the meantime. Refresh the page.|Dieser Gegenstand wurde inzwischen wiederhergestellt. Lade die Seite neu.|Cet objet a été restauré entre-temps. Actualisez la page.|该物品已被恢复，请刷新页面。
 `.trim().split("\n").map(function(line){const p=line.split("|");return [p[0],p.slice(1)];}));
 
 /* Zinnen met een variabel deel. {1|a|b}: a bij precies één, anders b. */
@@ -538,7 +662,26 @@ const PATTERNS=[
 [/^Uitgeleend aan (.+)$/,["Lent to $1","Verliehen an $1","Prêté à $1","已借给 $1"]],
 [/^Acties voor (.+)$/,["Actions for $1","Aktionen für $1","Actions pour $1","$1 的操作"]],
 [/^Aan wie leen je (.+) uit\?$/,["Who are you lending $1 to?","An wen verleihst du $1?","À qui prêtez-vous $1 ?","您要把 $1 借给谁？"]],
-[/^(.+) wordt uit je inventaris gehaald\.$/,["$1 will be removed from your inventory.","$1 wird aus deinem Inventar entfernt.","$1 sera retiré de votre inventaire.","$1 将从清单中移除。"]],
+[/^(.+) wordt uit je inventaris gehaald, met de bijbehorende bestanden\.$/,["$1 will be removed from your inventory, along with its files.","$1 wird mit den zugehörigen Dateien aus deinem Inventar entfernt.","$1 sera retiré de votre inventaire, avec ses fichiers.","$1 及其文件将从清单中移除。"]],
+[/^(.+) gaat naar de prullenbak\. Je kunt het 30 dagen lang terugzetten\.$/,["$1 will go to the bin. You can restore it for 30 days.","$1 kommt in den Papierkorb. Du kannst es 30 Tage lang wiederherstellen.","$1 ira dans la corbeille. Vous pourrez le restaurer pendant 30 jours.","$1 将移到回收站，30 天内可以恢复。"]],
+[/^(.+) en de bijbehorende bestanden zijn daarna niet meer terug te halen\.$/,["$1 and its files can no longer be recovered after this.","$1 und die zugehörigen Dateien lassen sich danach nicht mehr wiederherstellen.","$1 et ses fichiers seront ensuite irrécupérables.","$1 及其文件将无法恢复。"]],
+[/^(.+) van de lijst halen$/,["Remove $1 from the list","$1 von der Liste nehmen","Retirer $1 de la liste","从清单中移除 $1"]],
+[/^(\d+) herinnering(?:en)?$/,["$1 {1|reminder|reminders}","$1 {1|Erinnerung|Erinnerungen}","$1 {1|rappel|rappels}","$1 条提醒"]],
+[/^Garantie eindigt over (\d+) dagen$/,["Warranty ends in $1 days","Garantie endet in $1 Tagen","La garantie se termine dans $1 jours","保修 $1 天后到期"]],
+[/^Al (\d+) dagen bij (.+)$/,["With $2 for $1 days","Seit $1 Tagen bei $2","Chez $2 depuis $1 jours","已在 $2 处 $1 天"]],
+[/^Verlopen op (.+)$/,["Ended on $1","Abgelaufen am $1","Expirée le $1","已于 $1 到期"]],
+[/^Tot en met (.+)$/,["Until $1","Bis einschließlich $1","Jusqu’au $1 inclus","至 $1"]],
+[/^Nog (\d+) dag(?:en)?$/,["$1 {1|day|days} left","Noch $1 {1|Tag|Tage}","Encore $1 {1|jour|jours}","还剩 $1 天"]],
+[/^(\d) jaar$/,["$1 {1|year|years}","$1 {1|Jahr|Jahre}","$1 {1|an|ans}","$1 年"]],
+[/^Foto (\d+) van (\d+)$/,["Photo $1 of $2","Foto $1 von $2","Photo $1 sur $2","第 $1 张，共 $2 张"]],
+[/^Foto (\d+) van (\d+) bekijken$/,["View photo $1 of $2","Foto $1 von $2 ansehen","Voir la photo $1 sur $2","查看第 $1 张照片，共 $2 张"]],
+[/^Foto's laden, (\d+) van (\d+)$/,["Loading photos, $1 of $2","Fotos werden geladen, $1 von $2","Chargement des photos, $1 sur $2","正在加载照片，$1/$2"]],
+[/^Het voorwerp is opgeslagen, maar: (.+)$/,["The item has been saved, but: $1","Der Gegenstand wurde gespeichert, aber: $1","L’objet est enregistré, mais : $1","物品已保存，但：$1"]],
+[/^(\d+) voorwerp(?:en)? he(?:eft|bben) nog geen waarde\. De app zoekt .*$/,["$1 {1|item has|items have} no value yet. The app looks up the prices and fills in an estimate. You can look up 20 values per day.","$1 {1|Gegenstand hat|Gegenstände haben} noch keinen Wert. Die App sucht die Preise und trägt eine Schätzung ein. Du kannst pro Tag 20 Werte suchen lassen.","$1 {1|objet n’a|objets n’ont} pas encore de valeur. L’app cherche les prix et saisit une estimation. Vous pouvez chercher 20 valeurs par jour.","$1 件物品尚无价值。应用会查询价格并填入估算值，每天最多查询 20 次。"]],
+[/^(\d+) van (\d+) opgezocht$/,["$1 of $2 looked up","$1 von $2 gesucht","$1 sur $2 recherchés","已查询 $1/$2"]],
+[/^(\d+) waarden? ingevuld$/,["$1 {1|value|values} filled in","$1 {1|Wert|Werte} eingetragen","$1 {1|valeur saisie|valeurs saisies}","已填入 $1 个价值"]],
+[/^Voor (\d+) voorwerp(?:en)? is niets gevonden\. .*$/,["Nothing was found for $1 {1|item|items}. Enter the brand and model for a better result.","Für $1 {1|Gegenstand|Gegenstände} wurde nichts gefunden. Gib Marke und Modell an, um bessere Ergebnisse zu erhalten.","Rien trouvé pour $1 {1|objet|objets}. Indiquez la marque et le modèle pour un meilleur résultat.","有 $1 件物品未找到结果，填写品牌和型号可获得更好的结果。"]],
+[/^Totaal: (.+)$/,["Total: $1","Gesamt: $1","Total : $1","合计：$1"]],
 [/^(.+) wordt uit je lijst gehaald\.$/,["$1 will be removed from your list.","$1 wird aus deiner Liste entfernt.","$1 sera retiré de votre liste.","$1 将从列表中移除。"]],
 [/^Kies de nieuwe opslaglocatie voor (.+)\.$/,["Choose the new storage location for $1.","Wähle den neuen Lagerort für $1.","Choisissez le nouvel emplacement de $1.","为 $1 选择新的存放位置。"]],
 [/^Er liggen nog (\d+) voorwerpen op deze locatie\.$/,["There are still $1 items at this location.","An diesem Ort liegen noch $1 Gegenstände.","Il reste $1 objets à cet emplacement.","该位置还有 $1 件物品。"]],
@@ -551,7 +694,6 @@ const PATTERNS=[
 [/^De code is gevonden via (.+)\. Gegevens worden verwerkt…$/,["The code was found with $1. Processing…","Der Code wurde mit $1 gefunden. Wird verarbeitet…","Code trouvé avec $1. Traitement…","$1 已找到代码，正在处理…"]],
 [/^Productgegevens gevonden via (.+)\. Controleer de ingevulde gegevens\.$/,["Product details found via $1. Check the details filled in.","Produktdaten über $1 gefunden. Prüfe die eingetragenen Daten.","Données trouvées via $1. Vérifiez les champs remplis.","已通过 $1 找到产品信息，请核对填入的内容。"]],
 [/^Boekgegevens gevonden via (.+)\. Controleer titel, schrijver en uitgever\.$/,["Book details found via $1. Check the title, author and publisher.","Buchdaten über $1 gefunden. Prüfe Titel, Autor und Verlag.","Livre trouvé via $1. Vérifiez le titre, l’auteur et l’éditeur.","已通过 $1 找到图书信息，请核对书名、作者和出版社。"]],
-[/^Bij dit voorwerp horen (\d+) handleiding\(en\)\. .*$/,["This item has $1 {1|manual|manuals}. If you delete the item, these files are deleted too. Continue?","Zu diesem Gegenstand gehören $1 {1|Anleitung|Anleitungen}. Löschst du den Gegenstand, werden auch diese Dateien gelöscht. Fortfahren?","Cet objet a $1 {1|mode|modes} d’emploi. Si vous supprimez l’objet, ces fichiers le sont aussi. Continuer ?","该物品有 $1 份说明书。删除物品时这些文件也会被删除。是否继续？"]],
 [/^Afgedrukt op (.+)\. Geschatte waarden, ingevuld door de gebruikers\. Totaal verdeeld: (.+)\.$/,["Printed on $1. Estimated values, entered by the users. Total divided: $2.","Gedruckt am $1. Geschätzte Werte, von den Nutzern eingetragen. Insgesamt verteilt: $2.","Imprimé le $1. Valeurs estimées, saisies par les utilisateurs. Total réparti : $2.","打印日期：$1。估计价值由用户填写。已分配总额：$2。"]],
 [/^Afgedrukt op (.+)$/,["Printed on $1","Gedruckt am $1","Imprimé le $1","打印日期：$1"]],
 [/^Totale geschatte waarde: (.+)$/,["Total estimated value: $1","Geschätzter Gesamtwert: $1","Valeur totale estimée : $1","估计总价值：$1"]],

@@ -29,8 +29,9 @@ async function onAuth(ev, s) {
       }
 
       busy = false;
+      syncPush();
 
-           const invite = new URLSearchParams(location.search).get("invite");
+      const invite = new URLSearchParams(location.search).get("invite");
 
       if (invite) {
         location.hash = "#familie";
