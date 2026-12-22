@@ -8,7 +8,7 @@ const shoppingRows=function(){
   (rows.some(function(s){return s.done;})?'<button class="tx" data-a="clearshop">Afgevinkte wissen</button>':'');
 };
 V.boodschappen=function(){
-  if(!extras)return needsSetup("Boodschappen");
+  if(!extras)return backLink("#spullen","Terug naar spullen")+needsSetup("Boodschappen");
   return '<div class="narrow"><div class="top"><h1>Boodschappen</h1><p>Eén lijst voor je hele familie.</p></div>'+
     '<form id="shop-form"><input name="name" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="Wat heb je nodig?" placeholder="Wat heb je nodig?"><button class="b1">Toevoegen</button></form>'+
     '<div id="shop-list">'+shoppingRows()+'</div></div>';

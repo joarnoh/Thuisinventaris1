@@ -1,7 +1,23 @@
 /* Pagina tonen, tabbalk bijwerken en zoeken */
 
-/* Staat onder elke pagina. Blijft in elke taal hetzelfde. */
-const MADE_BY = '<p class="made-by" translate="no" lang="en">Website made by <a href="https://joarnoh.github.io/jh-studio/" target="_blank" rel="noopener">JH Studio</a></p>';
+/* Pagina's zonder eigen knop in het menu horen bij een andere pagina. Ze krijgen bovenaan vanzelf een link terug. */
+const PARENT = {
+  herinneringen: "spullen",
+  verzekering: "spullen",
+  handleidingen: "spullen",
+  verdeling: "spullen",
+  prullenbak: "spullen",
+  doos: "locaties",
+  instellingen: "spullen",
+  profiel: "instellingen",
+  voorwaarden: "instellingen",
+  privacy: "instellingen"
+};
+
+const backLink = (href, text) => `<p class="crumb"><a class="tx" href="${href}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${text}</a></p>`;
+
+/* De maker, op Spullen en bij Instellingen. Blijft in elke taal hetzelfde. */
+const MAKER = "https://joarnoh.github.io/jh-studio/";
 
 function render() {
   const h = location.hash.slice(1);
@@ -24,13 +40,12 @@ function render() {
   } else if (!hasFamily) {
     page = V.familieStart();
   } else {
-    page = V[r]();
+    page = (PARENT[r] ? backLink("#" + PARENT[r], "Terug naar " + PARENT[r]) : "") + V[r]();
   }
 
-  $("#app").innerHTML = page + (busy ? "" : MADE_BY);
+  $("#app").innerHTML = page;
 
-  // Pagina's zonder eigen knop horen bij een knop uit het menu.
-  const tab = { doos: "locaties", herinneringen: "spullen", verzekering: "spullen", prullenbak: "spullen", handleidingen: "spullen", verdeling: "spullen" }[r] || r;
+  const tab = r === "instellingen" ? r : PARENT[r] || r;
 
   document.querySelectorAll(".tabs a").forEach(a => {
     if (a.hash === "#" + tab && user && hasFamily) {
@@ -40,7 +55,7 @@ function render() {
     }
   });
 
-  document.querySelector(".settings-link").toggleAttribute("aria-current", ["instellingen", "profiel", "voorwaarden", "privacy"].includes(r));
+  document.querySelector(".settings-link").toggleAttribute("aria-current", tab === "instellingen");
 
   syncChat();
 
@@ -49,9 +64,20 @@ function render() {
   }
 }
 
+/* Terug naar een lijst: dan sta je weer op de plek waar je was, niet bovenaan. */
+const leftAt = {};
+let shown = location.hash, goingBack = false;
+
+document.addEventListener("click", e => {
+  if (e.target.closest(".crumb a")) goingBack = true;
+});
+
 addEventListener("hashchange", () => {
+  leftAt[shown] = pageY();
+  shown = location.hash;
   render();
-  pageTop();
+  pageTop(goingBack ? leftAt[shown] : 0);
+  goingBack = false;
 });
 
 document.addEventListener("input", e => {

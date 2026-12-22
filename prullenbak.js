@@ -7,7 +7,7 @@ V.prullenbak=function(){
     return '<div class="it trash-row"><div class="it-main'+(anyPhoto?' with-photo':'')+'">'+(anyPhoto?photoCover(covers.get(i.id)):'')+'<strong class="it-name" translate="no">'+E(i.name)+'</strong><p class="it-meta"><span translate="no">'+E(i.location)+'</span><span>'+(left===1?"Nog 1 dag":"Nog "+left+" dagen")+'</span></p></div>'+
       '<div class="trash-actions"><button class="tx" data-a="restore" '+id+'>Terugzetten</button><button class="tx red" data-a="purge" '+id+'>Definitief verwijderen</button></div></div>';
   }).join("");
-  return '<p class="crumb"><a class="tx" href="#spullen">Terug naar spullen</a></p><div class="top"><h1>Prullenbak</h1><p>Na 30 dagen verdwijnen voorwerpen hier vanzelf, met hun foto\'s en bestanden.</p></div>'+
+  return '<div class="top"><h1>Prullenbak</h1><p>Na 30 dagen verdwijnen voorwerpen hier vanzelf, met hun foto\'s en bestanden.</p></div>'+
     (rows?'<div class="items">'+rows+'</div><p class="back"><button class="tx red" data-a="emptytrash">Prullenbak legen</button></p>':'<div class="empty"><strong>De prullenbak is leeg</strong>Verwijder je een voorwerp, dan kun je het hier terugzetten.</div>');
 };
 A.restore=function(id){

@@ -140,10 +140,10 @@ terms:["使用条款","使用 Thuisinventaris 时适用以下约定。",[
 ["适用法律与咨询","<p>适用荷兰法律。如果您是居住在欧盟其他国家的消费者，仍享有该国强制性规定的保护。如有问题或投诉，请联系{contact}。</p>"]]]}
 };
 function legalPage(kind){
-  const L=LEGAL[lang],p=L[kind],contact=legalContact();
-  return '<article class="legal" translate="no"><div class="top"><h1>'+p[0]+'</h1><p>'+L.updated+'</p></div><p>'+p[1]+'</p>'+
+  const L=LEGAL[lang],p=L[kind],contact=legalContact(),home=user&&hasFamily&&!onboarding?'#instellingen':'#';
+  return '<article class="legal" translate="no">'+backLink(home,L.back)+'<div class="top"><h1>'+p[0]+'</h1><p>'+L.updated+'</p></div><p>'+p[1]+'</p>'+
     p[2].map(function(s){return '<h2>'+s[0]+'</h2>'+s[1].replace("{contact}",function(){return contact;});}).join("")+
-    (L.note?'<p class="estate-help">'+L.note+'</p>':'')+'<p class="back"><a class="tx" href="'+(user&&hasFamily&&!onboarding?'#instellingen':'#')+'">'+L.back+'</a></p></article>';
+    (L.note?'<p class="estate-help">'+L.note+'</p>':'')+'<p class="back"><a class="tx" href="'+home+'">'+L.back+'</a></p></article>';
 }
 V.privacy=function(){return legalPage("privacy");};
 V.voorwaarden=function(){return legalPage("terms");};
