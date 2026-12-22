@@ -36,14 +36,17 @@ Tekst heeft minimaal 4,5:1 contrast met de achtergrond, randen van velden minima
 
 Het systeemlettertype: San Francisco op Apple, Segoe UI op Windows, Roboto op Android. Er wordt niets gedownload.
 
-| Rol | Grootte | Gewicht |
-|---|---|---|
-| Paginatitel | 30 px (mobiel 28) | 700 |
-| Venstertitel | 22 px | 700 |
-| Sectietitel | 20 px | 700 |
-| Tekst en rijen | 16 px | 400, naam van een voorwerp 500 |
-| Knoppen | 15 px | 600 |
-| Details en veldnamen | 14 px | 400 / 500 |
+| Rol | Token | Vanaf 768 px | Telefoon | Gewicht |
+|---|---|---|---|---|
+| Paginatitel | `--t-title` | 30 px | 24 px | 700 |
+| Venstertitel | `--t-window` | 22 px | 19 px | 700 |
+| Sectietitel | `--t-section` | 20 px | 17 px | 700 |
+| Titel in een groep | `--t-group` | 17 px | 16 px | 600 / 700 |
+| Tekst en rijen | `--t-body` | 16 px | 15 px | 400, naam van een voorwerp 500 |
+| Knoppen en uitleg | `--t-control` | 15 px | 14 px | 600 / 400 |
+| Details en veldnamen | `--t-small` | 14 px | 13 px | 400 / 500 |
+| Labels | `--t-label` | 13 px | 12 px | 500 |
+| Regelafstand | `--lh` | 1,5 | 1,45 | |
 
 Invoervelden zijn altijd minstens 16 px, anders zoomt een iPhone in. Bedragen en aantallen gebruiken cijfers van gelijke breedte.
 
@@ -52,12 +55,14 @@ Invoervelden zijn altijd minstens 16 px, anders zoomt een iPhone in. Bedragen en
 - **Ruimte:** 4, 8, 12, 16, 24, 32, 48 px (`--s1` tot `--s7`).
 - **Hoeken:** 6 px voor labels, 10 px voor knoppen en velden, 14 px voor groepen en vensters.
 - **Schaduw:** alleen voor iets dat echt boven de pagina ligt: vensters en menu's.
-- **Aanraken:** knoppen zijn minstens 44 px hoog. Filters zijn op mobiel 40 px, op desktop 36 px.
+- **Aanraken:** knoppen zijn minstens 44 px hoog. Op een telefoon ogen knoppen 38 px en filters 34 px, maar een onzichtbaar randje houdt ze 44 px hoog om op te tikken. Filters zijn op desktop 36 px.
+- **Witruimte op een telefoon:** 4 tot 8 px binnen een groep, 12 tot 16 px tussen onderdelen, 24 px tussen secties.
 
 ## Indeling
 
 - **Vanaf 860 px:** vaste zijbalk van 236 px, inhoud maximaal 880 px breed.
 - **Smaller:** navigatie onderin, instellingen rechtsboven, inhoud over de volle breedte.
+- **Tot 768 px:** de compacte maten voor telefoons.
 - **Tot 640 px:** vensters schuiven van onderaf in en formulieren hebben één kolom.
 - **Ondergrens:** 320 px breed, zonder horizontaal scrollen van de pagina.
 
