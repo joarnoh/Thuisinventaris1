@@ -10,7 +10,7 @@ function render() {
   let page;
 
   if (busy) {
-    page = '<div class="loading" role="status"><div class="sign">Laden…</div><i></i><i></i><i></i></div>';
+    page = '<div class="loading" role="status"><p>Laden…</p><i></i><i></i><i></i></div>';
   } else if (!user) {
     page = loginV();
   } else if (!hasFamily) {
@@ -28,6 +28,8 @@ function render() {
       a.removeAttribute("aria-current");
     }
   });
+
+  document.querySelector(".settings-link").toggleAttribute("aria-current", ["instellingen", "profiel"].includes(r));
 
   if (!user && !busy && typeof mountTurnstile === "function") {
     mountTurnstile();
