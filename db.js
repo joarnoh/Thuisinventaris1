@@ -23,6 +23,9 @@ const oops = (e, m = "Er ging iets mis. Probeer het opnieuw.") => {
   return false;
 };
 
+/* Meldingen die de database zelf geeft (raise exception) zijn bedoeld voor de gebruiker */
+const dbMsg = e => e && e.code === "P0001" ? e.message : undefined;
+
 const back = () => {
   const invite = new URLSearchParams(location.search).get("invite");
 
@@ -334,6 +337,46 @@ async function dbLeaveHousehold() {
   return null;
 }
 
+
+async function dbTransferCandidates() {
+  const r = await sb.rpc("list_transfer_candidates");
+  return { data: r.data || [], error: r.error };
+}
+
+async function dbTransferOwnership(newOwner) {
+  const r = await sb.rpc("transfer_household_ownership", { p_new_owner: newOwner });
+
+  if (r.error) return r.error;
+
+  await loadAll();
+  return null;
+}
+
+async function dbDeleteAccount() {
+  if (hh) {
+    // Het laatste gezinslid ruimt ook de bestanden op; anders blijven die voor de rest bewaard.
+    const members = await fetchAll(() =>
+      sb.from("members").select("user_id", { count: "exact" }).eq("household_id", hh).order("user_id")
+    );
+    if (members.error) return members.error;
+
+    if (members.data.length === 1) {
+      const files = await fetchAll(() =>
+        sb.from("manuals").select("storage_path", { count: "exact" }).eq("household_id", hh).order("id")
+      );
+      if (files.error) return files.error;
+
+      const paths = files.data.map(x => x.storage_path);
+      for (let n = 0; n < paths.length; n += 100) {
+        const removed = await sb.storage.from("manuals").remove(paths.slice(n, n + 100));
+        if (removed.error) return removed.error;
+      }
+    }
+  }
+
+  const r = await sb.rpc("delete_my_account");
+  return r.error;
+}
 
 async function dbUpdateItem(id, d) {
   const values = {
