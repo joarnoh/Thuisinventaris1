@@ -50,7 +50,8 @@ V.familie = function() {
     ? `
       <section class="card family-card">
         <h2>Eigenaarschap beheren</h2>
-        <p>Je bent eigenaar van deze familie. Draag eerst het eigenaarschap over voordat je de familie kunt verlaten. Zo blijft de gedeelde inventaris beheerd.</p>
+        <p>Je bent eigenaar van deze familie. Wil je de familie verlaten, draag dan eerst het eigenaarschap over aan een ander lid.</p>
+        <button class="b2 full" data-a="transferfam">Eigenaarschap overdragen</button>
       </section>
     `
     : `
@@ -77,7 +78,7 @@ V.familie = function() {
       ` : ""}
 
       <div class="family-grid">
-        <div class="family-column">
+        ${familyRole === "owner" ? `<div class="family-column">
           <section class="card family-card family-invite-row">
             <div class="family-invite-copy">
               <h2>Leden uitnodigen</h2>
@@ -92,7 +93,7 @@ V.familie = function() {
           <section class="card family-card invitation-card">
             ${uitnodigingen || `<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>`}
           </section>
-        </div>
+        </div>` : ""}
 
         <div class="family-column">
           <h2 class="s family-section-title">Familiebeheer &amp; eigenaarschap</h2>

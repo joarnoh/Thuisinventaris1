@@ -88,7 +88,7 @@ const A = {
 
   delacc() {
     sheet("Account verwijderen?",
-      "Je account en profiel worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen. Typ VERWIJDER om te bevestigen.",
+      "Je account en profiel worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen en handleidingen. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.",
       [{ n: "c", l: "Bevestiging", r: 1 }],
       "Definitief verwijderen",
       d => {
@@ -96,11 +96,11 @@ const A = {
           toast("Typ VERWIJDER om door te gaan.");
           return false;
         }
-        sb.rpc("delete_my_account").then(async r => {
-          if (r.error) return oops(r.error);
+        dbDeleteAccount().then(async error => {
+          if (error) return oops(error);
           await auth.signOut();
           toast("Je account is verwijderd.");
-        });
+        }).catch(error => oops(error));
       }
     );
   },
@@ -142,7 +142,7 @@ const A = {
       const error = await dbAcceptInvite(token);
 
       if (error) {
-        oops(error);
+        oops(error, dbMsg(error));
         render();
         return;
       }
@@ -185,6 +185,37 @@ const A = {
     }
   },
 
+  async transferfam() {
+    const b = document.querySelector('[data-a="transferfam"]');
+    if (b) b.disabled = true;
+
+    try {
+      const { data, error } = await dbTransferCandidates();
+
+      if (error) return oops(error, dbMsg(error));
+      if (!data.length) return toast("Er zijn nog geen andere leden om het eigenaarschap aan over te dragen.");
+
+      sheet(
+        "Eigenaarschap overdragen",
+        "De nieuwe eigenaar beheert de uitnodigingen. Jij blijft lid en kunt de familie daarna verlaten. Alleen de nieuwe eigenaar kan dit terugdraaien.",
+        [],
+        "Overdragen",
+        d => {
+          dbTransferOwnership(d.owner).then(failed => {
+            if (failed) return oops(failed, dbMsg(failed));
+            render();
+            toast("Het eigenaarschap is overgedragen.");
+          }).catch(failed => oops(failed));
+        },
+        `<label>Nieuwe eigenaar<select name="owner">${data.map(m => `<option value="${E(m.user_id)}">${E(m.name)}</option>`).join("")}</select></label>`
+      );
+    } catch (error) {
+      oops(error);
+    } finally {
+      if (b) b.disabled = false;
+    }
+  },
+
   leavefam() {
     sheet(
       "Familie verlaten?",
@@ -199,7 +230,7 @@ const A = {
         }
 
         dbLeaveHousehold().then(error => {
-          if (error) return oops(error);
+          if (error) return oops(error, dbMsg(error));
 
           location.hash = "#familie";
           render();

@@ -1,5 +1,9 @@
--- Thuisinventaris: database en beveiliging.
+-- Thuisinventaris: volledige database en beveiliging voor een NIEUW Supabase-project.
 -- Plak dit hele bestand in Supabase -> SQL Editor -> Run. Eén keer uitvoeren.
+-- Bestaat je database al? Gebruik dan alleen de nieuwe bestanden in supabase/migrations.
+begin;
+
+create extension if not exists pgcrypto with schema extensions;
 
 -- ===== Tabellen =====
 create table public.households (
@@ -15,6 +19,8 @@ create table public.members (
   joined_at timestamptz not null default now(),
   primary key (household_id, user_id)
 );
+-- iedereen hoort bij hooguit één familie
+create unique index members_one_family_per_user on public.members (user_id);
 
 create table public.profiles (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -49,7 +55,17 @@ create table public.items (
   expiry date,
   created_by uuid default auth.uid() references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
+  description text constraint items_description_length_check check (description is null or char_length(description) <= 2000),
+  category text constraint items_category_length_check check (category is null or char_length(category) <= 120),
+  brand text constraint items_brand_length_check check (brand is null or char_length(brand) <= 120),
+  model text constraint items_model_length_check check (model is null or char_length(model) <= 120),
+  serial_number text constraint items_serial_number_length_check check (serial_number is null or char_length(serial_number) <= 120),
+  ean text constraint items_ean_length_check check (ean is null or char_length(ean) <= 14),
+  isbn text constraint items_isbn_length_check check (isbn is null or char_length(isbn) <= 17),
+  author text constraint items_author_length_check check (author is null or char_length(author) <= 180),
+  estimated_value numeric(12,2) constraint items_estimated_value_check check (estimated_value is null or estimated_value >= 0),
   unique (household_id, qr),
+  unique (household_id, id),
   -- een voorwerp kan alleen op een locatie van hetzelfde huishouden liggen
   foreign key (household_id, location_id) references public.locations (household_id, id)
 );
@@ -57,125 +73,18 @@ create table public.items (
 create table public.invitations (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null references public.households(id) on delete cascade,
-  email text not null check (email = lower(email) and char_length(email) <= 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  email text check (email = lower(email) and char_length(email) <= 254 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   invited_by uuid not null default auth.uid() references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
+  -- alleen de hash van de link wordt bewaard, nooit de link zelf
+  token_hash text,
+  expires_at timestamptz,
+  used_at timestamptz,
   unique (household_id, email)
 );
+create unique index invitations_token_hash_unique on public.invitations (token_hash) where token_hash is not null;
 
--- ===== Wie zit er in welk huishouden =====
-create function public.is_member(h uuid) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.members where household_id = h and user_id = auth.uid())
-$$;
-
--- ===== Row Level Security: de database zelf bepaalt wie wat mag zien =====
-alter table public.households  enable row level security;
-alter table public.members     enable row level security;
-alter table public.profiles    enable row level security;
-alter table public.locations   enable row level security;
-alter table public.items       enable row level security;
-alter table public.invitations enable row level security;
-
-create policy "eigen huishouden zien" on public.households for select to authenticated using (public.is_member(id));
-create policy "eigen lidmaatschap zien" on public.members for select to authenticated using (user_id = auth.uid());
-create policy "eigen profiel" on public.profiles for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
-create policy "locaties van eigen huishouden" on public.locations for all to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
-create policy "voorwerpen van eigen huishouden" on public.items for all to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
-create policy "uitnodigingen zien" on public.invitations for select to authenticated using (public.is_member(household_id));
-create policy "uitnodigen" on public.invitations for insert to authenticated with check (public.is_member(household_id) and invited_by = auth.uid());
-create policy "uitnodiging intrekken" on public.invitations for delete to authenticated using (public.is_member(household_id));
-
--- ===== Nieuw account: eigen huishouden aanmaken =====
-create function public.handle_new_user() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare h uuid;
-begin
-  insert into public.households default values returning id into h;
-  insert into public.members (household_id, user_id, role) values (h, new.id, 'owner');
-  return new;
-end $$;
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- ===== Uitnodigingen accepteren (alleen voor ingelogde, bevestigde gebruikers) =====
-create function public.accept_invites() returns void
-language plpgsql security definer set search_path = public as $$
-declare mail text := lower(auth.jwt() ->> 'email');
-begin
-  if auth.uid() is null or mail is null then return; end if;
-  insert into public.members (household_id, user_id, role)
-    select household_id, auth.uid(), 'member' from public.invitations where email = mail
-    on conflict do nothing;
-  delete from public.invitations where email = mail;
-end $$;
-
--- ===== Eigen account definitief verwijderen =====
-create function public.delete_my_account() returns void
-language plpgsql security definer set search_path = public, auth as $$
-begin
-  if auth.uid() is null then raise exception 'niet ingelogd'; end if;
-  delete from auth.users where id = auth.uid();
-  delete from public.households h where not exists (select 1 from public.members m where m.household_id = h.id);
-end $$;
-
--- ===== Rechten: anonieme bezoekers mogen niets =====
-revoke all on all tables in schema public from anon;
-revoke execute on function public.is_member(uuid), public.accept_invites(), public.delete_my_account() from public, anon;
-revoke execute on function public.handle_new_user() from public, anon, authenticated;
-grant execute on function public.is_member(uuid), public.accept_invites(), public.delete_my_account() to authenticated;
-
-
--- ===== Uitbreiding inventarisfuncties =====
--- Thuisinventaris: eigenschappen, boek/productidentificatie en apparaat-handleidingen.
--- Uitvoeren in Supabase SQL Editor nadat de bestaande app-schema is geïnstalleerd.
-
-alter table public.items
-  add column if not exists description text,
-  add column if not exists category text,
-  add column if not exists brand text,
-  add column if not exists model text,
-  add column if not exists serial_number text,
-  add column if not exists ean text,
-  add column if not exists isbn text,
-  add column if not exists author text,
-  add column if not exists estimated_value numeric(12,2);
-
-alter table public.items
-  drop constraint if exists items_description_length_check,
-  drop constraint if exists items_category_length_check,
-  drop constraint if exists items_brand_length_check,
-  drop constraint if exists items_model_length_check,
-  drop constraint if exists items_serial_number_length_check,
-  drop constraint if exists items_ean_length_check,
-  drop constraint if exists items_isbn_length_check,
-  drop constraint if exists items_author_length_check,
-  drop constraint if exists items_estimated_value_check;
-
-alter table public.items
-  add constraint items_description_length_check check (description is null or char_length(description) <= 2000),
-  add constraint items_category_length_check check (category is null or char_length(category) <= 120),
-  add constraint items_brand_length_check check (brand is null or char_length(brand) <= 120),
-  add constraint items_model_length_check check (model is null or char_length(model) <= 120),
-  add constraint items_serial_number_length_check check (serial_number is null or char_length(serial_number) <= 120),
-  add constraint items_ean_length_check check (ean is null or char_length(ean) <= 14),
-  add constraint items_isbn_length_check check (isbn is null or char_length(isbn) <= 17),
-  add constraint items_author_length_check check (author is null or char_length(author) <= 180),
-  add constraint items_estimated_value_check check (estimated_value is null or estimated_value >= 0);
-
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'items_household_id_id_key'
-      and conrelid = 'public.items'::regclass
-  ) then
-    alter table public.items
-      add constraint items_household_id_id_key unique (household_id, id);
-  end if;
-end $$;
-
-create table if not exists public.manuals (
+create table public.manuals (
   id uuid primary key default gen_random_uuid(),
   household_id uuid not null references public.households(id) on delete cascade,
   item_id uuid not null,
@@ -189,34 +98,404 @@ create table if not exists public.manuals (
   constraint manuals_household_item_fk
     foreign key (household_id, item_id)
     references public.items(household_id, id)
-    on delete cascade
+    on update cascade on delete cascade
 );
 
-create index if not exists manuals_household_created_idx
+create index manuals_household_created_idx
   on public.manuals(household_id, created_at desc);
 
+-- ===== Wie zit er in welk huishouden =====
+create function public.is_member(h uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.members where household_id = h and user_id = auth.uid())
+$$;
+
+-- ===== Row Level Security: de database zelf bepaalt wie wat mag zien =====
+alter table public.households enable row level security;
+alter table public.members enable row level security;
+alter table public.profiles enable row level security;
+alter table public.locations enable row level security;
+alter table public.items enable row level security;
+alter table public.invitations enable row level security;
 alter table public.manuals enable row level security;
-drop policy if exists "handleidingen van eigen huishouden lezen" on public.manuals;
-drop policy if exists "handleidingen toevoegen aan eigen huishouden" on public.manuals;
-drop policy if exists "handleidingen verwijderen uit eigen huishouden" on public.manuals;
 
-create policy "handleidingen van eigen huishouden lezen"
-  on public.manuals for select to authenticated
-  using (public.is_member(household_id));
-
+create policy "eigen huishouden zien" on public.households for select to authenticated using (public.is_member(id));
+create policy "familieleden zien eigen familieleden" on public.members for select to authenticated using (public.is_member(household_id));
+create policy "eigen profiel" on public.profiles for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "locaties van eigen huishouden" on public.locations for all to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
+create policy "voorwerpen van eigen huishouden" on public.items for all to authenticated using (public.is_member(household_id)) with check (public.is_member(household_id));
+create policy "eigenaar ziet uitnodigingen" on public.invitations for select to authenticated
+  using (exists (
+    select 1 from public.members m
+    where m.household_id = invitations.household_id and m.user_id = auth.uid() and m.role = 'owner'
+  ));
+create policy "eigenaar maakt uitnodigingen" on public.invitations for insert to authenticated
+  with check (invited_by = auth.uid() and exists (
+    select 1 from public.members m
+    where m.household_id = invitations.household_id and m.user_id = auth.uid() and m.role = 'owner'
+  ));
+create policy "eigenaar trekt uitnodigingen in" on public.invitations for delete to authenticated
+  using (exists (
+    select 1 from public.members m
+    where m.household_id = invitations.household_id and m.user_id = auth.uid() and m.role = 'owner'
+  ));
+create policy "handleidingen van eigen huishouden lezen" on public.manuals for select to authenticated using (public.is_member(household_id));
 create policy "handleidingen toevoegen aan eigen huishouden"
   on public.manuals for insert to authenticated
   with check (
     public.is_member(household_id)
     and uploaded_by = auth.uid()
+    and split_part(storage_path, '/', 1) = household_id::text
+  );
+create policy "handleidingen verwijderen uit eigen huishouden" on public.manuals for delete to authenticated using (public.is_member(household_id));
+
+-- ===== Nieuw account: leeg profiel; een familie maak of kies je daarna zelf =====
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (user_id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- ===== Familie aanmaken =====
+create function public.create_household() returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := auth.uid();
+  v_household uuid;
+begin
+  if v_user is null then
+    raise exception 'Je moet ingelogd zijn.';
+  end if;
+
+  if exists (select 1 from public.members where user_id = v_user) then
+    raise exception 'Je bent al lid van een familie.';
+  end if;
+
+  insert into public.households default values returning id into v_household;
+  insert into public.members (household_id, user_id, role) values (v_household, v_user, 'owner');
+
+  return v_household;
+end $$;
+
+-- ===== Uitnodigingslink maken: 7 dagen geldig, één keer te gebruiken =====
+create function public.create_invitation_link(p_household_id uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := auth.uid();
+  v_token text;
+begin
+  if v_user is null then
+    raise exception 'Je moet ingelogd zijn.';
+  end if;
+
+  if not exists (
+    select 1 from public.members
+    where household_id = p_household_id and user_id = v_user and role = 'owner'
+  ) then
+    raise exception 'Alleen de eigenaar mag uitnodigen.';
+  end if;
+
+  v_token := pg_catalog.gen_random_uuid()::text;
+
+  insert into public.invitations (household_id, email, invited_by, token_hash, expires_at)
+  values (
+    p_household_id, null, v_user,
+    pg_catalog.encode(extensions.digest(pg_catalog.convert_to(v_token, 'UTF8'), 'sha256'), 'hex'),
+    pg_catalog.now() + interval '7 days'
   );
 
-create policy "handleidingen verwijderen uit eigen huishouden"
-  on public.manuals for delete to authenticated
-  using (public.is_member(household_id));
+  return v_token;
+end $$;
 
-grant select, insert, delete on public.manuals to authenticated;
-revoke all on public.manuals from anon;
+-- ===== Uitnodigingslink accepteren =====
+-- Wie als enige in een eigen familie zit, neemt locaties, voorwerpen en handleidingen mee.
+create function public.accept_invitation_link(p_token text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_user uuid := auth.uid();
+  v_invitation public.invitations%rowtype;
+  v_old_household_id uuid;
+  v_old_role text;
+  v_member_count integer;
+  v_location record;
+  v_item record;
+  v_new_location_id uuid;
+  v_new_location_name text;
+  v_suffix integer;
+  v_new_qr text;
+  v_qr_number bigint;
+begin
+  if v_user is null then
+    raise exception 'Je moet ingelogd zijn.';
+  end if;
+
+  if p_token is null or pg_catalog.length(p_token) > 100 then
+    raise exception 'Ongeldige uitnodigingslink.';
+  end if;
+
+  select * into v_invitation
+  from public.invitations
+  where token_hash = pg_catalog.encode(
+      extensions.digest(pg_catalog.convert_to(p_token, 'UTF8'), 'sha256'), 'hex')
+    and used_at is null
+    and expires_at > pg_catalog.now()
+  for update;
+
+  if not found then
+    raise exception 'Deze uitnodigingslink is ongeldig of verlopen.';
+  end if;
+
+  select household_id, role into v_old_household_id, v_old_role
+  from public.members
+  where user_id = v_user
+  for update;
+
+  if found then
+    if v_old_household_id = v_invitation.household_id then
+      raise exception 'Je bent al lid van deze familie.';
+    end if;
+
+    select count(*) into v_member_count
+    from public.members
+    where household_id = v_old_household_id;
+
+    if v_member_count > 1 and v_old_role = 'owner' then
+      raise exception 'Draag eerst het eigenaarschap van je huidige familie over.';
+    end if;
+
+    if v_member_count = 1 then
+      -- Hoogste QR-nummer in beide families: daarna doornummeren voorkomt dubbele codes.
+      select coalesce(max(substring(qr from '^QR([0-9]{1,15})$')::bigint), 0)
+      into v_qr_number
+      from public.items
+      where household_id in (v_old_household_id, v_invitation.household_id);
+
+      for v_location in
+        select id, name from public.locations
+        where household_id = v_old_household_id
+        order by created_at, id
+      loop
+        v_new_location_name := v_location.name;
+        v_suffix := 1;
+
+        while exists (
+          select 1 from public.locations
+          where household_id = v_invitation.household_id
+            and pg_catalog.lower(name) = pg_catalog.lower(v_new_location_name)
+        ) loop
+          v_new_location_name :=
+            pg_catalog.left(v_location.name, 60) || ' (overgezet ' || v_suffix || ')';
+          v_suffix := v_suffix + 1;
+        end loop;
+
+        v_new_location_id := pg_catalog.gen_random_uuid();
+
+        insert into public.locations (id, household_id, name)
+        values (v_new_location_id, v_invitation.household_id, v_new_location_name);
+
+        for v_item in
+          select id, qr from public.items
+          where household_id = v_old_household_id and location_id = v_location.id
+          order by created_at, id
+        loop
+          v_new_qr := v_item.qr;
+
+          if exists (
+            select 1 from public.items
+            where household_id = v_invitation.household_id and qr = v_new_qr
+          ) then
+            v_qr_number := v_qr_number + 1;
+            v_new_qr := 'QR' || v_qr_number;
+          end if;
+
+          update public.items
+          set household_id = v_invitation.household_id,
+              location_id = v_new_location_id,
+              qr = v_new_qr
+          where id = v_item.id;
+        end loop;
+      end loop;
+
+      delete from public.locations where household_id = v_old_household_id;
+      delete from public.members where household_id = v_old_household_id and user_id = v_user;
+      delete from public.households where id = v_old_household_id;
+    else
+      delete from public.members where household_id = v_old_household_id and user_id = v_user;
+    end if;
+  end if;
+
+  insert into public.members (household_id, user_id, role)
+  values (v_invitation.household_id, v_user, 'member');
+
+  update public.invitations set used_at = pg_catalog.now() where id = v_invitation.id;
+
+  return v_invitation.household_id;
+end $$;
+
+-- ===== Familie verlaten (niet voor de eigenaar) =====
+create function public.leave_household()
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_household_id uuid;
+  v_role text;
+  v_member_count bigint;
+begin
+  if auth.uid() is null then
+    raise exception 'Je moet ingelogd zijn om een familie te verlaten.';
+  end if;
+
+  select household_id, role
+    into v_household_id, v_role
+  from public.members
+  where user_id = auth.uid()
+  for update;
+
+  if v_household_id is null then
+    raise exception 'Je bent niet gekoppeld aan een familie.';
+  end if;
+
+  if v_role = 'owner' then
+    raise exception 'De eigenaar kan de familie niet verlaten. Draag eerst het eigenaarschap over.';
+  end if;
+
+  select count(*)
+    into v_member_count
+  from public.members
+  where household_id = v_household_id;
+
+  if v_member_count <= 1 then
+    raise exception 'De laatste gebruiker kan de familie niet verlaten.';
+  end if;
+
+  delete from public.members
+  where household_id = v_household_id
+    and user_id = auth.uid();
+
+  if not found then
+    raise exception 'Je lidmaatschap kon niet worden gevonden.';
+  end if;
+end;
+$$;
+
+-- ===== Eigenaarschap overdragen =====
+-- Alleen de eigenaar krijgt de namen van de andere leden te zien (zonder naam: het e-mailadres).
+create function public.list_transfer_candidates()
+returns table (user_id uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select m.user_id,
+    coalesce(
+      nullif(pg_catalog.concat_ws(' ', nullif(p.first_name, ''), nullif(p.prefix, ''), nullif(p.last_name, '')), ''),
+      nullif(p.username, ''),
+      u.email::text,
+      'Familielid'
+    )
+  from public.members me
+  join public.members m on m.household_id = me.household_id and m.user_id <> me.user_id
+  join auth.users u on u.id = m.user_id
+  left join public.profiles p on p.user_id = m.user_id
+  where me.user_id = auth.uid() and me.role = 'owner'
+  order by m.joined_at, m.user_id
+$$;
+
+create function public.transfer_household_ownership(p_new_owner uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_household_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Je moet ingelogd zijn.';
+  end if;
+
+  select household_id into v_household_id
+  from public.members
+  where user_id = auth.uid() and role = 'owner'
+  for update;
+
+  if not found then
+    raise exception 'Alleen de eigenaar kan het eigenaarschap overdragen.';
+  end if;
+
+  if p_new_owner is null or p_new_owner = auth.uid() then
+    raise exception 'Kies een ander familielid.';
+  end if;
+
+  update public.members set role = 'owner'
+  where household_id = v_household_id and user_id = p_new_owner;
+
+  if not found then
+    raise exception 'Deze persoon is geen lid van je familie.';
+  end if;
+
+  update public.members set role = 'member'
+  where household_id = v_household_id and user_id = auth.uid();
+end $$;
+
+-- ===== Eigen account definitief verwijderen =====
+-- Vertrekt de eigenaar, dan wordt het langst aangesloten lid eigenaar. Alleen een leeg eigen huishouden verdwijnt.
+create function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_household_id uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Niet ingelogd';
+  end if;
+
+  select household_id into v_household_id
+  from public.members
+  where user_id = auth.uid();
+
+  if v_household_id is not null then
+    perform 1 from public.households where id = v_household_id for update;
+  end if;
+
+  delete from auth.users where id = auth.uid();
+
+  if v_household_id is null then
+    return;
+  end if;
+
+  if not exists (select 1 from public.members where household_id = v_household_id) then
+    delete from public.households where id = v_household_id;
+  elsif not exists (
+    select 1 from public.members where household_id = v_household_id and role = 'owner'
+  ) then
+    update public.members set role = 'owner'
+    where household_id = v_household_id
+      and user_id = (
+        select user_id from public.members
+        where household_id = v_household_id
+        order by joined_at, user_id
+        limit 1
+      );
+  end if;
+end $$;
+
+-- ===== Rechten: anonieme bezoekers mogen niets, leden alleen wat de app nodig heeft =====
+revoke all on all tables in schema public from anon, authenticated;
+grant select on public.households, public.members to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, delete on public.locations, public.invitations, public.manuals to authenticated;
+grant select, insert, update, delete on public.items to authenticated;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function
+  public.is_member(uuid), public.create_household(), public.create_invitation_link(uuid),
+  public.accept_invitation_link(text), public.leave_household(), public.list_transfer_candidates(),
+  public.transfer_household_ownership(uuid), public.delete_my_account()
+  from public, anon;
+grant execute on function
+  public.is_member(uuid), public.create_household(), public.create_invitation_link(uuid),
+  public.accept_invitation_link(text), public.leave_household(), public.list_transfer_candidates(),
+  public.transfer_household_ownership(uuid), public.delete_my_account()
+  to authenticated;
 
 -- Privé-opslag: bestanden zijn niet publiek en worden alleen via tijdelijke signed URLs geopend.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -239,18 +518,20 @@ set public = false,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
-drop policy if exists "huishouden mag handleidingen lezen" on storage.objects;
-drop policy if exists "huishouden mag handleidingen uploaden" on storage.objects;
-drop policy if exists "huishouden mag eigen handleidingen verwijderen" on storage.objects;
-
 create policy "huishouden mag handleidingen lezen"
   on storage.objects for select to authenticated
   using (
     bucket_id = 'manuals'
-    and exists (
-      select 1 from public.members m
-      where m.user_id = auth.uid()
-        and m.household_id::text = (storage.foldername(name))[1]
+    and (
+      exists (
+        select 1 from public.members m
+        where m.user_id = auth.uid()
+          and m.household_id::text = (storage.foldername(name))[1]
+      )
+      or exists (
+        select 1 from public.manuals h
+        where h.storage_path = name and public.is_member(h.household_id)
+      )
     )
   );
 
@@ -269,9 +550,17 @@ create policy "huishouden mag eigen handleidingen verwijderen"
   on storage.objects for delete to authenticated
   using (
     bucket_id = 'manuals'
-    and exists (
-      select 1 from public.members m
-      where m.user_id = auth.uid()
-        and m.household_id::text = (storage.foldername(name))[1]
+    and (
+      exists (
+        select 1 from public.members m
+        where m.user_id = auth.uid()
+          and m.household_id::text = (storage.foldername(name))[1]
+      )
+      or exists (
+        select 1 from public.manuals h
+        where h.storage_path = name and public.is_member(h.household_id)
+      )
     )
   );
+
+commit;
