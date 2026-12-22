@@ -25,6 +25,22 @@
 
 Iedereen kan per dag 20 waarden laten zoeken (`DAY_LIMIT` in de functie). Zonder deze stappen werkt de rest van de app gewoon en gebruikt *Waarde zoeken* alleen Open Prices en Google Books.
 
+**E-mails in de stijl van de app.** De e-mails staan in `supabase/templates` en kiezen zelf de taal van de gebruiker.
+
+1. Stel een eigen e-mailverzender in bij *Authentication → Emails → SMTP Settings*. Zonder eigen verzender stuurt Supabase alleen e-mails naar leden van je eigen Supabase-team en maximaal 2 per uur, dus dan kan je familie geen account bevestigen. Met Gmail: host `smtp.gmail.com`, poort `465`, je Gmail-adres als gebruikersnaam en afzender, en een [app-wachtwoord](https://myaccount.google.com/apppasswords) als wachtwoord (niet je gewone wachtwoord).
+2. Ga naar *Authentication → Emails → Templates → Confirm signup*. Plak de inhoud van `supabase/templates/bevestig-account.html` bij *Body* en dit bij *Subject*:
+
+   ```
+   {{ $lang := printf "%v" .Data.language }}{{ if eq $lang "en" }}Confirm your email address{{ else if eq $lang "de" }}Bestätige deine E-Mail-Adresse{{ else if eq $lang "fr" }}Confirmez votre adresse e-mail{{ else if eq $lang "zh" }}确认您的电子邮箱{{ else }}Bevestig je e-mailadres{{ end }}
+   ```
+3. Doe hetzelfde bij *Reset password* met `supabase/templates/wachtwoord-herstellen.html` en dit onderwerp:
+
+   ```
+   {{ $lang := printf "%v" .Data.language }}{{ if eq $lang "en" }}Choose a new password{{ else if eq $lang "de" }}Wähle ein neues Passwort{{ else if eq $lang "fr" }}Choisissez un nouveau mot de passe{{ else if eq $lang "zh" }}设置新密码{{ else }}Kies een nieuw wachtwoord{{ end }}
+   ```
+
+**Voorbeeld bij gedeelde links en logo.** De afbeelding is `voorbeeld.png`, het logo `icon.svg`. Verhuist de site naar een ander adres, pas dan de adressen bij `og:` in `index.html` en in de e-mailsjablonen aan.
+
 **Privacyverklaring en gebruiksvoorwaarden.** Vul in `config.js` bij `contactName` en `contactEmail` in wie de app beheert en waar mensen terechtkunnen. De AVG vraagt dat. De gegevens zijn daarna openbaar. Wijzig je de voorwaarden, pas dan ook `TERMS_VERSION` in `juridisch.js` aan.
 
 **Teksten en talen.** De app is in het Nederlands geschreven; de vertalingen staan in `vertalingen.js`. Een tekst zonder vertaling verschijnt gewoon in het Nederlands.
