@@ -60,6 +60,21 @@ const auth = {
     sb.auth.updateUser({ password })
 };
 
+/* Supabase geeft per verzoek een beperkt aantal rijen terug (standaard 1000).
+   Haal daarom pagina's op totdat alle rijen binnen zijn. */
+async function fetchAll(query) {
+  const data = [];
+
+  while (true) {
+    const r = await query().range(data.length, data.length + 999);
+
+    if (r.error) return r;
+
+    data.push(...r.data);
+    if (!r.data.length || data.length >= r.count) return { data, error: null };
+  }
+}
+
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
 
@@ -88,11 +103,11 @@ async function loadAll() {
   familyRole = memberResult.data.role || null;
 
   const [l, i, p, v, manualResult] = await Promise.all([
-    sb.from("locations").select("id,name").eq("household_id", hh).order("name"),
-    sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value").eq("household_id", hh).order("created_at"),
+    fetchAll(() => sb.from("locations").select("id,name", { count: "exact" }).eq("household_id", hh).order("name").order("id")),
+    fetchAll(() => sb.from("items").select("id,name,quantity,qr,loaned_to,loan_date,expiry,location_id,description,category,brand,model,serial_number,ean,isbn,author,estimated_value", { count: "exact" }).eq("household_id", hh).order("created_at").order("id")),
     sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
     sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
-    sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at").eq("household_id", hh).order("created_at", { ascending: false })
+    fetchAll(() => sb.from("manuals").select("id,household_id,item_id,title,storage_path,file_name,mime_type,file_size,created_at", { count: "exact" }).eq("household_id", hh).order("created_at", { ascending: false }).order("id"))
   ]);
 
   for (const r of [l, i, p, v, manualResult]) {
@@ -165,15 +180,14 @@ async function dbDelLoc(name) {
   return null;
 }
 
+const nextQr = rows => "QR" + (rows.reduce(
+  (max, i) => Math.max(max, +String(i.qr).replace(/\D/g, "") || 0), 0
+) + 1);
+
 async function dbAddItem(d) {
-  const nr = Math.max(
-    0,
-    ...items.map(i => +String(i.qr).replace(/\D/g, "") || 0)
-  ) + 1;
+  let qr = nextQr(items);
 
-  const qr = "QR" + nr;
-
-  const r = await sb.from("items").insert({
+  const insert = () => sb.from("items").insert({
     household_id: hh,
     name: d.name,
     location_id: locId[d.location],
@@ -190,6 +204,19 @@ async function dbAddItem(d) {
     author: d.author || null,
     estimated_value: d.estimated_value === "" || d.estimated_value == null ? null : Math.round(Number(d.estimated_value) * 100) / 100
   }).select("id").single();
+
+  let r = await insert();
+
+  // Een ander gezinslid kan dit QR-nummer net hebben gebruikt: bepaal dan een nieuw nummer.
+  for (let retry = 0; r.error && r.error.code === "23505" && retry < 3; retry += 1) {
+    const used = await fetchAll(() =>
+      sb.from("items").select("qr", { count: "exact" }).eq("household_id", hh).order("id")
+    );
+    if (used.error) return used.error;
+
+    qr = nextQr(used.data);
+    r = await insert();
+  }
 
   if (r.error) return r.error;
 
