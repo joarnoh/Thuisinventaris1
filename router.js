@@ -48,7 +48,7 @@ function render() {
 
 addEventListener("hashchange", () => {
   render();
-  scrollTo(0, 0);
+  pageTop();
 });
 
 document.addEventListener("input", e => {

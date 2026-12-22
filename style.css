@@ -611,13 +611,23 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   .toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 
+/* Vaste balken: alleen de inhoud ertussen scrolt, nooit de hele pagina. Anders kan een iPhone de pagina
+   na het wisselen verschoven laten staan en schuiven de balken mee. Niet bij afdrukken: dan telt elke bladzijde.
+   JavaScript scrolt daarom met pageTop() uit core.js. */
+@media screen and (max-width: 859px) {
+  html { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .nav, .tabs { position: relative; inset: auto; flex: none; }
+  main { flex: 1 1 0; min-height: 0; padding-bottom: 32px; overflow: hidden auto; overscroll-behavior: contain; scroll-padding: 16px 0; }
+  body.has-chat main { padding-bottom: 88px; }
+  body.out main, body.nofamily main { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* ===== Telefoon: compacter =====
    Lettergroottes staan in tokens.css. Hier alleen witruimte en maten: 4-8 px binnen een groep,
    12-16 px tussen onderdelen, 24 px tussen secties. Velden houden 16 px tekst, anders zoomt een iPhone in. */
 @media (max-width: 767px) {
   h1 { line-height: 1.25; }
-  main { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-  body.has-chat main { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
 
   /* Paginakop en secties */
   .top { padding-bottom: 14px; }

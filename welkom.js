@@ -28,14 +28,14 @@ V.welkom=function(){
     '<div class="feature-actions"><button class="b2" data-a="welcomeback">Vorige</button><button class="b1" data-a="welcomenext">'+(welcomeStep===TOUR.length?'Aan de slag':'Volgende')+'</button></div></div>'+
     (welcomeStep<TOUR.length?'<p class="skip"><button class="tx" data-a="welcomeskip">Uitleg overslaan</button></p>':'')+'</section>';
 };
-const focusTour=function(){scrollTo(0,0);const h=$("#tour-title");if(h)h.focus({preventScroll:true});};
+const focusTour=function(){pageTop();const h=$("#tour-title");if(h)h.focus({preventScroll:true});};
 function welcomeTo(n){welcomeStep=n;render();focusTour();}
 A.welcomeback=function(){welcomeTo(welcomeStep-1);};
 A.welcomenext=function(){welcomeStep<TOUR.length?welcomeTo(welcomeStep+1):finishWelcome();};
 A.welcomeskip=function(){finishWelcome();};
 async function finishWelcome(){
   onboarding=false;welcomeStep=0;
-  render();scrollTo(0,0);
+  render();pageTop();
   const name=welcomeName.trim();
   const [saved,profile]=await Promise.all([sb.auth.updateUser({data:{onboarded:true,language:lang}}),name?dbSaveFirstName(name):null]);
   if(saved.error)console.warn("Welkom niet bij account bewaard:",saved.error);

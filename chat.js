@@ -153,7 +153,7 @@ function openChat(){
   if(!chatReady)return;
   chatOpen=true;
   const c=$("#chat"),full=CHAT_FULL.matches;
-  chatPageTop=full?scrollY:null;
+  chatPageTop=full?pageY():null;
   /* Schermvullend sluit de terugknop van de telefoon de chat. Dit moet voordat de pagina verdwijnt,
      anders onthoudt de browser de verkeerde scrollplek. */
   if(full&&!(history.state&&history.state.chat))history.pushState({chat:true},"");
@@ -176,7 +176,7 @@ function closeChat(){
   if(field)chatDraft=field.value;
   c.hidden=true;c.innerHTML="";c.classList.remove("typing");
   document.body.classList.remove("chat-open");
-  if(chatPageTop!==null)scrollTo(0,chatPageTop);
+  if(chatPageTop!==null)pageTop(chatPageTop);
   drawChatButton();
   const b=$("#chat-button");
   if(!b.hidden)b.focus({preventScroll:true});
