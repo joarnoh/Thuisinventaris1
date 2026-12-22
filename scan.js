@@ -95,6 +95,8 @@ V.scan = function () {
           '<input id="qr" name="code" placeholder="Bijvoorbeeld 8712345678901" autocomplete="off" autocapitalize="characters" required>',
           '<button class="b2 full" type="submit">Code verwerken</button>',
         '</form>',
+        '<h2>Geen barcode op je boek?</h2>',
+        '<button type="button" class="b2 full" data-a="book">Boek zoeken op titel of schrijver</button>',
         '<p class="scan-footnote">Houd de volledige barcode in beeld, recht voor de camera en met voldoende licht. De scanner probeert automatisch opnieuw scherp te stellen.</p>',
       '</div>',
     '</section>'

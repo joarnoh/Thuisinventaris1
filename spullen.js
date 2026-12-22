@@ -20,6 +20,7 @@ V.spullen=function(){
     <div id="list">${list()}</div>
     <div class="inventory-tools">
       <button class="tx" data-a="manuals">Handleidingen</button>
+      <button class="tx" data-a="estate">Boedel verdelen</button>
       <button class="tx" data-a="export">Exporteren (CSV)</button>
       <button class="tx" data-a="print">Afdrukken</button>
     </div>`;

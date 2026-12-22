@@ -11,4 +11,6 @@
 
 **Bestaat je database al?** Voer dan niet `schema.sql` uit, maar alleen de nieuwe bestanden in `supabase/migrations`, op volgorde van datum.
 
+**Boedelverdeling aanzetten.** Voer `supabase/migrations/20261224_estate_division.sql` één keer uit in de *SQL Editor*. Zonder dit bestand werkt de rest van de app gewoon; alleen de pagina *Boedel verdelen* is dan nog niet te gebruiken.
+
 Daarna kun je op je site een account maken en bevestig je je e-mailadres via de link in je mail.

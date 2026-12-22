@@ -98,6 +98,7 @@ async function loadAll() {
     locId = {};
     invs = [];
     manuals = [];
+    resetEstate();
     return;
   }
 
@@ -158,6 +159,8 @@ async function loadAll() {
   };
 
   invs = v.data;
+
+  await loadEstate();
 }
 
 async function dbAddLoc(name) {
@@ -467,4 +470,77 @@ async function dbManualUrl(id) {
 
   const result = await sb.storage.from("manuals").createSignedUrl(manual.storage_path, 60);
   return { url: result.data && result.data.signedUrl, error: result.error };
+}
+
+/* ===== Boedelverdeling =====
+   estateState: "ok", "missing" (tabellen bestaan nog niet) of "error". De rest van de app werkt dan gewoon door. */
+let estateParties = [];
+let estateAlloc = {};
+let estateState = "missing";
+
+function resetEstate() {
+  estateParties = [];
+  estateAlloc = {};
+  estateState = "missing";
+}
+
+async function loadEstate() {
+  resetEstate();
+
+  try {
+    const [p, a] = await Promise.all([
+      fetchAll(() => sb.from("estate_parties").select("id,name,share", { count: "exact" }).eq("household_id", hh).order("created_at").order("id")),
+      fetchAll(() => sb.from("estate_allocations").select("item_id,party_id", { count: "exact" }).order("item_id"))
+    ]);
+
+    const error = p.error || a.error;
+    if (error) {
+      estateState = ["PGRST205", "42P01"].includes(error.code) ? "missing" : "error";
+      if (estateState === "error") console.error(error);
+      return;
+    }
+
+    estateParties = p.data;
+    estateAlloc = Object.fromEntries(a.data.map(x => [x.item_id, x.party_id]));
+    estateState = "ok";
+  } catch (error) {
+    console.error(error);
+    estateState = "error";
+  }
+}
+
+async function dbSaveParty(id, name, share) {
+  const table = sb.from("estate_parties");
+  const r = await (id
+    ? table.update({ name, share }).eq("id", id)
+    : table.insert({ household_id: hh, name, share })
+  ).select("id,name,share").single();
+
+  if (r.error) return r.error;
+
+  if (id) estateParties = estateParties.map(p => p.id === id ? r.data : p);
+  else estateParties.push(r.data);
+  return null;
+}
+
+async function dbDelParty(id) {
+  const r = await sb.from("estate_parties").delete().eq("id", id);
+  if (r.error) return r.error;
+
+  estateParties = estateParties.filter(p => p.id !== id);
+  Object.keys(estateAlloc).forEach(k => { if (estateAlloc[k] === id) delete estateAlloc[k]; });
+  return null;
+}
+
+async function dbAllocate(itemId, partyId) {
+  const table = sb.from("estate_allocations");
+  const r = await (partyId
+    ? table.upsert({ item_id: itemId, party_id: partyId }, { onConflict: "item_id" })
+    : table.delete().eq("item_id", itemId));
+
+  if (r.error) return r.error;
+
+  if (partyId) estateAlloc[itemId] = partyId;
+  else delete estateAlloc[itemId];
+  return null;
 }
