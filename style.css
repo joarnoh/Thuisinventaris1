@@ -188,6 +188,7 @@ label input[type="file"] { padding: 5px; font-size: 15px; color: var(--muted); }
 
 .items { margin: 12px -12px 0; }
 .inventory-tools { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+.inventory-tools a.tx { display: inline-flex; align-items: center; }
 
 .it { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 16px; padding: 0 4px 0 12px; }
 .it::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); }
@@ -268,6 +269,26 @@ button.theme-switch:focus-visible { border-radius: 22px; }
 .manual-card strong { font-weight: 500; }
 .manual-card small { display: flex; flex-wrap: wrap; gap: 0 14px; color: var(--muted); font-size: var(--t-small); }
 .manual-card-actions { display: flex; gap: 18px; flex: none; }
+
+/* ===== Boeken zoeken ===== */
+.editor-book .tx { min-height: 32px; padding: 0; text-align: left; }
+.book-results { display: grid; margin-top: 4px; }
+.book-results button { display: block; width: 100%; min-height: 60px; padding: 10px 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; overflow-wrap: anywhere; }
+.book-results button:hover { background: var(--sunken); }
+.book-results strong { display: block; font-weight: 500; }
+.book-results small { display: block; color: var(--muted); font-size: var(--t-small); }
+
+/* ===== Boedelverdeling ===== */
+.party { flex-wrap: wrap; gap: 4px 20px; }
+.party > div:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.party-amounts { text-align: right; font-variant-numeric: tabular-nums; }
+.party-actions { display: flex; gap: 18px; }
+.estate-help { margin: 12px 0 0; color: var(--muted); font-size: var(--t-small); }
+.estate-item { display: grid; grid-template-columns: minmax(0, 1fr) auto 200px; align-items: center; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.estate-item > div { min-width: 0; overflow-wrap: anywhere; }
+.estate-item small { display: block; color: var(--muted); font-size: var(--t-small); }
+.estate-item label { margin: 0; }
+.estate-item label select { margin-top: 0; }
 
 /* ===== Inloggen ===== */
 .auth { width: 100%; max-width: 380px; margin: 0 auto; padding: 5vh 0 0; }
@@ -437,6 +458,9 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   .av { width: 60px; height: 60px; font-size: 24px; }
   .manual-upload { grid-template-columns: minmax(0, 1fr); }
   .manual-upload .b1 { justify-self: stretch; }
+  .estate-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .estate-item label { grid-column: 1 / -1; }
+  .party-amounts { flex: 1 1 100%; text-align: left; }
   .manual-card { flex-direction: column; align-items: flex-start; padding-bottom: 2px; }
   .start { margin-top: 0; }
 
@@ -475,5 +499,8 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   #print-area table { width: 100%; border-collapse: collapse; font-size: 9pt; }
   #print-area th, #print-area td { border: 1px solid #bbb; padding: 6px; text-align: left; vertical-align: top; }
   #print-area th { background: #eee; }
+  #print-area h2 { margin: 7mm 0 2mm; font-size: 13pt; }
+  #print-area tr, #print-area .sign { break-inside: avoid; }
+  #print-area .sign { margin-top: 10mm; }
   #print-area .print-total { margin-top: 5mm; font-weight: bold; }
 }

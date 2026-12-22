@@ -52,6 +52,7 @@ function clearState() {
   pf = {};
   invs = [];
   manuals = [];
+  resetEstate();
 
   q = "";
   pe = false;
