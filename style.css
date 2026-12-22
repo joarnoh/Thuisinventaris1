@@ -363,7 +363,6 @@ body.has-chat main { padding-bottom: 112px; }
 .row .lang-select { font-size: var(--t-body); }
 .family-start .lang-select { display: block; margin-bottom: 16px; }
 .family-start .lang-select select { width: 100%; margin-top: 6px; }
-.auth .lang-select { justify-content: flex-end; margin-bottom: 28px; color: var(--muted); }
 button.row { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--line); background: none; text-align: left; }
 button.row:first-child { border-top: 0; }
 button.row:hover, a.row:hover { background: var(--sunken); }
@@ -390,7 +389,12 @@ button.row:hover, a.row:hover { background: var(--sunken); }
 .auth h2 { font-size: 26px; letter-spacing: -.02em; }
 .auth .lead { margin: 2px 0 24px; color: var(--muted); }
 .auth-links { margin-top: 12px; color: var(--muted); font-size: 15px; }
-.auth-footnote { margin-top: 12px; color: var(--muted); font-size: var(--t-small); }
+.auth-footer { display: flex; flex-direction: column; align-items: center; margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--t-small); }
+.auth-footer .legal-links { justify-content: center; }
+.lang-pick { position: relative; margin: 0; color: var(--muted); }
+.lang-pick > svg { position: absolute; left: 12px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); fill: none; stroke: currentColor; stroke-width: 1.7; pointer-events: none; }
+.auth-footer .lang-pick select { width: auto; min-height: 44px; margin: 0; padding: 0 38px; border-color: transparent; background-color: transparent; color: var(--text); font-size: 16px; font-weight: 500; field-sizing: content; }
+.auth-footer .lang-pick select:hover { background-color: var(--sunken); }
 #turnstile-container, #forgot-turnstile-container { min-height: 66px; margin: 4px 0 16px; overflow-x: auto; font-size: var(--t-small); color: var(--muted); }
 #err { background: var(--danger-tint); color: var(--danger); font-weight: 500; }
 
