@@ -1,5 +1,8 @@
 /* Pagina tonen, tabbalk bijwerken en zoeken */
 
+/* Staat onder elke pagina. Blijft in elke taal hetzelfde. */
+const MADE_BY = '<p class="made-by" translate="no" lang="en">Website made by <a href="https://joarnoh.github.io/jh-studio/" target="_blank" rel="noopener">JH Studio</a></p>';
+
 function render() {
   const h = location.hash.slice(1);
   const name = h.split("/")[0];
@@ -24,7 +27,7 @@ function render() {
     page = V[r]();
   }
 
-  $("#app").innerHTML = page;
+  $("#app").innerHTML = page + (busy ? "" : MADE_BY);
 
   // Pagina's zonder eigen knop horen bij een knop uit het menu.
   const tab = { doos: "locaties", herinneringen: "spullen", verzekering: "spullen", prullenbak: "spullen", handleidingen: "spullen", verdeling: "spullen" }[r] || r;
