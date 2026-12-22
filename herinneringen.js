@@ -1,7 +1,7 @@
 /* Herinneringen: wat bijna over de datum is, waarvan de garantie afloopt en wat al lang is uitgeleend. */
 const SETUP_FILE="20261228_photos_and_reminders.sql";
 const needsSetup=function(title){
-  return '<div class="top"><h1>'+title+'</h1><p>Dit onderdeel is nog niet ingeschakeld. De beheerder van deze app moet eerst het bestand '+SETUP_FILE+' uitvoeren in Supabase.</p></div><a class="tx" href="#spullen">Terug naar spullen</a>';
+  return '<div class="top"><h1>'+title+'</h1><p>Dit onderdeel is nog niet ingeschakeld. De beheerder van deze app moet eerst het bestand '+SETUP_FILE+' uitvoeren in Supabase.</p></div>';
 };
 const EXPIRY_DAYS=30,WARRANTY_DAYS=60,LOAN_DAYS=30;
 const inDays=function(n){return n===0?"vandaag":n===1?"morgen":"over "+n+" dagen";};
@@ -33,7 +33,7 @@ V.herinneringen=function(){
         (title==="Uitgeleend"?'<button class="tx" data-a="loan" '+id+'>Retour</button>':'')+'</div>';
     }).join("")+'</div>':'<p class="muted">'+none+'</p>');
   };
-  return '<p class="crumb"><a class="tx" href="#spullen">Terug naar spullen</a></p><div class="top"><h1>Herinneringen</h1><p>Wat binnenkort je aandacht vraagt.</p></div>'+
+  return '<div class="top"><h1>Herinneringen</h1><p>Wat binnenkort je aandacht vraagt.</p></div>'+
     group("Houdbaarheid",r.expiry,"Niets vervalt binnen 30 dagen.")+
     (extras?group("Garantie",r.warranty,"Geen garantie eindigt binnen 60 dagen."):"")+
     group("Uitgeleend",r.loan,"Niets is langer dan 30 dagen uitgeleend.")+

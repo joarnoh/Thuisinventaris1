@@ -32,9 +32,9 @@ function boxesSection(){
 
 V.doos=function(){
   const b=boxByCode(boxCodeFrom(location.hash));
-  if(!b)return '<div class="top"><h1>Doos niet gevonden</h1><p>'+(boxState==="ok"?'Deze doos bestaat niet meer of hoort bij een andere familie.':'Dozen laden lukt niet. Ververs de pagina om het opnieuw te proberen.')+'</p></div><a class="tx" href="#locaties">Naar locaties</a>';
+  if(!b)return '<div class="top"><h1>Doos niet gevonden</h1><p>'+(boxState==="ok"?'Deze doos bestaat niet meer of hoort bij een andere familie.':'Dozen laden lukt niet. Ververs de pagina om het opnieuw te proberen.')+'</p></div>';
   const inside=boxContents(b),id='data-id="'+E(b.id)+'"';
-  return '<p class="crumb"><a class="tx" href="#locaties">Terug naar locaties</a></p><div class="top pg"><div><h1 translate="no">'+E(b.name)+'</h1><p translate="no">'+E(boxLocation(b))+'</p></div><button class="b1" data-a="boxedit" '+id+'>Doos bewerken</button></div>'+
+  return '<div class="top pg"><div><h1 translate="no">'+E(b.name)+'</h1><p translate="no">'+E(boxLocation(b))+'</p></div><button class="b1" data-a="boxedit" '+id+'>Doos bewerken</button></div>'+
     '<div class="box-page"><section class="card box-label">'+qrSvg(boxLink(b))+'<span class="plate" translate="no">'+E(b.code)+'</span>'+
     '<label class="check"><input type="checkbox" id="label-contents" checked><span>Inhoud op het etiket zetten</span></label>'+
     '<button class="b2 full" data-a="boxprint" '+id+'>Etiket afdrukken</button><button class="b2 full" data-a="boxpng" '+id+'>QR-code opslaan</button></section>'+

@@ -75,5 +75,6 @@ V.spullen=function(){
       <button class="tx" data-a="export">Exporteren (CSV)</button>
       <button class="tx" data-a="print">Afdrukken</button>
       <a class="tx" href="#prullenbak">Prullenbak</a>
-    </div>`;
+    </div>
+    <p class="made-by" translate="no" lang="en">Website made by <a href="${MAKER}" target="_blank" rel="noopener">JH Studio</a></p>`;
 };

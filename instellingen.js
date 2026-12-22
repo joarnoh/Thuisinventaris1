@@ -84,6 +84,7 @@ V.instellingen = function() {
       </button>
       <a class="row" href="#voorwaarden"><span>Gebruiksvoorwaarden</span><span aria-hidden="true">›</span></a>
       <a class="row" href="#privacy"><span>Privacyverklaring</span><span aria-hidden="true">›</span></a>
+      <a class="row" href="${MAKER}" target="_blank" rel="noopener" translate="no" lang="en"><span>Website made by</span><span>JH Studio ›</span></a>
     </div>
     </div>
   `;

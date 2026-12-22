@@ -78,7 +78,7 @@ V.verdeling=function(){
     '<h2 class="s">Spullen</h2><div class="streets" role="group" aria-label="Filter op verdeling">'+filter("","Alles",items.length)+filter("open","Nog niet verdeeld",r.open.length)+
     r.rows.map(function(x){return filter(x.party.id,x.party.name,x.items.length,true);}).join("")+'</div>'+
     '<div>'+(rows||'<div class="empty">'+(items.length?'Hier staan geen voorwerpen.':'Er staan nog geen voorwerpen in je inventaris.')+'</div>')+'</div>'+
-    '<div class="inventory-tools"><button class="tx" data-a="printestate">Verdeling afdrukken</button><a class="tx" href="#spullen">Terug naar spullen</a></div>';
+    '<div class="inventory-tools"><button class="tx" data-a="printestate">Verdeling afdrukken</button></div>';
 };
 
 A.estate=function(){estateFilter="";location.hash="#verdeling";};

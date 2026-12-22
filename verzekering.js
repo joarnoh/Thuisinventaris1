@@ -8,8 +8,7 @@ V.verzekering=function(){
   const missing=["nophoto","noserial","noreceipt","novalue"].filter(function(k){return extras||!NEEDS_EXTRAS.includes(k);}).map(function(k){
     return [k,items.filter(FILTERS[k][1]).length];
   }).filter(function(x){return x[1];});
-  return '<p class="crumb"><a class="tx" href="#spullen">Terug naar spullen</a></p>'+
-    '<div class="top pg"><div><h1>Overzicht voor de verzekering</h1><p>Handig bij brand, inbraak of waterschade: alles op papier of als pdf.</p></div>'+(items.length?'<button class="b1" data-a="printinsurance">Afdrukken of pdf maken</button>':'')+'</div>'+
+  return '<div class="top pg"><div><h1>Overzicht voor de verzekering</h1><p>Handig bij brand, inbraak of waterschade: alles op papier of als pdf.</p></div>'+(items.length?'<button class="b1" data-a="printinsurance">Afdrukken of pdf maken</button>':'')+'</div>'+
     (items.length?'<div class="card">'+itemsPerLocation().map(function(x){
       return '<div class="row"><div><strong translate="no">'+E(x[0])+'</strong><small>'+x[1].length+(x[1].length===1?" voorwerp":" voorwerpen")+'</small></div><span translate="no">'+E(moneyFormat.format(totalOf(x[1])))+'</span></div>';
     }).join("")+'<div class="row total"><strong>Totaal</strong><span translate="no">'+E(moneyFormat.format(totalOf(items)))+'</span></div></div>'+
