@@ -64,7 +64,7 @@ Invoervelden zijn altijd minstens 16 px, anders zoomt een iPhone in. Bedragen en
 ## Indeling
 
 - **Vanaf 860 px:** vaste zijbalk van 236 px, inhoud maximaal 880 px breed.
-- **Smaller:** navigatie onderin, inhoud over de volle breedte. Bovenin een grijze balk met een lijn eronder voor de naam en instellingen, los van de paginatitel.
+- **Smaller:** navigatie onderin, inhoud over de volle breedte. Bovenin een grijze balk met een lijn eronder voor de naam en instellingen, los van de paginatitel. Beide balken staan vast; alleen de inhoud ertussen scrolt.
 - **Tot 768 px:** de compacte maten voor telefoons. De chat vult het hele scherm, ook op een gekantelde telefoon; de terugknop sluit hem.
 - **Tot 640 px:** de hoofdknop staat over de volle breedte onder de titel en uitleg, met 16 px ertussen. Vensters schuiven van onderaf in en formulieren hebben één kolom.
 - **Ondergrens:** 320 px breed, zonder horizontaal scrollen van de pagina.

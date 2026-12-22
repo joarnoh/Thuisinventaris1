@@ -34,7 +34,7 @@ document.addEventListener("submit", async e => {
     pf = o;
     pe = false;
     render();
-    scrollTo(0, 0);
+    pageTop();
     toast("Je profiel is bijgewerkt.");
   }
 

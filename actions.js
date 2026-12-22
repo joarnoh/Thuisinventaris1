@@ -369,7 +369,7 @@ const A = {
   pedit() {
     pe = true;
     render();
-    scrollTo(0, 0);
+    pageTop();
   },
 
   pcancel() {

@@ -18,6 +18,13 @@ const E = v => String(v ?? "").replace(/[&<>"']/g, c => ({
   "'": "&#39;"
 }[c]));
 
+/* Op een telefoon scrolt alleen de inhoud tussen de balken, op een computer de hele pagina. */
+const pageY = () => $("#app").scrollTop || scrollY;
+const pageTop = (y = 0) => {
+  $("#app").scrollTop = y;
+  scrollTo(0, y);
+};
+
 let user = "";
 let uid = null;
 let hh = null;
