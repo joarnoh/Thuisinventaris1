@@ -65,7 +65,7 @@ V.instellingen = function() {
 
       <div class="row">
         <span>Web-versie</span>
-        <span>1.4</span>
+        <span>1.5</span>
       </div>
 
       <div class="row">

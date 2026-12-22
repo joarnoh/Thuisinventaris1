@@ -1,7 +1,9 @@
 /* Familiechat: zwevende knop rechtsonder met een eigen venster. Nieuwe berichten komen direct binnen via
    Supabase Realtime; daarnaast wordt regelmatig bijgewerkt voor als die verbinding wegvalt. */
 const CHAT_PAGE=100;
-let chatHome=null,chatReady=false,chatMessages=[],chatMembers={},chatMore=false,chatOpen=false,chatChannel=null,chatLive=false,chatChecked=0,chatLoading=null;
+/* Op een telefoon vult de chat het hele scherm; dezelfde voorwaarde staat in style.css. */
+const CHAT_FULL=matchMedia("(max-width: 767px), (pointer: coarse) and (max-height: 500px)");
+let chatHome=null,chatReady=false,chatMessages=[],chatMembers={},chatMore=false,chatOpen=false,chatChannel=null,chatLive=false,chatChecked=0,chatLoading=null,chatDraft="",chatPageTop=0;
 
 const chatReadKey=function(){return "thuisinventaris-chat-"+uid+"-"+chatHome;};
 function chatLastRead(){try{return localStorage.getItem(chatReadKey())||"";}catch{return "";}}
@@ -23,6 +25,7 @@ function stopChat(){
   if(chatChannel)sb.removeChannel(chatChannel);
   chatChannel=null;chatLive=false;chatReady=false;chatMessages=[];chatMembers={};chatMore=false;chatLoading=null;
   if(chatOpen)closeChat();
+  chatDraft="";
   drawChatButton();
 }
 async function startChat(home){
@@ -134,10 +137,12 @@ function messageHtml(m,previous){
     '<div class="msg'+(mine?' mine':'')+'">'+head+'<p translate="no" dir="auto">'+E(m.body)+'</p><div class="msg-foot">'+(mine?'<button type="button" data-chat-delete="'+E(m.id)+'">Verwijderen</button>':'')+
     '<time datetime="'+E(m.created_at)+'" translate="no">'+E(when.toLocaleTimeString(locale(),{hour:"2-digit",minute:"2-digit"}))+'</time></div></div>';
 }
+function atBottom(){const b=$("#chat-messages");return !!b&&b.scrollHeight-b.scrollTop-b.clientHeight<80;}
+function toBottom(){const b=$("#chat-messages");if(b)b.scrollTop=b.scrollHeight;}
 function drawMessages(scroll){
   const box=$("#chat-messages");
   if(!box)return;
-  const bottom=scroll||box.scrollHeight-box.scrollTop-box.clientHeight<80,fromEnd=box.scrollHeight-box.scrollTop;
+  const bottom=scroll||atBottom(),fromEnd=box.scrollHeight-box.scrollTop;
   const alone=Object.values(chatMembers).filter(function(n){return n!==null;}).length<2;
   box.innerHTML=(chatMore?'<button type="button" class="tx" data-chat-older>Eerdere berichten laden</button>':'')+
     (chatMessages.length?chatMessages.map(function(m,n){return messageHtml(m,chatMessages[n-1]);}).join(""):
@@ -147,36 +152,60 @@ function drawMessages(scroll){
 function openChat(){
   if(!chatReady)return;
   chatOpen=true;
-  const c=$("#chat");
-  c.innerHTML='<header><div><h2 id="chat-title">Familiechat</h2><p>Zichtbaar voor alle leden van je familie.</p></div><button type="button" class="icon" data-chat-close aria-label="Chat sluiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>'+
+  const c=$("#chat"),full=CHAT_FULL.matches;
+  chatPageTop=full?scrollY:null;
+  /* Schermvullend sluit de terugknop van de telefoon de chat. Dit moet voordat de pagina verdwijnt,
+     anders onthoudt de browser de verkeerde scrollplek. */
+  if(full&&!(history.state&&history.state.chat))history.pushState({chat:true},"");
+  c.innerHTML='<header><div><h2 id="chat-title">Familiechat</h2><p>Zichtbaar voor alle leden van je familie.</p></div><button type="button" class="icon" data-chat-close aria-label="Chat sluiten"><svg class="cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><svg class="back-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'+
+    '<span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.7a3.5 3.5 0 010 6.6M18 14.2a6.5 6.5 0 013.5 5.8"/></svg></span></header>'+
     '<div id="chat-messages" role="log" aria-live="polite" tabindex="0" aria-label="Berichten"></div>'+
     '<form id="chat-form"><textarea name="body" rows="1" maxlength="2000" aria-label="Bericht" placeholder="Typ een bericht"></textarea><button class="icon send" aria-label="Bericht versturen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
   c.hidden=false;
   document.body.classList.add("chat-open");
-  drawMessages(true);chatMarkRead();drawChatButton();fitChat();
-  c.querySelector("textarea").focus({preventScroll:true});
+  const field=c.querySelector("textarea");
+  field.value=chatDraft;growField(field);
+  fitChat();drawMessages(true);chatMarkRead();drawChatButton();
+  /* Schermvullend blijft het toetsenbord dicht tot je gaat typen. */
+  (full?c.querySelector("[data-chat-close]"):field).focus({preventScroll:true});
   refreshChat();
 }
 function closeChat(){
   chatOpen=false;
-  const c=$("#chat");
-  c.hidden=true;c.innerHTML="";
+  const c=$("#chat"),field=c.querySelector("textarea");
+  if(field)chatDraft=field.value;
+  c.hidden=true;c.innerHTML="";c.classList.remove("typing");
   document.body.classList.remove("chat-open");
+  if(chatPageTop!==null)scrollTo(0,chatPageTop);
   drawChatButton();
   const b=$("#chat-button");
   if(!b.hidden)b.focus({preventScroll:true});
 }
-/* Op een telefoon verkleint het toetsenbord alleen het zichtbare deel; laat het venster daarin passen. */
+/* Sluiten met de knop of Escape: haal ook de stap uit de geschiedenis die openChat heeft toegevoegd. */
+function leaveChat(){
+  closeChat();
+  if(history.state&&history.state.chat)history.back();
+}
+addEventListener("popstate",function(e){
+  const wanted=!!(e.state&&e.state.chat);
+  if(wanted&&!chatOpen&&CHAT_FULL.matches)openChat();
+  else if(!wanted&&chatOpen&&location.hash!=="#chat"&&CHAT_FULL.matches)closeChat();
+});
+/* Op een telefoon verkleint het toetsenbord alleen het zichtbare deel; laat het venster daarin passen
+   en houd het nieuwste bericht in beeld. */
 function fitChat(){
   const v=window.visualViewport,c=$("#chat");
   if(!v||!chatOpen)return;
-  c.style.setProperty("--chat-height",v.height+"px");c.style.setProperty("--chat-top",v.offsetTop+"px");
+  const bottom=atBottom();
+  document.body.style.setProperty("--chat-height",v.height+"px");document.body.style.setProperty("--chat-top",Math.max(0,v.offsetTop)+"px");
+  c.classList.toggle("typing",document.documentElement.clientHeight-v.height>150);
+  if(bottom)toBottom();
 }
 if(window.visualViewport){visualViewport.addEventListener("resize",fitChat);visualViewport.addEventListener("scroll",fitChat);}
 
 document.addEventListener("click",async function(e){
   if(e.target.closest("#chat-button"))return openChat();
-  if(e.target.closest("[data-chat-close]"))return closeChat();
+  if(e.target.closest("[data-chat-close]"))return leaveChat();
   const older=e.target.closest("[data-chat-older]");
   if(older&&chatMessages.length){
     older.disabled=true;
@@ -215,11 +244,17 @@ document.addEventListener("submit",async function(e){
   await addMessages([r.data]);
   drawMessages(true);
 });
-function growField(f){f.style.height="auto";f.style.height=Math.min(f.scrollHeight+2,140)+"px";}
+function growField(f){
+  const bottom=atBottom();
+  f.style.height="auto";f.style.height=Math.min(f.scrollHeight+2,140)+"px";
+  if(bottom)toBottom();
+}
+/* Een tik op versturen haalt de cursor niet uit het veld, zodat het toetsenbord open blijft. */
+document.addEventListener("mousedown",function(e){if(e.target.closest("#chat-form .send"))e.preventDefault();});
 document.addEventListener("input",function(e){if(e.target.matches("#chat-form textarea"))growField(e.target);});
 document.addEventListener("keydown",function(e){
   if(!chatOpen)return;
-  if(e.key==="Escape"&&!$("#shw").classList.contains("on"))return closeChat();
+  if(e.key==="Escape"&&!$("#shw").classList.contains("on"))return leaveChat();
   /* Met een toetsenbord verstuurt Enter; op een telefoon geeft Enter een nieuwe regel. */
   if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target.matches("#chat-form textarea")&&matchMedia("(pointer: fine)").matches){
     e.preventDefault();e.target.form.requestSubmit();

@@ -13,6 +13,7 @@
   --text: #1c1e22;
   --muted: #636872;
   --line: #e7e9ec;
+  --line-bar: #d3d7dd;      /* rand van de balk bovenin en van de chat op een telefoon */
   --line-strong: #8b909a;   /* rand van invoervelden */
 
   /* Eén accent: alleen voor acties en de huidige keuze */
@@ -21,6 +22,10 @@
   --on-accent: #ffffff;
   --link: #1a68c7;
   --tint: #e8f0fb;
+
+  /* Chat op een telefoon */
+  --chat-bg: #e9ecf0;
+  --chat-mine: #dceafc;
 
   /* Betekenis */
   --loan: #6f5200;
@@ -69,7 +74,7 @@
     --t-small: 13px;
     --t-label: 12px;
     --lh: 1.45;
-    --bar: 46px;
+    --bar: 52px;
   }
 }
 
@@ -83,12 +88,16 @@
   --text: #f1f2f4;
   --muted: #a7acb6;
   --line: #34373c;
+  --line-bar: #43474e;
   --line-strong: #7b818c;
 
   --accent: #2f74cf;
   --accent-hover: #2a69be;
   --link: #8dbbf7;
   --tint: #26374f;
+
+  --chat-bg: #151618;
+  --chat-mine: #26406a;
 
   --loan: #f2d271;
   --loan-tint: #423919;
