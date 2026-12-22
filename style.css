@@ -452,6 +452,11 @@ button.row:hover, a.row:hover { background: var(--sunken); }
 .legal li { margin: 4px 0; }
 .legal a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 
+/* ===== Maker, onder elke pagina ===== */
+.made-by { margin-top: 32px; color: var(--muted); font-size: var(--t-small); text-align: center; }
+.made-by a { display: inline-block; padding: 12px 2px; color: var(--link); font-weight: 500; }
+.made-by a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ===== Inloggen ===== */
 .auth { width: 100%; max-width: 380px; margin: 0 auto; padding: 5vh 0 0; }
 .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
