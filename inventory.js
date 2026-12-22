@@ -8,13 +8,13 @@ list = function(){
   }).reverse();
   if(!results.length)return '<div class="card empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
   return '<div class="card">'+results.map(function(i){
-    const value=i.estimated_value===null||i.estimated_value===undefined?'':'<span class="item-value">'+E(moneyFormat.format(Number(i.estimated_value)))+' per stuk</span>';
-    return '<div class="it"><div class="it-main">'+
-      '<button class="tx" data-a="detail" data-id="'+E(i.id)+'"><strong>'+E(i.name)+'</strong></button>'+
-      '<span class="item-meta">'+E(i.location)+' · '+E(i.quantity)+' stuks · '+E(i.qr)+'</span>'+
-      (i.category||i.brand||i.model?'<span class="item-meta">'+E([i.category,i.brand,i.model].filter(Boolean).join(" · "))+'</span>':'')+
-      value+(i.loanedTo?'<em>Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+
-      '</div><div class="it-actions">'+
+    const value=i.estimated_value===null||i.estimated_value===undefined?'':E(moneyFormat.format(Number(i.estimated_value)))+' <small>per stuk</small>';
+    const traits=[i.category,i.brand,i.model].filter(Boolean).join(', ');
+    return '<div class="it"><span class="plate">'+E(i.qr)+'</span><div class="it-main">'+
+      '<button class="it-name" data-a="detail" data-id="'+E(i.id)+'">'+E(i.name)+'</button>'+
+      '<p class="it-meta"><span class="it-loc">'+E(i.location)+'</span><span>'+E(pieces(i.quantity))+'</span>'+(traits?'<span>'+E(traits)+'</span>':'')+'</p>'+
+      (i.loanedTo?'<em class="loan">Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+
+      '</div><div class="it-value">'+value+'</div><div class="it-actions">'+
       '<button class="tx" data-a="edit" data-id="'+E(i.id)+'">Bewerken</button>'+
       '<button class="tx" data-a="move" data-id="'+E(i.id)+'">Verplaatsen</button>'+
       '<button class="tx" data-a="loan" data-id="'+E(i.id)+'">'+(i.loanedTo?'Retour':'Uitlenen')+'</button>'+
@@ -366,7 +366,7 @@ function openItemDetails(id){
   const i=items.find(function(x){return x.id===id;});
   if(!i){toast("Voorwerp niet gevonden.");return;}
   const attached=manuals.filter(function(m){return m.item_id===id;}).length;
-  const html='<div class="card sheet feature-sheet"><h3>'+E(i.name)+'</h3><p>'+E(i.location)+' · '+E(i.quantity)+' stuks · QR '+E(i.qr)+'</p>'+
+  const html='<div class="card sheet feature-sheet"><div class="detail-head"><span class="plate">'+E(i.qr)+'</span><div><h3>'+E(i.name)+'</h3><p>'+E(i.location)+', '+E(pieces(i.quantity))+'</p></div></div>'+
     '<div class="detail-list">'+
     itemField("Categorie",i.category)+itemField("Merk",i.brand)+itemField("Model / type",i.model)+itemField("Serienummer",i.serial_number)+
     itemField("Omschrijving",i.description)+itemField("EAN",i.ean)+itemField("ISBN",i.isbn)+
@@ -515,13 +515,13 @@ V.handleidingen=function(){
   const options=items.map(function(i){return '<option value="'+E(i.id)+'" '+(i.id===selectedItem?'selected':'')+'>'+E(i.name)+' · '+E(i.location)+'</option>';}).join("");
   const cards=manuals.map(function(m){
     const item=items.find(function(i){return i.id===m.item_id;});
-    return '<article class="card manual-card"><div><strong>'+E(m.title)+'</strong><small>'+E(item?item.name:"Voorwerp")+' · '+E(m.file_name)+' · '+E((m.file_size/1024/1024).toFixed(1))+' MB</small></div><div class="manual-card-actions"><button class="tx" data-a="openManual" data-id="'+E(m.id)+'">Openen</button><button class="tx red" data-a="deleteManual" data-id="'+E(m.id)+'">Verwijderen</button></div></article>';
+    return '<article class="card manual-card"><div><strong>'+E(m.title)+'</strong><small><span>'+E(item?item.name:"Voorwerp")+'</span><span>'+E(m.file_name)+'</span><span>'+E((m.file_size/1024/1024).toFixed(1).replace('.',','))+' MB</span></small></div><div class="manual-card-actions"><button class="tx" data-a="openManual" data-id="'+E(m.id)+'">Openen</button><button class="tx red" data-a="deleteManual" data-id="'+E(m.id)+'">Verwijderen</button></div></article>';
   }).join("");
   return '<div class="top"><h1>Handleidingen</h1><p>Bewaar apparaat-handleidingen bij het bijbehorende voorwerp.</p></div>'+
     '<form id="manual-upload" class="card manual-upload"><label>Bij welk voorwerp hoort de handleiding?<select name="item_id" required><option value="">Kies een voorwerp</option>'+options+'</select></label>'+
     '<label>Titel (optioneel)<input name="title" maxlength="120" placeholder="Bijvoorbeeld gebruikershandleiding wasmachine"></label>'+
     '<label>Bestand<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" required></label>'+
-    '<p class="manual-help">PDF, afbeelding of Word-document · maximaal 20 MB. Bestanden zijn alleen zichtbaar voor leden van je huishouden.</p>'+
+    '<p class="manual-help">PDF, afbeelding of Word-document van maximaal 20 MB. Bestanden zijn alleen zichtbaar voor leden van je huishouden.</p>'+
     '<button class="b1" '+(items.length?"":"disabled")+'>Handleiding opslaan</button></form>'+
     '<h2>Opgeslagen handleidingen</h2><div class="manual-list">'+(cards||'<div class="card empty">Er zijn nog geen handleidingen opgeslagen.</div>')+'</div>';
 };

@@ -55,15 +55,16 @@ function resetTurnstile() {
 
 function loginV() {
   return `<div class="auth">
-    <div class="auth-intro">
-      <h1>Thuisinventaris</h1>
-      <p>Al je spullen overzichtelijk op één plek.</p>
+    <div class="auth-side">
+      <div>
+        <h1>Thuis&shy;inventaris</h1>
+        <p>Al je spullen overzichtelijk op één plek.</p>
+      </div>
+      <div class="signpost" aria-hidden="true"><span>Zolder</span><span>Keuken</span><span>Garage</span><span>Schuur</span></div>
     </div>
-    <div class="card">
-      <h3>${reg ? "Account maken" : "Inloggen"}</h3>
-      <p style="margin-top:0;color:var(--muted)">
-        ${reg ? "Maak een account om je inventaris te beheren." : "Log in om je spullen te bekijken."}
-      </p>
+    <div class="auth-form">
+      <h2>${reg ? "Account maken" : "Inloggen"}</h2>
+      <p class="lead">${reg ? "Maak een account om je inventaris te beheren." : "Log in om je spullen te bekijken."}</p>
       <form id="lf">
         <label>E-mailadres
           <input id="e" type="email" autocomplete="username" placeholder="naam@voorbeeld.nl" required>
@@ -78,14 +79,12 @@ function loginV() {
         <div id="err" class="note" role="alert" hidden></div>
         <button class="b1 full" id="sb">${reg ? "Account aanmaken" : "Inloggen"}</button>
       </form>
-      <p style="text-align:center;margin:12px 0 0;font-size:14px;color:var(--muted)">
-        <button class="tx" type="button" data-a="forgot">Wachtwoord vergeten?</button>
-      </p>
-      <p style="text-align:center;margin:16px 0 0;font-size:15px;color:var(--muted)">
+      <p class="auth-links">
+        <button class="tx" type="button" data-a="forgot">Wachtwoord vergeten?</button><br>
         ${reg ? "Heb je al een account?" : "Nog geen account?"}
-        <button class="tx" data-a="sw">${reg ? "Inloggen" : "Account maken"}</button>
+        <button class="tx" type="button" data-a="sw">${reg ? "Inloggen" : "Account maken"}</button>
       </p>
+      <p class="auth-footnote">Je account wordt beveiligd opgeslagen.</p>
     </div>
-    <p class="auth-footnote">Je account wordt beveiligd opgeslagen.</p>
   </div>`;
 }

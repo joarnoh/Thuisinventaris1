@@ -358,7 +358,14 @@ const A = {
 
   go(id, n) {
     q = n;
-    if (location.hash === "#spullen") render();
+    if (location.hash === "#spullen") {
+      render();
+      const street = document.querySelector('.streets [aria-pressed="true"]');
+      if (street) {
+        street.focus({ preventScroll: true });
+        street.scrollIntoView({ block: "nearest", inline: "center" });
+      }
+    }
     else location.hash = "#spullen";
   }
 };

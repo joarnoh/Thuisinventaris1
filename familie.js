@@ -4,8 +4,8 @@ V.familieStart = function() {
   const invite = new URLSearchParams(location.search).get("invite");
 
   return `
-    <section class="auth">
-      <div class="auth-intro">
+    <section class="start">
+      <div class="sign">
         <h1>Alles thuis op één plek.</h1>
         <p>Bewaar overzicht over spullen, opslagplekken en uitnodigingen. Deel je inventaris eenvoudig met je huishouden.</p>
       </div>
@@ -39,7 +39,7 @@ V.familie = function() {
       <div class="row invitation-row">
         <div class="invitation-info">
           <strong>${E(v.email || "Uitnodiging")}</strong>
-          <div class="invitation-meta">${status} · Verloopt: ${datum}</div>
+          <div class="invitation-meta"><span class="tag ${gebruikt ? "used" : verlopen ? "" : "active"}">${status}</span> Verloopt: ${datum}</div>
         </div>
         <button class="tx red" data-a="rminv" data-id="${E(v.id)}">Intrekken</button>
       </div>
@@ -70,7 +70,7 @@ V.familie = function() {
       </header>
 
       ${invite ? `
-        <section class="card family-invite">
+        <section class="sign family-invite">
           <h2>Je bent uitgenodigd</h2>
           <p>Accepteer de uitnodiging om toegang te krijgen tot de gedeelde familie-inventaris.</p>
           <button class="b1" data-a="joinfam">Uitnodiging accepteren</button>
@@ -86,9 +86,7 @@ V.familie = function() {
             </div>
             <button class="b1" data-a="invite">Uitnodigingslink aanmaken</button>
           </section>
-        </div>
 
-        <div class="family-column">
           <h2 class="s">Uitnodigingen</h2>
           <section class="card family-card invitation-card">
             ${uitnodigingen || `<div class="empty"><strong>Nog geen uitnodigingen</strong>Wanneer je iemand uitnodigt, verschijnt die hier.</div>`}
@@ -96,7 +94,6 @@ V.familie = function() {
         </div>` : ""}
 
         <div class="family-column">
-          <h2 class="s family-section-title">Familiebeheer &amp; eigenaarschap</h2>
           ${verlaten}
         </div>
       </div>
