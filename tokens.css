@@ -36,9 +36,14 @@
   /* Letters */
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --t-title: 30px;
+  --t-window: 22px;
   --t-section: 20px;
+  --t-group: 17px;
   --t-body: 16px;
+  --t-control: 15px;        /* knoppen en uitleg */
   --t-small: 14px;
+  --t-label: 13px;
+  --lh: 1.5;
 
   /* Maten: stappen van 4 */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
@@ -50,6 +55,22 @@
 
   --shadow: 0 0 0 1px rgb(20 24 32 / .06), 0 12px 40px rgb(20 24 32 / .16);
   --ease: cubic-bezier(.2, .8, .3, 1);
+}
+
+/* Telefoon: kleinere letters met een passende regelafstand. Vanaf 768 px gelden de maten hierboven. */
+@media (max-width: 767px) {
+  :root {
+    --t-title: 24px;
+    --t-window: 19px;
+    --t-section: 17px;
+    --t-group: 16px;
+    --t-body: 15px;
+    --t-control: 14px;
+    --t-small: 13px;
+    --t-label: 12px;
+    --lh: 1.45;
+    --bar: 46px;
+  }
 }
 
 :root[data-theme="dark"] {
