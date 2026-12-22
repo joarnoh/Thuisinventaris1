@@ -80,10 +80,13 @@ function chooseLanguage(next){
   setLanguage(next);
   if(user)sb.auth.updateUser({data:{language:lang}}).then(function(r){if(r.error)console.warn("Taal niet bij account bewaard:",r.error);});
 }
-const languageSelect=function(){
-  return '<label class="lang-select"><span>Taal</span><select data-language>'+Object.keys(LANGS).map(function(k){
+const languageOptions=function(){
+  return Object.keys(LANGS).map(function(k){
     return '<option value="'+k+'" translate="no" lang="'+k+'"'+(k===lang?' selected':'')+'>'+LANGS[k][0]+'</option>';
-  }).join("")+'</select></label>';
+  }).join("");
+};
+const languageSelect=function(){
+  return '<label class="lang-select"><span>Taal</span><select data-language>'+languageOptions()+'</select></label>';
 };
 document.addEventListener("change",function(e){
   if(!e.target.matches("[data-language]"))return;

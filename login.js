@@ -55,7 +55,6 @@ function resetTurnstile() {
 
 function loginV() {
   return `<div class="auth">
-    ${languageSelect()}
     <div class="auth-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><div><h1>Thuisinventaris</h1><p>Al je spullen overzichtelijk op één plek.</p></div></div>
     <div class="auth-form">
       <h2>${reg ? "Account maken" : "Inloggen"}</h2>
@@ -80,7 +79,10 @@ function loginV() {
         ${reg ? "Heb je al een account?" : "Nog geen account?"}
         <button class="tx" type="button" data-a="sw">${reg ? "Inloggen" : "Account maken"}</button>
       </p>
-      <p class="auth-footnote legal-links"><a href="#voorwaarden" target="_blank">Gebruiksvoorwaarden</a><a href="#privacy" target="_blank">Privacyverklaring</a></p>
     </div>
+    <footer class="auth-footer">
+      <label class="lang-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><select data-language aria-label="Taal">${languageOptions()}</select></label>
+      <p class="legal-links"><a href="#voorwaarden" target="_blank">Gebruiksvoorwaarden</a><a href="#privacy" target="_blank">Privacyverklaring</a></p>
+    </footer>
   </div>`;
 }
