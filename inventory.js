@@ -334,7 +334,7 @@ async function estimateItemValue(form) {
     const estimate = await fetchOpenPriceEstimate(code);
     if (estimate) {
       renderLivePriceEstimate(form, estimate);
-      return;
+      return estimate;
     }
   } catch (error) {
     openPricesError = error;
@@ -347,7 +347,7 @@ async function estimateItemValue(form) {
       const bookEstimate = await fetchGoogleBooksPriceEstimate(code);
       if (bookEstimate) {
         renderLivePriceEstimate(form, bookEstimate);
-        return;
+        return bookEstimate;
       }
     } catch (error) {
       console.warn("Google Books prijsopvraag mislukt:", error);
@@ -379,7 +379,7 @@ function openItemEditor(item,draft){
     '<div>'+input("serial_number","Serienummer",i.serial_number,"text",'maxlength="120"')+'</div>'+
     '<div>'+input("quantity","Aantal",i.quantity||1,"number",'min="1" max="9999" step="1" required')+'</div>'+
     '<div><label>Opslaglocatie<select name="location">'+opts+'</select></label></div>'+
-    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":amountText(i.estimated_value),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Prijs via databronnen zoeken</button></div><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
+    '<div class="wide price-estimate-field"><div class="price-estimate-input">'+input("estimated_value","Geschatte waarde (€)",i.estimated_value===null||i.estimated_value===undefined?"":amountText(i.estimated_value),"text",'inputmode="decimal" autocomplete="off" placeholder="Bijv. 12,50"')+'<button type="button" class="b2" data-estimate-price>Waarde zoeken</button></div><label class="check"><input type="checkbox" id="auto-value" '+(autoValueOn()?"checked":"")+'><span>Waarde automatisch zoeken als ik niets invul</span></label><div id="price-estimate-results" class="price-estimate-results" role="status" aria-live="polite"></div></div>'+
     '<div>'+input("expiry","Houdbaar tot",i.expiry,"date")+'</div>'+
     '<div class="wide lookup-row">'+input("ean","EAN / barcode",i.ean,"text",'inputmode="numeric" maxlength="14"')+'<button type="button" class="b2" data-lookup="ean">EAN opzoeken</button></div>'+
     '<div class="wide lookup-row">'+input("isbn","ISBN",i.isbn,"text",'maxlength="17"')+'<button type="button" class="b2" data-lookup="isbn">Boek opzoeken</button></div>'+
@@ -502,13 +502,7 @@ document.addEventListener("click",async function(e){
     const amount=Number(useEstimate.dataset.value);
     if(form&&Number.isFinite(amount)&&amount>0){
       form.elements.estimated_value.value=amountText(amount);
-      const result=form.querySelector("#price-estimate-results");
-      if(result){
-        const note=document.createElement("p");
-        note.className="price-estimate-applied";
-        note.textContent="Waarde ingevuld. Sla het voorwerp op om deze waarde te bewaren.";
-        result.appendChild(note);
-      }
+      showValueNote(form);
     }
     return;
   }
@@ -518,12 +512,12 @@ document.addEventListener("click",async function(e){
     const form=estimateButton.closest("#item-editor");
     if(!form)return;
     estimateButton.disabled=true;
-    estimateButton.textContent="Prijsgegevens ophalen…";
+    estimateButton.textContent="Zoeken…";
     try{
-      await estimateItemValue(form);
+      await findValue(form);
     }finally{
       estimateButton.disabled=false;
-      estimateButton.textContent="Prijs via databronnen zoeken";
+      estimateButton.textContent="Waarde zoeken";
     }
     return;
   }
@@ -557,6 +551,7 @@ document.addEventListener("submit",async function(e){
     const error=id?await dbUpdateItem(id,d):await dbAddItem(d);
     if(error){oops(error,"Opslaan lukt niet. Controleer of de database-uitbreiding is uitgevoerd.");return;}
     closeSheet();render();toast(id?"Voorwerp bijgewerkt.":"Voorwerp toegevoegd.");
+    if(d.estimated_value===""&&autoValueOn())autoValue(id||items[items.length-1].id);
   }
   if(form.id==="move-editor"){
     e.preventDefault();

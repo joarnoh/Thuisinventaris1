@@ -449,6 +449,19 @@ body:has(#shw.on) .toast { top: calc(16px + env(safe-area-inset-top, 0px)); bott
 .price-estimate-range small { display: block; color: var(--muted); font-size: 14px; }
 .price-estimate-range strong { font-variant-numeric: tabular-nums; }
 .price-estimate-meta, .price-estimate-note { margin-top: 10px; color: var(--muted); overflow-wrap: anywhere; }
+.price-estimate-field .check { margin: 0 0 16px; }
+.value-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.value-option + .value-option { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.value-option .price-estimate-value { display: block; margin: 0; }
+.value-option small, .value-sources small { display: block; color: var(--muted); font-size: 14px; }
+.value-option .b2 { background: var(--surface); }
+.value-sources { margin-top: 12px; }
+.value-sources summary { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 500; cursor: pointer; }
+.value-sources ul { margin: 0; padding: 0; list-style: none; }
+.value-sources li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.value-sources li > span { min-width: 0; overflow-wrap: anywhere; }
+.value-sources a { color: var(--link); }
+.value-sources strong { flex: none; font-variant-numeric: tabular-nums; }
 .price-estimate-applied { margin-top: 12px; color: var(--success); font-weight: 600; }
 .price-estimate-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .price-estimate-actions a, .price-research-links a { color: var(--link); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }

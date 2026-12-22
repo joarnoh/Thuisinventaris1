@@ -1,17 +1,21 @@
 /* Pagina: spullen */
 const pieces=n=>n+(Number(n)===1?" stuk":" stuks");
 
-V.spullen=function(){
+const itemSummary=function(){
+  if(!items.length)return "Sla in deze app al je spullen op.";
   const loans=items.filter(i=>i.loanedTo).length;
   const total=items.reduce((sum,i)=>sum+(Number(i.estimated_value)||0)*(Number(i.quantity)||1),0);
-  const money=moneyFormat.format(total);
+  return `${items.length} ${items.length===1?"voorwerp":"voorwerpen"}${loans?`, waarvan ${loans} uitgeleend`:""}. Geschatte waarde ${moneyFormat.format(total)}.`;
+};
+
+V.spullen=function(){
   const street=(name,label,count)=>`<button type="button" data-a="go" data-n="${E(name)}" aria-pressed="${q===name}"><b${name?' translate="no"':""}>${E(label)}</b><span>${count}</span></button>`;
 
   return `
     <div class="top pg">
       <div>
         <h1>Spullen</h1>
-        <p>${items.length?`${items.length} ${items.length===1?"voorwerp":"voorwerpen"}${loans?`, waarvan ${loans} uitgeleend`:""}. Geschatte waarde ${E(money)}.`:"Sla in deze app al je spullen op."}</p>
+        <p id="item-summary">${E(itemSummary())}</p>
       </div>
       <button class="b1 add" data-a="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Voorwerp toevoegen</button>
     </div>

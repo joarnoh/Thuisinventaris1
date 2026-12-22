@@ -413,6 +413,16 @@ async function dbUpdateItem(id, d) {
   return null;
 }
 
+/* Vult een gevonden waarde alleen in als er intussen niets anders is ingevuld. */
+async function dbFillValue(id, value) {
+  const r = await sb.from("items").update({ estimated_value: value }).eq("id", id).eq("household_id", hh).is("estimated_value", null).select("id");
+  if (r.error) return { error: r.error };
+  const item = items.find(x => x.id === id);
+  if (!r.data.length || !item) return { done: false };
+  item.estimated_value = value;
+  return { done: true };
+}
+
 async function dbAddManual(file, itemId, title) {
   if (!file || !itemId) return new Error("Kies een voorwerp en een bestand.");
   if (file.size > 20 * 1024 * 1024) return new Error("Het bestand mag maximaal 20 MB zijn.");
