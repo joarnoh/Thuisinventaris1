@@ -5,7 +5,7 @@ V.familieStart = function() {
 
   return `
     <section class="start">
-      <div class="sign">
+      <div class="top">
         <h1>Alles thuis op één plek.</h1>
         <p>Bewaar overzicht over spullen, opslagplekken en uitnodigingen. Deel je inventaris eenvoudig met je huishouden.</p>
       </div>
@@ -70,7 +70,7 @@ V.familie = function() {
       </header>
 
       ${invite ? `
-        <section class="sign family-invite">
+        <section class="family-invite">
           <h2>Je bent uitgenodigd</h2>
           <p>Accepteer de uitnodiging om toegang te krijgen tot de gedeelde familie-inventaris.</p>
           <button class="b1" data-a="joinfam">Uitnodiging accepteren</button>

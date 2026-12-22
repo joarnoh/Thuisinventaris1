@@ -1,5 +1,5 @@
 
-/* Liquid Glass navigatie met hover, slepen en actieve lens */
+/* Navigatie met een vlak dat meeschuift; op mobiel kun je er ook overheen slepen */
 (() => {
   const bar = document.querySelector(".tabs");
   const box = bar && bar.querySelector("div");
@@ -69,6 +69,9 @@
     if (!first) return;
     const f = first.getBoundingClientRect();
     const b = box.getBoundingClientRect();
+
+    /* In de verticale zijbalk op desktop is er niets te slepen. */
+    if (getComputedStyle(box).flexDirection === "column") return;
 
     if (!dragging) {
       if (Math.abs(e.clientX - down.x) < 6) return;

@@ -55,13 +55,7 @@ function resetTurnstile() {
 
 function loginV() {
   return `<div class="auth">
-    <div class="auth-side">
-      <div>
-        <h1>Thuis&shy;inventaris</h1>
-        <p>Al je spullen overzichtelijk op één plek.</p>
-      </div>
-      <div class="signpost" aria-hidden="true"><span>Zolder</span><span>Keuken</span><span>Garage</span><span>Schuur</span></div>
-    </div>
+    <div class="auth-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><div><h1>Thuisinventaris</h1><p>Al je spullen overzichtelijk op één plek.</p></div></div>
     <div class="auth-form">
       <h2>${reg ? "Account maken" : "Inloggen"}</h2>
       <p class="lead">${reg ? "Maak een account om je inventaris te beheren." : "Log in om je spullen te bekijken."}</p>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Design-systeem Thuisinventaris</title>
+<link rel="stylesheet" href="tokens.css?v=20261222-rustig">
+<link rel="stylesheet" href="style.css?v=20261222-rustig">
+<style>
+  section { margin-top: 48px; }
+  section > h2 { margin-bottom: 14px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
+  .swatches i { display: block; height: 64px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: var(--r); }
+  .swatches span { display: block; font-size: 14px; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .static { max-width: 440px; animation: none; }
+</style>
+</head>
+<body class="out">
+<main>
+  <div class="top"><h1>Design-systeem</h1><p>De bouwstenen van Thuisinventaris. Dit voorbeeld gebruikt dezelfde stylesheets als de app. De uitleg staat in <a class="tx" href="design-systeem.md">design-systeem.md</a>.</p></div>
+
+  <section><h2>Kleur</h2><div class="swatches">
+    <div><i style="background:var(--accent)"></i><span>Accent</span></div>
+    <div><i style="background:var(--tint)"></i><span>Accentvlak</span></div>
+    <div><i style="background:var(--text)"></i><span>Tekst</span></div>
+    <div><i style="background:var(--muted)"></i><span>Uitleg</span></div>
+    <div><i style="background:var(--bg)"></i><span>Achtergrond</span></div>
+    <div><i style="background:var(--side)"></i><span>Zijbalk</span></div>
+    <div><i style="background:var(--sunken)"></i><span>Verdiept vlak</span></div>
+    <div><i style="background:var(--line)"></i><span>Haarlijn</span></div>
+    <div><i style="background:var(--loan-tint)"></i><span>Uitgeleend</span></div>
+    <div><i style="background:var(--warning-tint)"></i><span>Vervalt binnenkort</span></div>
+    <div><i style="background:var(--success-tint)"></i><span>Gelukt</span></div>
+    <div><i style="background:var(--danger)"></i><span>Verwijderen</span></div>
+  </div></section>
+
+  <section><h2>Typografie</h2>
+    <h1>Paginatitel</h1><h3>Venstertitel</h3><h2>Sectietitel</h2>
+    <p>Gewone tekst, ook voor rijen in een lijst.</p>
+    <p style="color:var(--muted);font-size:var(--t-small)">Details en veldnamen</p>
+  </section>
+
+  <section><h2>Knoppen</h2><div class="line">
+    <button class="b1 add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Voorwerp toevoegen</button>
+    <button class="b1">Wijzigingen opslaan</button><button class="b2">Annuleren</button>
+    <button class="b1 danger-action">Definitief verwijderen</button><button class="b1" disabled>Niet beschikbaar</button>
+    <button class="tx">Handleidingen</button><button class="tx red">Verwijderen</button>
+  </div></section>
+
+  <section><h2>Zoeken en filteren</h2>
+    <input class="search" type="search" aria-label="Zoeken" placeholder="Zoek op naam, locatie of eigenschap">
+    <div class="streets"><button aria-pressed="true">Alles<span>12</span></button><button aria-pressed="false">Keuken<span>7</span></button><button aria-pressed="false">Zolder<span>5</span></button></div>
+  </section>
+
+  <section><h2>Voorwerpen</h2><div class="items">
+    <div class="it"><div class="it-main"><button class="it-name">Accuboormachine</button><p class="it-meta"><span class="plate">QR2</span><span>Garage – Werkbank</span><em class="loan">Uitgeleend aan Robin</em></p></div><div class="it-value">€ 119,00</div>
+      <details class="menu"><summary aria-label="Acties"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div><button>Bewerken</button><button>Verplaatsen</button><button>Retour</button><button class="red">Verwijderen</button></div></details></div>
+    <div class="it"><div class="it-main"><button class="it-name">Tomatenblokjes</button><p class="it-meta"><span class="plate">QR3</span><span>Keuken</span><span>6 stuks</span><em>Vervalt over 12 dagen</em></p></div><div class="it-value">€ 0,89<small>per stuk</small></div></div>
+  </div></section>
+
+  <section><h2>Groep en labels</h2><div class="card narrow">
+    <div class="row"><strong>Uitnodiging</strong><span class="tag active">Actief</span></div>
+    <div class="row"><strong>Uitnodiging</strong><span class="tag used">Gebruikt</span></div>
+    <div class="row"><span>Web-versie</span><span>1.2</span></div>
+  </div></section>
+
+  <section><h2>Venster met formulier</h2><div class="card sheet static">
+    <h3>Nieuwe locatie</h3><p>Geef de plek een herkenbare naam.</p>
+    <label>Naam<input placeholder="Garage – Kast 1"></label>
+    <label>Verdieping<select><option>Begane grond</option></select></label>
+    <div class="bt"><button class="b2">Annuleren</button><button class="b1">Opslaan</button></div>
+  </div></section>
+
+  <section><h2>Leeg en laden</h2><div class="empty"><strong>Nog niets opgeslagen</strong>Voeg je eerste voorwerp toe om het hier te zien.</div>
+    <div class="loading"><p>Laden…</p><i></i><i></i><i></i></div></section>
+
+</main>
+</body>
+</html>

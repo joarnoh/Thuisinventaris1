@@ -1,68 +1,83 @@
-/* Lettertypen, kleuren en maten.
-   Het ontwerp is gebaseerd op emaillen bordjes: een locatie is een straatnaambord,
-   het QR-nummer van een voorwerp is een huisnummerplaatje. */
-
-@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url("fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; font-display: swap; src: url("fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
-
+/* Design-tokens van Thuisinventaris. Uitleg en voorbeelden: design-systeem.md en design-systeem.html.
+   Gebruik in style.css alleen deze namen, geen losse kleurcodes. */
 :root {
   color-scheme: light;
 
-  --bg: #e6ebee;            /* gepleisterde muur */
-  --surface: #ffffff;
-  --sunken: #f1f4f6;
-  --text: #16244a;          /* inktblauw */
-  --muted: #55617c;
-  --line: #d3dbe1;
-  --line-strong: #8794a8;
+  /* Vlakken */
+  --bg: #ffffff;
+  --surface: #ffffff;       /* vensters en gegroepeerde rijen */
+  --side: #f6f7f8;          /* zijbalk */
+  --sunken: #f1f2f4;        /* zoekveld, labels, hover */
 
-  --enamel: #1d3f94;        /* emailblauw */
-  --enamel-hover: #16327a;
-  --on-enamel: #ffffff;
-  --link: #1d3f94;
-  --tint: #dfe7f7;
+  /* Tekst en lijnen */
+  --text: #1c1e22;
+  --muted: #636872;
+  --line: #e7e9ec;
+  --line-strong: #8b909a;   /* rand van invoervelden */
 
-  --yellow: #ffc629;        /* alleen voor uitgeleend */
-  --on-yellow: #16244a;
-  --danger: #b81426;
-  --danger-hover: #960d1c;
-  --danger-tint: #fbe6e8;
-  --success: #17693f;
-  --success-tint: #e0f1e7;
-  --warning: #7d5000;
-  --warning-tint: #fdf0d2;
+  /* Eén accent: alleen voor acties en de huidige keuze */
+  --accent: #1a68c7;
+  --accent-hover: #14559f;
+  --on-accent: #ffffff;
+  --link: #1a68c7;
+  --tint: #e8f0fb;
 
-  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
-  --signage: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  /* Betekenis */
+  --loan: #6f5200;
+  --loan-tint: #fcf0c8;
+  --warning: #9a3f0c;
+  --warning-tint: #fdeadd;
+  --danger: #c02634;
+  --danger-hover: #9f1c29;
+  --danger-tint: #fcebec;
+  --success: #1c6e42;
+  --success-tint: #e4f4ea;
 
-  --bar: 64px;              /* hoogte van de bovenbalk */
+  /* Letters */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --t-title: 30px;
+  --t-section: 20px;
+  --t-body: 16px;
+  --t-small: 14px;
+
+  /* Maten: stappen van 4 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-small: 6px;           /* labels */
+  --r: 10px;                /* knoppen, velden, rijen */
+  --r-large: 14px;          /* vensters en groepen */
+  --bar: 56px;
+  --side-width: 236px;
+
+  --shadow: 0 0 0 1px rgb(20 24 32 / .06), 0 12px 40px rgb(20 24 32 / .16);
   --ease: cubic-bezier(.2, .8, .3, 1);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0f1a36;            /* dezelfde muur, 's avonds */
-  --surface: #192749;
-  --sunken: #131f3e;
-  --text: #edf2ff;
-  --muted: #a9b5d2;
-  --line: #2c3c66;
-  --line-strong: #6d7fae;
+  --bg: #1b1c1f;
+  --surface: #25272b;
+  --side: #212326;
+  --sunken: #2e3035;
+  --text: #f1f2f4;
+  --muted: #a7acb6;
+  --line: #34373c;
+  --line-strong: #7b818c;
 
-  --enamel: #2c55bd;
-  --enamel-hover: #3a66d4;
-  --link: #a9c0ff;
-  --tint: #263a6d;
+  --accent: #2f74cf;
+  --accent-hover: #2a69be;
+  --link: #8dbbf7;
+  --tint: #26374f;
 
-  --danger: #ff8c96;
-  --danger-hover: #ffabb2;
-  --danger-tint: #46203b;
-  --success: #83dba9;
-  --success-tint: #17403f;
-  --warning: #ffd36b;
-  --warning-tint: #3d3639;
+  --loan: #f2d271;
+  --loan-tint: #423919;
+  --warning: #f7b48d;
+  --warning-tint: #47301f;
+  --danger: #ff9aa2;
+  --danger-hover: #ffb8be;
+  --danger-tint: #482a2e;
+  --success: #8bd9ab;
+  --success-tint: #213d2d;
+
+  --shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 12px 40px rgb(0 0 0 / .5);
 }

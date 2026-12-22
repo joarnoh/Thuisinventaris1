@@ -6,22 +6,47 @@ list = function(){
   const results=items.filter(function(i){
     return [i.name,i.location,i.category,i.brand,i.model,i.ean,i.isbn,i.author].join(" ").toLowerCase().includes(term);
   }).reverse();
-  if(!results.length)return '<div class="card empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
-  return '<div class="card">'+results.map(function(i){
-    const value=i.estimated_value===null||i.estimated_value===undefined?'':E(moneyFormat.format(Number(i.estimated_value)))+' <small>per stuk</small>';
-    const traits=[i.category,i.brand,i.model].filter(Boolean).join(', ');
-    return '<div class="it"><span class="plate">'+E(i.qr)+'</span><div class="it-main">'+
-      '<button class="it-name" data-a="detail" data-id="'+E(i.id)+'">'+E(i.name)+'</button>'+
-      '<p class="it-meta"><span class="it-loc">'+E(i.location)+'</span><span>'+E(pieces(i.quantity))+'</span>'+(traits?'<span>'+E(traits)+'</span>':'')+'</p>'+
-      (i.loanedTo?'<em class="loan">Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+
-      '</div><div class="it-value">'+value+'</div><div class="it-actions">'+
-      '<button class="tx" data-a="edit" data-id="'+E(i.id)+'">Bewerken</button>'+
-      '<button class="tx" data-a="move" data-id="'+E(i.id)+'">Verplaatsen</button>'+
-      '<button class="tx" data-a="loan" data-id="'+E(i.id)+'">'+(i.loanedTo?'Retour':'Uitlenen')+'</button>'+
-      '<button class="tx red" data-a="del" data-id="'+E(i.id)+'">Verwijderen</button>'+
-      '</div></div>';
+  if(!results.length)return '<div class="empty"><strong>'+(items.length?'Niets gevonden':'Nog niets opgeslagen')+'</strong>'+(items.length?'Probeer een andere zoekterm.':'Voeg je eerste voorwerp toe om het hier te zien.')+'</div>';
+  return '<div class="items">'+results.map(function(i){
+    const id='data-id="'+E(i.id)+'"';
+    const value=i.estimated_value===null||i.estimated_value===undefined?'':E(moneyFormat.format(Number(i.estimated_value)))+(Number(i.quantity)>1?'<small>per stuk</small>':'');
+    return '<div class="it"><div class="it-main" data-a="detail" '+id+'>'+
+      '<button class="it-name" data-a="detail" '+id+'>'+E(i.name)+'</button>'+
+      '<p class="it-meta"><span class="plate">'+E(i.qr)+'</span><span>'+E(i.location)+'</span>'+(Number(i.quantity)>1?'<span>'+E(pieces(i.quantity))+'</span>':'')+
+      (i.loanedTo?'<em class="loan">Uitgeleend aan '+E(i.loanedTo)+'</em>':'')+expiry(i)+'</p>'+
+      '</div><div class="it-value">'+value+'</div>'+
+      '<details class="menu"><summary aria-label="Acties voor '+E(i.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div>'+
+      '<button data-a="edit" '+id+'>Bewerken</button>'+
+      '<button data-a="move" '+id+'>Verplaatsen</button>'+
+      '<button data-a="loan" '+id+'>'+(i.loanedTo?'Retour':'Uitlenen')+'</button>'+
+      '<button class="red" data-a="del" '+id+'>Verwijderen</button>'+
+      '</div></details></div>';
   }).join('')+'</div>';
 };
+
+/* Menu per voorwerp: één tegelijk open, sluit na een keuze, een klik ernaast of Escape. */
+function closeMenus(except){
+  document.querySelectorAll(".menu[open]").forEach(function(m){ if(m!==except) m.open=false; });
+}
+document.addEventListener("click",function(e){
+  const menu=e.target.closest(".menu");
+  closeMenus(menu&&!e.target.closest(".menu button")?menu:null);
+},true);
+document.addEventListener("keydown",function(e){
+  const open=e.key==="Escape"&&document.querySelector(".menu[open]");
+  if(open){ open.open=false; open.querySelector("summary").focus(); }
+});
+document.addEventListener("toggle",function(e){
+  if(!e.target.matches(".menu")) return;
+  const menu=e.target;
+  menu.classList.remove("up");
+  if(!menu.open) return;
+  /* Te weinig ruimte tot de onderkant of de navigatie onderin: open naar boven. */
+  const bar=document.querySelector(".tabs").getBoundingClientRect();
+  const limit=bar.bottom>=innerHeight-1?bar.top:innerHeight;
+  const box=menu.getBoundingClientRect(), height=menu.querySelector("div").offsetHeight+8;
+  menu.classList.toggle("up",box.bottom+height>limit&&box.top-height>60);
+},true);
 
 const moneyFormat = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"});
 const itemField = function(label,value){
@@ -523,7 +548,7 @@ V.handleidingen=function(){
     '<label>Bestand<input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" required></label>'+
     '<p class="manual-help">PDF, afbeelding of Word-document van maximaal 20 MB. Bestanden zijn alleen zichtbaar voor leden van je huishouden.</p>'+
     '<button class="b1" '+(items.length?"":"disabled")+'>Handleiding opslaan</button></form>'+
-    '<h2>Opgeslagen handleidingen</h2><div class="manual-list">'+(cards||'<div class="card empty">Er zijn nog geen handleidingen opgeslagen.</div>')+'</div>';
+    '<h2>Opgeslagen handleidingen</h2><div class="manual-list">'+(cards||'<div class="empty">Er zijn nog geen handleidingen opgeslagen.</div>')+'</div>';
 };
 
 A.openManual=async function(id){
