@@ -5,5 +5,9 @@
 window.THUIS_CONFIG = {
   url: "https://xdkuazbgdusguhutgiro.supabase.co",
   key: "sb_publishable_B6auLAKHT4lE-6Rp9nlsdw_X9g9e-d-",
-  turnstileSiteKey: "0x4AAAAAAG313DGQj5ODiXUX"
+  turnstileSiteKey: "0x4AAAAAAG313DGQj5ODiXUX",
+  // Komt in de privacyverklaring en voorwaarden te staan. De AVG vraagt een naam en contactadres.
+  // Zolang dit leeg is, verwijzen beide teksten naar de projectpagina.
+  contactName: "",
+  contactEmail: ""
 };

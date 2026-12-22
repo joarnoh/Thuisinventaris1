@@ -2,17 +2,22 @@
 
 function render() {
   const h = location.hash.slice(1);
-  const r = V[h] ? h : "spullen";
+  const name = h.split("/")[0];
+  const r = Object.hasOwn(V, name) ? name : "spullen";
 
   document.body.classList.toggle("out", !user);
-  document.body.classList.toggle("nofamily", !!user && !hasFamily);
+  document.body.classList.toggle("nofamily", !!user && (!hasFamily || onboarding));
 
   let page;
 
   if (busy) {
     page = '<div class="loading" role="status"><p>Laden…</p><i></i><i></i><i></i></div>';
+  } else if (r === "voorwaarden" || r === "privacy") {
+    page = V[r]();
   } else if (!user) {
     page = loginV();
+  } else if (onboarding) {
+    page = V.welkom();
   } else if (!hasFamily) {
     page = V.familieStart();
   } else {
@@ -22,14 +27,16 @@ function render() {
   $("#app").innerHTML = page;
 
   document.querySelectorAll(".tabs a").forEach(a => {
-    if (a.hash === "#" + r && user && hasFamily) {
+    if (a.hash === "#" + (r === "doos" ? "locaties" : r) && user && hasFamily) {
       a.setAttribute("aria-current", "page");
     } else {
       a.removeAttribute("aria-current");
     }
   });
 
-  document.querySelector(".settings-link").toggleAttribute("aria-current", ["instellingen", "profiel"].includes(r));
+  document.querySelector(".settings-link").toggleAttribute("aria-current", ["instellingen", "profiel", "voorwaarden", "privacy"].includes(r));
+
+  syncChat();
 
   if (!user && !busy && typeof mountTurnstile === "function") {
     mountTurnstile();

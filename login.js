@@ -55,6 +55,7 @@ function resetTurnstile() {
 
 function loginV() {
   return `<div class="auth">
+    ${languageSelect()}
     <div class="auth-brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><div><h1>Thuisinventaris</h1><p>Al je spullen overzichtelijk op één plek.</p></div></div>
     <div class="auth-form">
       <h2>${reg ? "Account maken" : "Inloggen"}</h2>
@@ -69,6 +70,7 @@ function loginV() {
         ${reg ? `<label>Herhaal wachtwoord
           <input id="p2" type="password" autocomplete="new-password" required>
         </label>` : ""}
+        ${reg ? `<label class="check"><input id="agree" type="checkbox" required><span>Ik ga akkoord met de gebruiksvoorwaarden en heb de privacyverklaring gelezen.</span></label>` : ""}
         <div id="turnstile-container" aria-label="Cloudflare beveiligingscontrole"></div>
         <div id="err" class="note" role="alert" hidden></div>
         <button class="b1 full" id="sb">${reg ? "Account aanmaken" : "Inloggen"}</button>
@@ -78,7 +80,7 @@ function loginV() {
         ${reg ? "Heb je al een account?" : "Nog geen account?"}
         <button class="tx" type="button" data-a="sw">${reg ? "Inloggen" : "Account maken"}</button>
       </p>
-      <p class="auth-footnote">Je account wordt beveiligd opgeslagen.</p>
+      <p class="auth-footnote legal-links"><a href="#voorwaarden" target="_blank">Gebruiksvoorwaarden</a><a href="#privacy" target="_blank">Privacyverklaring</a></p>
     </div>
   </div>`;
 }

@@ -13,4 +13,10 @@
 
 **Boedelverdeling aanzetten.** Voer `supabase/migrations/20261224_estate_division.sql` één keer uit in de *SQL Editor*. Zonder dit bestand werkt de rest van de app gewoon; alleen de pagina *Boedel verdelen* is dan nog niet te gebruiken.
 
+**Dozen en familiechat aanzetten.** Voer `supabase/migrations/20261225_boxes_and_chat.sql` één keer uit in de *SQL Editor*. Zonder dit bestand werkt de rest van de app gewoon, maar is er geen chatknop en kun je geen dozen maken.
+
+**Privacyverklaring en gebruiksvoorwaarden.** Vul in `config.js` bij `contactName` en `contactEmail` in wie de app beheert en waar mensen terechtkunnen. De AVG vraagt dat. De gegevens zijn daarna openbaar. Wijzig je de voorwaarden, pas dan ook `TERMS_VERSION` in `juridisch.js` aan.
+
+**Teksten en talen.** De app is in het Nederlands geschreven; de vertalingen staan in `vertalingen.js`. Een tekst zonder vertaling verschijnt gewoon in het Nederlands.
+
 Daarna kun je op je site een account maken en bevestig je je e-mailadres via de link in je mail.

@@ -1,17 +1,22 @@
 /* Knoppen: toevoegen, uitlenen, verwijderen, profiel, wachtwoord, familie en uitloggen */
 const done = msg => e => e ? oops(e) : (render(), toast(msg));
 
+function applyTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+
+  try {
+    localStorage.setItem("thuisinventaris-theme", dark ? "dark" : "light");
+  } catch {}
+}
+
+/* Het te typen woord mag in de gekozen taal of in het Nederlands. */
+const confirms = (typed, word) => [word, t(word)].includes(typed.trim().toUpperCase());
+
 const A = {
   sw() { reg = !reg; render(); },
 
   theme() {
-    const dark = document.documentElement.dataset.theme !== "dark";
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-
-    try {
-      localStorage.setItem("thuisinventaris-theme", dark ? "dark" : "light");
-    } catch {}
-
+    applyTheme(document.documentElement.dataset.theme !== "dark");
     render();
   },
 
@@ -88,11 +93,11 @@ const A = {
 
   delacc() {
     sheet("Account verwijderen?",
-      "Je account en profiel worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen en handleidingen. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.",
+      "Je account, profiel en chatberichten worden definitief verwijderd. Ben je de laatste in dit huishouden, dan verdwijnen ook alle spullen en handleidingen. Ben je eigenaar en zijn er nog andere leden, dan wordt het langst aangesloten lid eigenaar. Typ VERWIJDER om te bevestigen.",
       [{ n: "c", l: "Bevestiging", r: 1 }],
       "Definitief verwijderen",
       d => {
-        if (d.c.trim() !== "VERWIJDER") {
+        if (!confirms(d.c, "VERWIJDER")) {
           toast("Typ VERWIJDER om door te gaan.");
           return false;
         }
@@ -176,7 +181,7 @@ const A = {
         await navigator.clipboard.writeText(link);
         toast("Uitnodigingslink gekopieerd.");
       } catch {
-        window.prompt("Kopieer deze uitnodigingslink:", link);
+        window.prompt(t("Kopieer deze uitnodigingslink:"), link);
       }
     } catch (error) {
       oops(error);
@@ -207,7 +212,7 @@ const A = {
             toast("Het eigenaarschap is overgedragen.");
           }).catch(failed => oops(failed));
         },
-        `<label>Nieuwe eigenaar<select name="owner">${data.map(m => `<option value="${E(m.user_id)}">${E(m.name)}</option>`).join("")}</select></label>`
+        `<label>Nieuwe eigenaar<select name="owner">${data.map(m => `<option value="${E(m.user_id)}" translate="no">${E(m.name)}</option>`).join("")}</select></label>`
       );
     } catch (error) {
       oops(error);
@@ -224,7 +229,7 @@ const A = {
       "Familie verlaten",
       d => {
         // Niet async: sheet() houdt het venster alleen open bij een directe false.
-        if (d.c.trim() !== "VERLATEN") {
+        if (!confirms(d.c, "VERLATEN")) {
           toast("Typ VERLATEN om door te gaan.");
           return false;
         }
@@ -328,6 +333,11 @@ const A = {
       toast(c === 1
         ? "Er ligt nog 1 voorwerp op deze locatie."
         : "Er liggen nog " + c + " voorwerpen op deze locatie.");
+      return;
+    }
+
+    if (boxes.some(b => b.location_id === locId[n])) {
+      toast("Er staat nog een doos op deze locatie.");
       return;
     }
 

@@ -15,6 +15,11 @@ async function onAuth(ev, s) {
       uid = s.user.id;
       user = s.user.email;
       busy = true;
+
+      const account = s.user.user_metadata || {};
+      if (account.language) setLanguage(account.language);
+      // Alleen accounts van na de invoering van de voorwaarden krijgen het welkomscherm.
+      onboarding = !!account.terms_version && !account.onboarded;
       render();
 
       try {

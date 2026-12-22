@@ -53,6 +53,8 @@ function clearState() {
   invs = [];
   manuals = [];
   resetEstate();
+  resetBoxes();
+  onboarding = false;
 
   q = "";
   pe = false;

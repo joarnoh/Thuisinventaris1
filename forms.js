@@ -38,24 +38,6 @@ document.addEventListener("submit", async e => {
     toast("Je profiel is bijgewerkt.");
   }
 
-  if (id === "fam") {
-    e.preventDefault();
-
-    const to = $("#em").value.trim().toLowerCase();
-    const er = await dbInvite(to);
-
-    if (er) {
-      $("#res").innerHTML = `<div class="note">${er.code === "23505" ? "Deze persoon is al uitgenodigd." : "De uitnodiging kon niet worden opgeslagen."}</div>`;
-      return;
-    }
-
-    render();
-
-    const body = `Hoi!\n\n${user} nodigt je uit voor Thuisinventaris. Maak een account met dit e-mailadres via deze link:\n${back()}\n\nGroetjes`;
-
-    $("#res").innerHTML = `<div class="note">Uitnodiging opgeslagen voor <strong>${E(to)}</strong>. Zodra die persoon zich met dit e-mailadres aanmeldt, ziet hij of zij dezelfde inventaris.<br><a class="tx" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("Uitnodiging voor Thuisinventaris")}&body=${encodeURIComponent(body)}">Stuur de link per e-mail</a></div>`;
-  }
-
   if (id === "lf") {
     e.preventDefault();
 
@@ -84,6 +66,10 @@ document.addEventListener("submit", async e => {
       if (pw !== $("#p2").value) {
         return err("De wachtwoorden komen niet overeen.");
       }
+
+      if (!$("#agree").checked) {
+        return err("Ga eerst akkoord met de gebruiksvoorwaarden.");
+      }
     }
 
     if (!turnstileToken) {
@@ -97,7 +83,11 @@ document.addEventListener("submit", async e => {
 
     try {
       const r = reg
-        ? await auth.signUp(em, pw, captcha)
+        ? await auth.signUp(em, pw, captcha, {
+            language: lang,
+            terms_version: TERMS_VERSION,
+            terms_accepted_at: new Date().toISOString()
+          })
         : await auth.signIn(em, pw, captcha);
 
       if (r.error) {

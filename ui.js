@@ -11,11 +11,8 @@ function closeSheet(){$("#shw").classList.remove("on");if(!user&&!busy&&typeof r
 $("#shw").onclick=e=>{if(e.target.id==="shw")closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
-function expiry(i){if(!i.expiry)return"";const d=Math.ceil((new Date(i.expiry)-new Date())/864e5);return d>90?"":`<em>${d<0?"Verlopen":"Vervalt over "+d+" dagen"}</em>`}
-function list(){
-  const t=q.toLowerCase(),r=items.filter(i=>(i.name+" "+i.location).toLowerCase().includes(t)).reverse();
-  if(!r.length)return`<div class="card empty"><strong>${items.length?"Niets gevonden":"Nog niets opgeslagen"}</strong>${items.length?"Probeer een andere zoekterm.":"Voeg je eerste voorwerp toe om het hier te zien."}</div>`;
-  return`<div class="card">${r.map(i=>`<div class="it"><div><strong>${E(i.name)}</strong><small>${E(i.location)} · ${i.quantity} stuks · ${E(i.qr)}</small>${i.loanedTo?`<em>Uitgeleend aan ${E(i.loanedTo)}</em>`:""}${expiry(i)}</div><div class="acts"><button class="tx" data-a="loan" data-id="${i.id}">${i.loanedTo?"Retour":"Uitlenen"}</button><button class="tx red" data-a="del" data-id="${i.id}">Verwijderen</button></div></div>`).join("")}</div>`}
-
+function expiry(i){if(!i.expiry)return"";const d=Math.ceil((new Date(i.expiry)-new Date())/864e5);return d>90?"":`<em>${d<0?"Verlopen":"Vervalt over "+d+(d===1?" dag":" dagen")}</em>`}
+/* De lijst met spullen staat in inventory.js. */
+let list;
 
 const V={};

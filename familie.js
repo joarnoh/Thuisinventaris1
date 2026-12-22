@@ -32,7 +32,7 @@ V.familie = function() {
       new Date(v.expires_at).getTime() < Date.now();
     const status = gebruikt ? "Gebruikt" : verlopen ? "Verlopen" : "Actief";
     const datum = v.expires_at
-      ? new Date(v.expires_at).toLocaleDateString("nl-NL")
+      ? new Date(v.expires_at).toLocaleDateString(locale())
       : "Onbekend";
 
     return `

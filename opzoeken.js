@@ -50,7 +50,8 @@ async function lookupEan(form){
   fill("name",p.product_name||p.generic_name,120);
   fill("category",String(p.categories||"").split(",")[0].replace(/^\s*[a-z]{2}:/,"").replace(/-/g," "),120);
   fill("brand",String(p.brands||"").split(",")[0],120);
-  fill("description",[p.generic_name,p.quantity&&"Inhoud: "+p.quantity].filter(Boolean).join("\n"),2000);
+  fill("description",[p.generic_name,p.quantity&&t("Inhoud")+": "+p.quantity].filter(Boolean).join("\n"),2000);
+  status.dataset.found="1";
   status.textContent="Productgegevens gevonden via "+source+". Controleer de ingevulde gegevens.";
 }
 
@@ -120,10 +121,10 @@ async function booksByText(title,author){
 }
 
 function bookDraft(b){
-  const facts=[b.publisher&&"Uitgever: "+b.publisher,b.year&&"Jaar: "+b.year].filter(Boolean).join("\n");
+  const facts=[b.publisher&&t("Uitgever")+": "+b.publisher,b.year&&t("Jaar")+": "+b.year].filter(Boolean).join("\n");
   return {
     name:b.title.slice(0,120),author:b.author.slice(0,180),isbn:b.isbn,ean:b.isbn.length===13?b.isbn:"",
-    category:(b.category||"Boek").slice(0,120),description:[facts,b.summary.trim()].filter(Boolean).join("\n\n").slice(0,2000)
+    category:(b.category||t("Boek")).slice(0,120),description:[facts,b.summary.trim()].filter(Boolean).join("\n\n").slice(0,2000)
   };
 }
 
@@ -144,6 +145,7 @@ async function lookupIsbn(form){
   form.elements.name.value=d.name;
   if(d.author)form.elements.author.value=d.author;
   ["category","description"].forEach(function(k){if(!form.elements[k].value)form.elements[k].value=d[k];});
+  status.dataset.found="1";
   status.textContent="Boekgegevens gevonden via "+book.source+". Controleer titel, schrijver en uitgever.";
 }
 
@@ -183,8 +185,8 @@ document.addEventListener("submit",async function(e){
     :answered?"Niets gevonden. Probeer minder woorden of voeg het boek handmatig toe."
     :"De boekencatalogi zijn nu niet bereikbaar. Probeer het later opnieuw.";
   results.innerHTML=books.map(function(b,n){
-    return '<button type="button" data-book="'+n+'"><strong>'+E(b.title)+'</strong><small>'+
-      E([b.author||"Schrijver onbekend",b.publisher,b.year,b.isbn&&"ISBN "+b.isbn,b.source].filter(Boolean).join(" · "))+'</small></button>';
+    return '<button type="button" data-book="'+n+'" translate="no"><strong>'+E(b.title)+'</strong><small>'+
+      E([b.author||t("Schrijver onbekend"),b.publisher,b.year,b.isbn&&"ISBN "+b.isbn,b.source].filter(Boolean).join(" · "))+'</small></button>';
   }).join("");
 });
 document.addEventListener("click",function(e){

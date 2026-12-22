@@ -34,13 +34,14 @@ const back = () => {
 };
 
 const auth = {
-  signUp: (email, password, captchaToken) =>
+  signUp: (email, password, captchaToken, data) =>
     sb.auth.signUp({
       email,
       password,
       options: {
         emailRedirectTo: back(),
-        captchaToken
+        captchaToken,
+        data
       }
     }),
 
@@ -99,6 +100,7 @@ async function loadAll() {
     invs = [];
     manuals = [];
     resetEstate();
+    resetBoxes();
     return;
   }
 
@@ -160,7 +162,7 @@ async function loadAll() {
 
   invs = v.data;
 
-  await loadEstate();
+  await Promise.all([loadEstate(), loadBoxes()]);
 }
 
 async function dbAddLoc(name) {
@@ -259,7 +261,7 @@ async function dbLoan(i, who) {
   if (r.error) return r.error;
 
   i.loanedTo = who;
-  i.loanDate = who ? new Date().toLocaleDateString("nl-NL") : "";
+  i.loanDate = who ? new Date().toLocaleDateString(locale()) : "";
   return null;
 }
 
@@ -407,6 +409,7 @@ async function dbUpdateItem(id, d) {
     location_id: values.location_id,
     estimated_value: values.estimated_value
   });
+  leaveBoxAfterMove(id, values.location_id);
   return null;
 }
 
@@ -543,4 +546,77 @@ async function dbAllocate(itemId, partyId) {
   if (partyId) estateAlloc[itemId] = partyId;
   else delete estateAlloc[itemId];
   return null;
+}
+
+/* ===== Dozen ===== boxState werkt net als estateState hierboven. */
+let boxes = [];
+let boxItems = {};
+let boxState = "missing";
+
+function resetBoxes() {
+  boxes = [];
+  boxItems = {};
+  boxState = "missing";
+}
+
+async function loadBoxes() {
+  try {
+    const [b, c] = await Promise.all([
+      fetchAll(() => sb.from("boxes").select("id,code,name,location_id,notes", { count: "exact" }).eq("household_id", hh).order("name").order("id")),
+      fetchAll(() => sb.from("box_items").select("item_id,box_id", { count: "exact" }).order("item_id"))
+    ]);
+
+    const error = b.error || c.error;
+    resetBoxes();
+    if (error) {
+      boxState = ["PGRST205", "42P01"].includes(error.code) ? "missing" : "error";
+      if (boxState === "error") console.error(error);
+      return;
+    }
+
+    boxes = b.data;
+    boxItems = Object.fromEntries(c.data.map(x => [x.item_id, x.box_id]));
+    boxState = "ok";
+  } catch (error) {
+    console.error(error);
+    resetBoxes();
+    boxState = "error";
+  }
+}
+
+async function dbSaveBox(id, d) {
+  const r = await sb.rpc("save_box", {
+    p_id: id, p_name: d.name, p_location_id: locId[d.location], p_notes: d.notes || null, p_item_ids: d.items
+  });
+  if (r.error) return { error: r.error };
+
+  items.forEach(i => {
+    if (d.items.includes(i.id)) {
+      i.location = d.location;
+      i.location_id = locId[d.location];
+    }
+  });
+  await loadBoxes();
+  return { id: r.data };
+}
+
+async function dbDelBox(id) {
+  const r = await sb.from("boxes").delete().eq("id", id);
+  if (r.error) return r.error;
+
+  boxes = boxes.filter(b => b.id !== id);
+  Object.keys(boxItems).forEach(k => { if (boxItems[k] === id) delete boxItems[k]; });
+  return null;
+}
+
+/* De database haalt een voorwerp uit zijn doos zodra het ergens anders ligt; hier hetzelfde in het geheugen. */
+function leaveBoxAfterMove(itemId, locationId) {
+  const box = boxes.find(b => b.id === boxItems[itemId]);
+  if (box && box.location_id !== locationId) delete boxItems[itemId];
+}
+
+async function dbSaveFirstName(name) {
+  const r = await sb.from("profiles").upsert({ user_id: uid, first_name: name });
+  if (!r.error) pf.first_name = name;
+  return r.error;
 }
