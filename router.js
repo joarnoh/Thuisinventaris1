@@ -10,7 +10,7 @@ function render() {
   let page;
 
   if (busy) {
-    page = '<div class="empty" style="margin-top:80px">Laden…</div>';
+    page = '<div class="loading" role="status"><div class="sign">Laden…</div><i></i><i></i><i></i></div>';
   } else if (!user) {
     page = loginV();
   } else if (!hasFamily) {
@@ -43,5 +43,7 @@ document.addEventListener("input", e => {
   if (e.target.id === "q") {
     q = e.target.value;
     $("#list").innerHTML = list();
+    document.querySelectorAll(".streets button").forEach(b =>
+      b.setAttribute("aria-pressed", b.dataset.n === q));
   }
 });

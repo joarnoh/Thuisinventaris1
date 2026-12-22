@@ -5,6 +5,7 @@ V.instellingen = function() {
   const dark = document.documentElement.dataset.theme === "dark";
 
   return `
+    <div class="narrow">
     <div class="top">
       <h1>Instellingen</h1>
       <p>Beheer je account en algemene instellingen.</p>
@@ -12,13 +13,11 @@ V.instellingen = function() {
 
     <h2 class="s">Weergave</h2>
 
-    <div class="card" style="padding:20px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+    <div class="card">
+      <div class="row">
         <div>
           <strong>Uiterlijk</strong>
-          <div style="font-size:14px;color:var(--muted)">
-            ${dark ? "Donkere modus" : "Lichte modus"}
-          </div>
+          <small>${dark ? "Donkere modus" : "Lichte modus"}</small>
         </div>
 
         <button
@@ -54,7 +53,7 @@ V.instellingen = function() {
 
     <h2 class="s">Account</h2>
 
-    <div class="card" style="margin-top:12px">
+    <div class="card">
       <a class="row" href="#profiel">
         <span>Mijn profiel</span>
         <span>${E(user)} ›</span>
@@ -66,10 +65,11 @@ V.instellingen = function() {
       </div>
 
       <div class="row">
-        <button class="tx red" data-a="out" style="font-size:17px;margin:-6px -12px">
+        <button class="tx red" data-a="out">
           Uitloggen
         </button>
       </div>
+    </div>
     </div>
   `;
 };
