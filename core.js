@@ -52,6 +52,11 @@ function clearState() {
   pf = {};
   invs = [];
   manuals = [];
+  trash = [];
+  shopping = [];
+  sortBy = filterBy = "";
+  forgetPhotos();
+  resetPush();
   resetEstate();
   resetBoxes();
   onboarding = false;

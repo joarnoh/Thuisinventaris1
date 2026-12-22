@@ -26,8 +26,11 @@ function render() {
 
   $("#app").innerHTML = page;
 
+  // Pagina's zonder eigen knop horen bij een knop uit het menu.
+  const tab = { doos: "locaties", herinneringen: "spullen", verzekering: "spullen", prullenbak: "spullen", handleidingen: "spullen", verdeling: "spullen" }[r] || r;
+
   document.querySelectorAll(".tabs a").forEach(a => {
-    if (a.hash === "#" + (r === "doos" ? "locaties" : r) && user && hasFamily) {
+    if (a.hash === "#" + tab && user && hasFamily) {
       a.setAttribute("aria-current", "page");
     } else {
       a.removeAttribute("aria-current");

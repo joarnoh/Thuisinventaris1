@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://world.openfoodfacts.org https://world.openproductsfacts.org https://world.openbeautyfacts.org https://world.openpetfoodfacts.org https://openlibrary.org https://www.googleapis.com https://prices.openfoodfacts.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://world.openfoodfacts.org https://world.openproductsfacts.org https://world.openbeautyfacts.org https://world.openpetfoodfacts.org https://openlibrary.org https://www.googleapis.com https://prices.openfoodfacts.org; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Thuisinventaris</title>
 <meta name="description" content="Houd eenvoudig overzicht over je spullen, opslagplekken en gedeelde huishoudeninventaris.">
@@ -19,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Thuisinventaris: al je spullen overzichtelijk op één plek">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml" sizes="any">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
@@ -26,8 +27,8 @@
 <meta name="apple-mobile-web-app-title" content="Thuisinventaris">
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="tokens.css?v=20261227-waarde">
-<link rel="stylesheet" href="style.css?v=20261227-waarde">
+<link rel="stylesheet" href="tokens.css?v=20261228-fotos">
+<link rel="stylesheet" href="style.css?v=20261228-fotos">
 </head>
 <body>
 <header class="nav g">
@@ -48,6 +49,7 @@
     <a href="#spullen"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Spullen</a>
     <a href="#scan"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M4 12h16"/></svg>Scannen</a>
     <a href="#locaties"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Locaties</a>
+    <a href="#boodschappen"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.200 1.200L7.500 5M4 12l1.200 1.200 2.300-2.200M4 18l1.200 1.200 2.300-2.200"/></svg><span class="long">Boodschappen</span><span class="short">Lijst</span></a>
     <a href="#familie"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.7a3.5 3.5 0 010 6.6M18 14.2a6.5 6.5 0 013.5 5.8"/></svg>Familie</a>
   </div>
 </nav>
@@ -55,34 +57,40 @@
 <section id="chat" role="dialog" aria-labelledby="chat-title" hidden></section>
 <div id="shw" role="dialog" aria-modal="true"></div>
 <div id="t" class="toast" role="status"></div>
-<script src="config.js?v=20261227-waarde"></script>
-<script src="supabase.js?v=20261227-waarde"></script>
-<script src="vertalingen.js?v=20261227-waarde"></script>
-<script src="taal.js?v=20261227-waarde"></script>
-<script src="core.js?v=20261227-waarde"></script>
-<script src="db.js?v=20261227-waarde"></script>
-<script src="ui.js?v=20261227-waarde"></script>
+<script src="config.js?v=20261228-fotos"></script>
+<script src="supabase.js?v=20261228-fotos"></script>
+<script src="vertalingen.js?v=20261228-fotos"></script>
+<script src="taal.js?v=20261228-fotos"></script>
+<script src="core.js?v=20261228-fotos"></script>
+<script src="db.js?v=20261228-fotos"></script>
+<script src="ui.js?v=20261228-fotos"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-<script src="login.js?v=20261227-waarde"></script>
-<script src="spullen.js?v=20261227-waarde"></script>
-<script src="scan.js?v=20261227-waarde"></script>
-<script src="locaties.js?v=20261227-waarde"></script>
-<script src="familie.js?v=20261227-waarde"></script>
-<script src="profiel.js?v=20261227-waarde"></script>
-<script src="instellingen.js?v=20261227-waarde"></script>
-<script src="router.js?v=20261227-waarde"></script>
-<script src="actions.js?v=20261227-waarde"></script>
-<script src="forms.js?v=20261227-waarde"></script>
-<script src="inventory.js?v=20261227-waarde"></script>
-<script src="waarde.js?v=20261227-waarde"></script>
-<script src="opzoeken.js?v=20261227-waarde"></script>
-<script src="verdeling.js?v=20261227-waarde"></script>
-<script src="qrcode.js?v=20261227-waarde"></script>
-<script src="dozen.js?v=20261227-waarde"></script>
-<script src="chat.js?v=20261227-waarde"></script>
-<script src="juridisch.js?v=20261227-waarde"></script>
-<script src="welkom.js?v=20261227-waarde"></script>
-<script src="tabbar.js?v=20261227-waarde"></script>
-<script src="main.js?v=20261227-waarde"></script>
+<script src="login.js?v=20261228-fotos"></script>
+<script src="spullen.js?v=20261228-fotos"></script>
+<script src="scan.js?v=20261228-fotos"></script>
+<script src="locaties.js?v=20261228-fotos"></script>
+<script src="familie.js?v=20261228-fotos"></script>
+<script src="profiel.js?v=20261228-fotos"></script>
+<script src="instellingen.js?v=20261228-fotos"></script>
+<script src="router.js?v=20261228-fotos"></script>
+<script src="actions.js?v=20261228-fotos"></script>
+<script src="forms.js?v=20261228-fotos"></script>
+<script src="inventory.js?v=20261228-fotos"></script>
+<script src="waarde.js?v=20261228-fotos"></script>
+<script src="opzoeken.js?v=20261228-fotos"></script>
+<script src="verdeling.js?v=20261228-fotos"></script>
+<script src="qrcode.js?v=20261228-fotos"></script>
+<script src="dozen.js?v=20261228-fotos"></script>
+<script src="chat.js?v=20261228-fotos"></script>
+<script src="fotos.js?v=20261228-fotos"></script>
+<script src="herinneringen.js?v=20261228-fotos"></script>
+<script src="verzekering.js?v=20261228-fotos"></script>
+<script src="boodschappen.js?v=20261228-fotos"></script>
+<script src="prullenbak.js?v=20261228-fotos"></script>
+<script src="meldingen.js?v=20261228-fotos"></script>
+<script src="juridisch.js?v=20261228-fotos"></script>
+<script src="welkom.js?v=20261228-fotos"></script>
+<script src="tabbar.js?v=20261228-fotos"></script>
+<script src="main.js?v=20261228-fotos"></script>
 </body>
 </html>

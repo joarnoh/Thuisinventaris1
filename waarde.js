@@ -95,3 +95,43 @@ document.addEventListener("change",function(e){
   if(e.target.id!=="auto-value")return;
   try{localStorage.setItem(AUTO_VALUE_KEY,e.target.checked?"1":"0");}catch{}
 });
+
+/* Alle voorwerpen zonder waarde na elkaar opzoeken. Stopt bij een fout, bij de daglimiet of als het venster dicht gaat. */
+A.allvalues=function(){
+  const todo=items.filter(function(i){return i.estimated_value===null;});
+  if(!todo.length){toast(items.length?"Alle voorwerpen hebben al een waarde.":"Voeg eerst een voorwerp toe.");return;}
+  $("#shw").innerHTML='<div class="card sheet" id="all-values"><h3>Ontbrekende waarden zoeken</h3><p>'+todo.length+(todo.length===1?" voorwerp heeft":" voorwerpen hebben")+' nog geen waarde. De app zoekt de prijzen op en vult een schatting in. Je kunt per dag 20 waarden laten zoeken.</p>'+
+    '<div id="all-values-status" role="status"></div><ul class="found-values"></ul>'+
+    '<div class="bt"><button type="button" class="b2" data-a="detail-close">Annuleren</button><button type="button" class="b1" data-a="startvalues">Zoeken starten</button></div></div>';
+  $("#shw").classList.add("on");
+  $("#shw .b1").focus();
+};
+A.startvalues=async function(){
+  const box=$("#all-values"),home=hh,status=$("#all-values-status"),found=box.querySelector("ul"),stop=box.querySelector(".b2");
+  const todo=items.filter(function(i){return i.estimated_value===null;});
+  const active=function(){return box.isConnected&&$("#shw").classList.contains("on")&&hh===home;};
+  box.querySelector(".b1").remove();
+  stop.textContent="Stoppen";stop.focus();
+  let n=0,filled=0,problem="";
+  for(const item of todo){
+    status.innerHTML='<progress max="'+todo.length+'" value="'+n+'"></progress><p>'+n+' van '+todo.length+' opgezocht</p>';
+    const r=await searchValue(item),value=valueOf(r);
+    if(r.error){problem=PRICE_ERRORS[r.error]||PRICE_ERRORS.unavailable;break;}
+    n+=1;
+    if(value!==null){
+      const saved=await dbFillValue(item.id,value);
+      if(saved.error){console.error(saved.error);problem="De gevonden waarde kon niet worden opgeslagen.";break;}
+      if(saved.done){
+        filled+=1;
+        found.insertAdjacentHTML("beforeend",'<li translate="no"><span>'+E(item.name)+'</span><strong>'+E(moneyFormat.format(value))+'</strong></li>');
+      }
+    }
+    if(!active())break;
+  }
+  if(hh!==home)return;
+  /* Niet opnieuw tekenen als er iets anders open staat of iemand aan het zoeken is. */
+  if($("#list")){$("#list").innerHTML=list();$("#item-summary").textContent=itemSummary();}
+  if(!active())return;
+  status.innerHTML='<p><strong>'+filled+(filled===1?" waarde ingevuld":" waarden ingevuld")+'</strong></p>'+(problem?'<p>'+E(problem)+'</p>':filled<n?'<p>Voor '+(n-filled)+(n-filled===1?" voorwerp":" voorwerpen")+' is niets gevonden. Vul merk en model in voor een beter resultaat.</p>':'');
+  stop.textContent="Sluiten";
+};

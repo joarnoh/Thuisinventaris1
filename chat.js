@@ -14,7 +14,7 @@ const byTime=function(a,b){return a.created_at<b.created_at?-1:a.created_at>b.cr
 /* Wordt bij elke render aangeroepen: start de chat bij binnenkomst in een familie en stopt hem bij vertrek. */
 function syncChat(){
   const home=user&&hasFamily&&!busy&&!onboarding?hh:null;
-  if(home===chatHome)return;
+  if(home===chatHome)return openLinkedChat();
   stopChat();
   chatHome=home;
   if(home)startChat(home);
@@ -100,7 +100,14 @@ async function addMessages(list){
   chatMessages=chatMessages.concat(added).sort(byTime);
   chatChanged();
 }
+/* Een tik op een melding opent de app op #chat. */
+function openLinkedChat(){
+  if(location.hash!=="#chat"||!chatReady)return;
+  history.replaceState(null,"","#spullen");
+  if(!chatOpen)openChat();
+}
 function chatChanged(){
+  openLinkedChat();
   if(chatOpen){drawMessages();if(!document.hidden)chatMarkRead();}
   drawChatButton();
 }
@@ -204,6 +211,7 @@ document.addEventListener("submit",async function(e){
   if(r.error)return oops(r.error,"Bericht versturen lukt niet. Je tekst is bewaard.");
   if(chatHome!==home)return;
   if(field.value.trim()===body){field.value="";growField(field);}
+  pushMessage(r.data.id);
   await addMessages([r.data]);
   drawMessages(true);
 });

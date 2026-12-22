@@ -54,6 +54,7 @@ V.instellingen = function() {
       </div>
     </div>
 
+    ${pushSection()}
     <h2 class="s">Account</h2>
 
     <div class="card">
@@ -64,7 +65,7 @@ V.instellingen = function() {
 
       <div class="row">
         <span>Web-versie</span>
-        <span>1.3</span>
+        <span>1.4</span>
       </div>
 
       <div class="row">
