@@ -59,16 +59,16 @@ V.verdeling=function(){
   if(estateFilter&&estateFilter!=="open"&&!partyName(estateFilter))estateFilter="";
   const parties=r.rows.map(function(x){
     const id='data-id="'+E(x.party.id)+'"';
-    return '<div class="row party"><div><strong>'+E(x.party.name)+'</strong><small>'+x.items.length+(x.items.length===1?' voorwerp':' voorwerpen')+', aandeel '+x.party.share+'</small></div>'+
+    return '<div class="row party"><div><strong translate="no">'+E(x.party.name)+'</strong><small>'+x.items.length+(x.items.length===1?' voorwerp':' voorwerpen')+', aandeel '+x.party.share+'</small></div>'+
       '<div class="party-amounts"><strong>'+E(euro(x.received))+'</strong><small>Recht op '+E(euro(x.due))+'. '+E(balanceText(x))+'</small></div>'+
       '<div class="party-actions"><button class="tx" data-a="party" '+id+' aria-label="'+E(x.party.name)+' wijzigen">Wijzigen</button><button class="tx red" data-a="delparty" '+id+' aria-label="'+E(x.party.name)+' verwijderen">Verwijderen</button></div></div>';
   }).join("");
-  const filter=function(key,label,count){return '<button type="button" data-a="estatefilter" data-n="'+E(key)+'" aria-pressed="'+(estateFilter===key)+'">'+E(label)+'<span>'+count+'</span></button>';};
+  const filter=function(key,label,count,own){return '<button type="button" data-a="estatefilter" data-n="'+E(key)+'" aria-pressed="'+(estateFilter===key)+'"><b'+(own?' translate="no"':'')+'>'+E(label)+'</b><span>'+count+'</span></button>';};
   const shown=items.filter(function(i){const p=partyName(estateAlloc[i.id])?estateAlloc[i.id]:"open";return !estateFilter||p===estateFilter;});
   const rows=shown.map(function(i){
-    return '<div class="estate-item"><div>'+E(i.name)+'<small>'+E(i.location)+', '+E(pieces(i.quantity))+'</small></div><div class="it-value">'+(i.estimated_value===null?'<small>Geen waarde</small>':E(euro(itemCents(i))))+'</div>'+
+    return '<div class="estate-item"><div><span translate="no">'+E(i.name)+'</span><small><span translate="no">'+E(i.location)+'</span>, <span>'+E(pieces(i.quantity))+'</span></small></div><div class="it-value">'+(i.estimated_value===null?'<small>Geen waarde</small>':E(euro(itemCents(i))))+'</div>'+
       '<label><select data-allocate="'+E(i.id)+'" aria-label="'+E(i.name)+' gaat naar"><option value="">Nog niet verdeeld</option>'+
-      estateParties.map(function(p){return '<option value="'+E(p.id)+'"'+(estateAlloc[i.id]===p.id?' selected':'')+'>'+E(p.name)+'</option>';}).join("")+'</select></label></div>';
+      estateParties.map(function(p){return '<option value="'+E(p.id)+'" translate="no"'+(estateAlloc[i.id]===p.id?' selected':'')+'>'+E(p.name)+'</option>';}).join("")+'</select></label></div>';
   }).join("");
 
   return head(add)+'<div class="card">'+parties+'</div>'+
@@ -76,7 +76,7 @@ V.verdeling=function(){
     (r.noValue?'<p class="estate-help">'+noValueText(r.noValue)+' Vul de waarde in via Spullen, Bewerken.</p>':'')+
     '<p class="estate-help">Alleen toegewezen spullen tellen mee. Ga uit van de huidige marktwaarde (wat je er bij verkoop voor krijgt), niet van de nieuwprijs, en spreek samen één waarderingsdatum af. Dit is een rekenhulp, geen juridisch advies. Schulden, geld en het huis zitten er niet in. Alle leden van je familie kunnen deze pagina zien en wijzigen.</p>'+
     '<h2 class="s">Spullen</h2><div class="streets" role="group" aria-label="Filter op verdeling">'+filter("","Alles",items.length)+filter("open","Nog niet verdeeld",r.open.length)+
-    r.rows.map(function(x){return filter(x.party.id,x.party.name,x.items.length);}).join("")+'</div>'+
+    r.rows.map(function(x){return filter(x.party.id,x.party.name,x.items.length,true);}).join("")+'</div>'+
     '<div>'+(rows||'<div class="empty">'+(items.length?'Hier staan geen voorwerpen.':'Er staan nog geen voorwerpen in je inventaris.')+'</div>')+'</div>'+
     '<div class="inventory-tools"><button class="tx" data-a="printestate">Verdeling afdrukken</button><a class="tx" href="#spullen">Terug naar spullen</a></div>';
 };
@@ -104,18 +104,18 @@ A.delparty=function(id){
 A.printestate=function(){
   const r=estateResult();
   const table=function(list){
-    return "<table><thead><tr><th>Voorwerp</th><th>Merk / model</th><th>Serienummer</th><th>Locatie</th><th>Aantal</th><th>Waarde totaal</th></tr></thead><tbody>"+list.map(function(i){
-      return "<tr>"+[i.name,[i.brand,i.model].filter(Boolean).join(" / "),i.serial_number,i.location,i.quantity,i.estimated_value===null?"Geen waarde":euro(itemCents(i))].map(function(v){return "<td>"+E(v)+"</td>";}).join("")+"</tr>";
+    return "<table><thead><tr><th>Voorwerp</th><th>Merk / model</th><th>Serienummer</th><th>Locatie</th><th>Aantal</th><th>Waarde totaal</th></tr></thead><tbody translate='no'>"+list.map(function(i){
+      return "<tr>"+[i.name,[i.brand,i.model].filter(Boolean).join(" / "),i.serial_number,i.location,i.quantity,i.estimated_value===null?t("Geen waarde"):euro(itemCents(i))].map(function(v){return "<td>"+E(v)+"</td>";}).join("")+"</tr>";
     }).join("")+"</tbody></table>";
   };
-  printPage("<h1>Boedelverdeling</h1><p>Afgedrukt op "+E(new Date().toLocaleDateString("nl-NL"))+". Geschatte waarden, ingevuld door de gebruikers. Totaal verdeeld: "+E(euro(r.total))+".</p>"+
-    "<table><thead><tr><th>Persoon</th><th>Aandeel</th><th>Recht op</th><th>Ontvangt aan spullen</th><th>Verrekening</th></tr></thead><tbody>"+r.rows.map(function(x){
-      return "<tr>"+[x.party.name,x.party.share,euro(x.due),euro(x.received),balanceText(x)].map(function(v){return "<td>"+E(v)+"</td>";}).join("")+"</tr>";
+  printPage("<h1>Boedelverdeling</h1><p>Afgedrukt op "+E(new Date().toLocaleDateString(locale()))+". Geschatte waarden, ingevuld door de gebruikers. Totaal verdeeld: "+E(euro(r.total))+".</p>"+
+    "<table><thead><tr><th>Persoon</th><th>Aandeel</th><th>Recht op</th><th>Ontvangt aan spullen</th><th>Verrekening</th></tr></thead><tbody translate='no'>"+r.rows.map(function(x){
+      return "<tr>"+[x.party.name,x.party.share,euro(x.due),euro(x.received),t(balanceText(x))].map(function(v){return "<td>"+E(v)+"</td>";}).join("")+"</tr>";
     }).join("")+"</tbody></table>"+paymentLines(r.rows).map(function(l){return "<p>"+E(l)+"</p>";}).join("")+
     (r.noValue?"<p>"+noValueText(r.noValue)+"</p>":"")+
-    r.rows.map(function(x){return "<h2>"+E(x.party.name)+"</h2>"+(x.items.length?table(x.items):"<p>Geen voorwerpen.</p>");}).join("")+
+    r.rows.map(function(x){return "<h2 translate='no'>"+E(x.party.name)+"</h2>"+(x.items.length?table(x.items):"<p>Geen voorwerpen.</p>");}).join("")+
     (r.open.length?"<h2>Nog niet verdeeld</h2>"+table(r.open):"")+
-    "<h2>Akkoord</h2>"+r.rows.map(function(x){return "<p class='sign'>"+E(x.party.name)+"<br><br>Datum: ____________________ &nbsp; Handtekening: ______________________________</p>";}).join(""));
+    "<h2>Akkoord</h2>"+r.rows.map(function(x){return "<p class='sign'><span translate='no'>"+E(x.party.name)+"</span><br><br>Datum: ____________________ &nbsp; Handtekening: ______________________________</p>";}).join(""));
 };
 
 document.addEventListener("change",async function(e){

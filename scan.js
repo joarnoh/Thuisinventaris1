@@ -124,7 +124,7 @@ function showScanResult(title, message, state, code) {
     '<div class="scan-result-card" data-state="' + E(state || "info") + '">' +
       "<strong>" + E(title) + "</strong>" +
       "<p>" + E(message || "") + "</p>" +
-      (code ? "<code>" + E(code) + "</code>" : "") +
+      (code ? "<code translate=\"no\">" + E(code) + "</code>" : "") +
     "</div>";
 }
 
@@ -146,6 +146,17 @@ async function handleInventoryScan(rawValue) {
   if (!raw) {
     showScanResult("Geen code ingevoerd", "Vul een QR-code, EAN of ISBN in.", "warning");
     setScanStatus("Wacht op een code.", "warning");
+    return;
+  }
+
+  const boxCode = boxCodeFrom(raw);
+  if (boxCode) {
+    if (boxByCode(boxCode)) {
+      location.hash = "#doos/" + boxCode;
+      return;
+    }
+    showScanResult("Doos niet gevonden", "Deze doos bestaat niet meer of hoort bij een andere familie.", "warning", boxCode);
+    setScanStatus("QR-code van een onbekende doos gelezen.", "warning");
     return;
   }
 
@@ -176,7 +187,7 @@ async function handleInventoryScan(rawValue) {
     await lookupIsbn(editor);
     const lookupStatus = editor.querySelector("#lookup-status");
     const message = lookupStatus ? lookupStatus.textContent : "Controleer de boekgegevens en vul ontbrekende gegevens aan.";
-    const found = /gevonden via/i.test(message);
+    const found = !!lookupStatus && lookupStatus.dataset.found === "1";
     showScanResult(found ? "Boek herkend" : "ISBN gelezen, boek niet gevonden", message, found ? "success" : "warning", detected.code);
     setScanStatus(found ? "Boek herkend. Controleer de gegevens in het formulier." : "ISBN gelezen, maar geen boekrecord gevonden.", found ? "success" : "warning");
     return;
@@ -207,7 +218,7 @@ async function handleInventoryScan(rawValue) {
     await lookupEan(editor);
     const lookupStatus = editor.querySelector("#lookup-status");
     const message = lookupStatus ? lookupStatus.textContent : "Vul de productgegevens handmatig in.";
-    const found = /gegevens gevonden/i.test(message);
+    const found = !!lookupStatus && lookupStatus.dataset.found === "1";
     showScanResult(found ? "Product herkend" : "Barcode gelezen, product niet gevonden", message, found ? "success" : "warning", detected.code);
     setScanStatus(found ? "Product herkend. Controleer de gegevens in het formulier." : "Barcode gelezen, maar geen productrecord gevonden. Je kunt het product zelf invoeren.", found ? "success" : "warning");
     return;

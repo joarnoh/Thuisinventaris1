@@ -49,6 +49,9 @@ V.instellingen = function() {
           <span class="theme-switch-thumb"></span>
         </button>
       </div>
+      <div class="row">
+        ${languageSelect()}
+      </div>
     </div>
 
     <h2 class="s">Account</h2>
@@ -56,12 +59,12 @@ V.instellingen = function() {
     <div class="card">
       <a class="row" href="#profiel">
         <span>Mijn profiel</span>
-        <span>${E(user)} ›</span>
+        <span translate="no">${E(user)} ›</span>
       </a>
 
       <div class="row">
         <span>Web-versie</span>
-        <span>1.2</span>
+        <span>1.3</span>
       </div>
 
       <div class="row">
@@ -69,6 +72,17 @@ V.instellingen = function() {
           Uitloggen
         </button>
       </div>
+    </div>
+
+    <h2 class="s">Hulp en informatie</h2>
+
+    <div class="card">
+      <button type="button" class="row" data-a="help">
+        <span class="help-label"><i class="help-mark" aria-hidden="true" translate="no">?</i>Uitleg van de app</span>
+        <span aria-hidden="true">›</span>
+      </button>
+      <a class="row" href="#voorwaarden"><span>Gebruiksvoorwaarden</span><span aria-hidden="true">›</span></a>
+      <a class="row" href="#privacy"><span>Privacyverklaring</span><span aria-hidden="true">›</span></a>
     </div>
     </div>
   `;

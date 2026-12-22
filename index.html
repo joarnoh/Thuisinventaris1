@@ -2,19 +2,19 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com https://world.openfoodfacts.org https://world.openproductsfacts.org https://world.openbeautyfacts.org https://world.openpetfoodfacts.org https://openlibrary.org https://www.googleapis.com https://prices.openfoodfacts.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://world.openfoodfacts.org https://world.openproductsfacts.org https://world.openbeautyfacts.org https://world.openpetfoodfacts.org https://openlibrary.org https://www.googleapis.com https://prices.openfoodfacts.org; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Thuisinventaris</title>
 <meta name="description" content="Houd eenvoudig overzicht over je spullen, opslagplekken en gedeelde huishoudeninventaris.">
 <meta name="theme-color" content="#ffffff">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="tokens.css?v=20261222-rustig">
-<link rel="stylesheet" href="style.css?v=20261224-verdeling">
+<link rel="stylesheet" href="tokens.css?v=20261225-dozen-chat">
+<link rel="stylesheet" href="style.css?v=20261225-dozen-chat">
 </head>
 <body>
 <header class="nav g">
   <div>
-    <a class="brand" href="#spullen">Thuisinventaris</a>
+    <a class="brand" translate="no" href="#spullen">Thuisinventaris</a>
     <a class="settings-link" href="#instellingen" aria-label="Instellingen">
       <svg class="gear" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="3"/>
@@ -33,28 +33,37 @@
     <a href="#familie"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.7a3.5 3.5 0 010 6.6M18 14.2a6.5 6.5 0 013.5 5.8"/></svg>Familie</a>
   </div>
 </nav>
+<button type="button" id="chat-button" hidden aria-label="Familiechat openen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-8 8H4l1.8-3.2A8 8 0 1121 12z"/><path d="M9 10.5h7M9 14h4"/></svg><span hidden translate="no"></span></button>
+<section id="chat" role="dialog" aria-labelledby="chat-title" hidden></section>
 <div id="shw" role="dialog" aria-modal="true"></div>
 <div id="t" class="toast" role="status"></div>
-<script src="config.js"></script>
-<script src="supabase.js"></script>
-<script src="core.js?v=20261224-verdeling"></script>
-<script src="db.js?v=20261224-verdeling"></script>
-<script src="ui.js?v=20261221-auth-security"></script>
+<script src="config.js?v=20261225-dozen-chat"></script>
+<script src="supabase.js?v=20261225-dozen-chat"></script>
+<script src="vertalingen.js?v=20261225-dozen-chat"></script>
+<script src="taal.js?v=20261225-dozen-chat"></script>
+<script src="core.js?v=20261225-dozen-chat"></script>
+<script src="db.js?v=20261225-dozen-chat"></script>
+<script src="ui.js?v=20261225-dozen-chat"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-<script src="login.js?v=20261222-rustig"></script>
-<script src="spullen.js?v=20261224-verdeling"></script>
-<script src="scan.js?v=20261224-verdeling"></script>
-<script src="locaties.js?v=20261222-rustig"></script>
-<script src="familie.js?v=20261222-rustig"></script>
-<script src="profiel.js?v=20261222-rustig"></script>
-<script src="instellingen.js?v=20261222-rustig"></script>
-<script src="router.js?v=20261222-rustig"></script>
-<script src="actions.js?v=20261222-rustig"></script>
-<script src="forms.js?v=20261221-auth-security"></script>
-<script src="inventory.js?v=20261224-verdeling"></script>
-<script src="opzoeken.js?v=20261224-verdeling"></script>
-<script src="verdeling.js?v=20261224-verdeling"></script>
-<script src="tabbar.js?v=20261222-rustig"></script>
-<script src="main.js"></script>
+<script src="login.js?v=20261225-dozen-chat"></script>
+<script src="spullen.js?v=20261225-dozen-chat"></script>
+<script src="scan.js?v=20261225-dozen-chat"></script>
+<script src="locaties.js?v=20261225-dozen-chat"></script>
+<script src="familie.js?v=20261225-dozen-chat"></script>
+<script src="profiel.js?v=20261225-dozen-chat"></script>
+<script src="instellingen.js?v=20261225-dozen-chat"></script>
+<script src="router.js?v=20261225-dozen-chat"></script>
+<script src="actions.js?v=20261225-dozen-chat"></script>
+<script src="forms.js?v=20261225-dozen-chat"></script>
+<script src="inventory.js?v=20261225-dozen-chat"></script>
+<script src="opzoeken.js?v=20261225-dozen-chat"></script>
+<script src="verdeling.js?v=20261225-dozen-chat"></script>
+<script src="qrcode.js?v=20261225-dozen-chat"></script>
+<script src="dozen.js?v=20261225-dozen-chat"></script>
+<script src="chat.js?v=20261225-dozen-chat"></script>
+<script src="juridisch.js?v=20261225-dozen-chat"></script>
+<script src="welkom.js?v=20261225-dozen-chat"></script>
+<script src="tabbar.js?v=20261225-dozen-chat"></script>
+<script src="main.js?v=20261225-dozen-chat"></script>
 </body>
 </html>

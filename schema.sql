@@ -211,7 +211,7 @@ begin
 end $$;
 
 -- ===== Uitnodigingslink accepteren =====
--- Wie als enige in een eigen familie zit, neemt locaties, voorwerpen en handleidingen mee.
+-- Wie als enige in een eigen familie zit, neemt locaties, voorwerpen, dozen en handleidingen mee.
 create function public.accept_invitation_link(p_token text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -295,6 +295,11 @@ begin
 
         insert into public.locations (id, household_id, name)
         values (v_new_location_id, v_invitation.household_id, v_new_location_name);
+
+        -- vóór de voorwerpen, zodat die in hun doos blijven
+        update public.boxes
+        set household_id = v_invitation.household_id, location_id = v_new_location_id
+        where household_id = v_old_household_id and location_id = v_location.id;
 
         for v_item in
           select id, qr from public.items
@@ -541,6 +546,151 @@ revoke all on public.estate_parties, public.estate_allocations from anon, authen
 grant select, insert, delete on public.estate_parties to authenticated;
 grant update (name, share) on public.estate_parties to authenticated;
 grant select, insert, update, delete on public.estate_allocations to authenticated;
+
+-- ===== Dozen met QR-code =====
+create table public.boxes (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references public.households(id) on delete cascade,
+  location_id uuid not null,
+  -- staat in de QR-code op de doos en verandert nooit, ook niet als de doos mee verhuist naar een andere familie
+  code text not null unique default 'BOX-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))
+    check (code ~ '^BOX-[0-9A-F]{8}$'),
+  name text not null check (char_length(name) between 1 and 80),
+  notes text check (char_length(notes) <= 1000),
+  created_at timestamptz not null default now(),
+  foreign key (household_id, location_id) references public.locations (household_id, id)
+);
+create index boxes_household_idx on public.boxes (household_id, location_id);
+
+-- Een voorwerp zit in hooguit één doos.
+create table public.box_items (
+  item_id uuid primary key references public.items(id) on delete cascade,
+  box_id uuid not null references public.boxes(id) on delete cascade
+);
+create index box_items_box_idx on public.box_items (box_id);
+
+alter table public.boxes enable row level security;
+alter table public.box_items enable row level security;
+
+create policy "dozen van eigen huishouden" on public.boxes for all to authenticated
+  using (public.is_member(household_id)) with check (public.is_member(household_id));
+
+-- Voorwerp en doos moeten bij hetzelfde, eigen huishouden horen.
+create policy "doosinhoud van eigen huishouden" on public.box_items for all to authenticated
+  using (exists (
+    select 1 from public.boxes b where b.id = box_items.box_id and public.is_member(b.household_id)
+  ))
+  with check (exists (
+    select 1 from public.boxes b
+    join public.items i on i.household_id = b.household_id
+    where b.id = box_items.box_id and i.id = box_items.item_id and public.is_member(b.household_id)
+  ));
+
+-- Verhuist een voorwerp naar een andere plek dan zijn doos, dan zit het niet meer in die doos.
+create function public.leave_box_on_move() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.box_items bi using public.boxes b
+  where bi.item_id = new.id and b.id = bi.box_id and b.location_id <> new.location_id;
+  return null;
+end $$;
+create trigger items_leave_box_on_move after update of location_id on public.items
+  for each row when (old.location_id is distinct from new.location_id)
+  execute function public.leave_box_on_move();
+
+-- Doos en inhoud in één keer opslaan. De voorwerpen krijgen de locatie van de doos.
+create function public.save_box(
+  p_id uuid, p_name text, p_location_id uuid, p_notes text, p_item_ids uuid[]
+) returns uuid
+language plpgsql security invoker set search_path = '' as $$
+declare
+  v_household uuid;
+  v_box uuid := p_id;
+  v_items uuid[] := coalesce(p_item_ids, '{}');
+begin
+  select household_id into v_household from public.members where user_id = auth.uid();
+  if v_household is null then
+    raise exception 'Je bent niet gekoppeld aan een familie.';
+  end if;
+
+  if v_box is null then
+    v_box := pg_catalog.gen_random_uuid();
+    insert into public.boxes (id, household_id, location_id, name, notes)
+    values (v_box, v_household, p_location_id, p_name, p_notes);
+  else
+    update public.boxes set name = p_name, location_id = p_location_id, notes = p_notes
+    where id = v_box and household_id = v_household;
+    if not found then
+      raise exception 'Deze doos bestaat niet meer.';
+    end if;
+  end if;
+
+  delete from public.box_items where box_id = v_box and item_id <> all (v_items);
+  update public.items set location_id = p_location_id
+  where household_id = v_household and id = any (v_items) and location_id <> p_location_id;
+  insert into public.box_items (item_id, box_id)
+  select id, v_box from public.items where household_id = v_household and id = any (v_items)
+  on conflict (item_id) do update set box_id = excluded.box_id;
+
+  return v_box;
+end $$;
+
+-- ===== Familiechat =====
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  household_id uuid not null references public.households(id) on delete cascade,
+  -- wie zijn account verwijdert, neemt zijn berichten mee
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) <= 2000 and body ~ '\S'),
+  created_at timestamptz not null default now()
+);
+create index messages_household_idx on public.messages (household_id, created_at desc, id desc);
+create index messages_user_idx on public.messages (user_id);
+
+alter table public.messages enable row level security;
+
+create policy "familie leest berichten" on public.messages for select to authenticated
+  using (public.is_member(household_id));
+create policy "familielid stuurt berichten" on public.messages for insert to authenticated
+  with check (user_id = auth.uid() and public.is_member(household_id));
+create policy "eigen berichten verwijderen" on public.messages for delete to authenticated
+  using (user_id = auth.uid() and public.is_member(household_id));
+
+-- Namen voor in de chat; andere profielgegevens blijven privé.
+create function public.list_household_members()
+returns table (user_id uuid, name text)
+language sql stable security definer set search_path = '' as $$
+  select m.user_id, coalesce(nullif(p.first_name, ''), nullif(p.username, ''))
+  from public.members me
+  join public.members m on m.household_id = me.household_id
+  left join public.profiles p on p.user_id = m.user_id
+  where me.user_id = auth.uid()
+  order by m.joined_at, m.user_id
+$$;
+
+revoke all on public.boxes, public.box_items, public.messages from anon, authenticated;
+grant select, delete on public.boxes to authenticated;
+grant insert (id, household_id, location_id, name, notes), update (location_id, name, notes) on public.boxes to authenticated;
+grant select, insert, update, delete on public.box_items to authenticated;
+grant select, delete on public.messages to authenticated;
+-- afzender en tijd bepaalt de database zelf
+grant insert (household_id, body) on public.messages to authenticated;
+
+revoke execute on function public.leave_box_on_move() from public, anon, authenticated;
+revoke execute on function public.save_box(uuid, text, uuid, text, uuid[]), public.list_household_members() from public, anon;
+grant execute on function public.save_box(uuid, text, uuid, text, uuid[]), public.list_household_members() to authenticated;
+
+-- Nieuwe berichten direct doorgeven aan open apps (Supabase Realtime houdt zich aan de leesregels hierboven).
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+    and not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages'
+    ) then
+    alter publication supabase_realtime add table public.messages;
+  end if;
+end $$;
 
 -- Privé-opslag: bestanden zijn niet publiek en worden alleen via tijdelijke signed URLs geopend.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

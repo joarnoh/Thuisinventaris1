@@ -4,8 +4,8 @@ const pieces=n=>n+(Number(n)===1?" stuk":" stuks");
 V.spullen=function(){
   const loans=items.filter(i=>i.loanedTo).length;
   const total=items.reduce((sum,i)=>sum+(Number(i.estimated_value)||0)*(Number(i.quantity)||1),0);
-  const money=new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR"}).format(total);
-  const street=(name,label,count)=>`<button type="button" data-a="go" data-n="${E(name)}" aria-pressed="${q===name}">${E(label)}<span>${count}</span></button>`;
+  const money=moneyFormat.format(total);
+  const street=(name,label,count)=>`<button type="button" data-a="go" data-n="${E(name)}" aria-pressed="${q===name}"><b${name?' translate="no"':""}>${E(label)}</b><span>${count}</span></button>`;
 
   return `
     <div class="top pg">
