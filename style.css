@@ -397,10 +397,12 @@ label.check > span { min-width: 0; line-height: var(--lh); overflow-wrap: anywhe
 body.has-chat main { padding-bottom: 112px; }
 #chat { position: fixed; z-index: 18; right: 28px; bottom: 28px; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 380px; height: min(600px, calc(100vh - 56px)); overflow: hidden; border-radius: var(--r-large); background: var(--surface); box-shadow: var(--shadow); animation: rise .2s var(--ease); }
 #chat header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 10px 12px 18px; border-bottom: 1px solid var(--line); }
+#chat header > div { flex: 1; min-width: 0; }
 #chat h2 { font-size: var(--t-group); }
 #chat header p { color: var(--muted); font-size: var(--t-label); }
 #chat .icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
 #chat .icon:hover { background: var(--sunken); color: var(--text); }
+#chat .chat-avatar, #chat .back-arrow { display: none; }
 #chat .send, #chat .send:hover { background: var(--accent); color: var(--on-accent); }
 #chat-messages { display: flex; flex-direction: column; gap: 6px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
 #chat-messages:focus-visible { outline-offset: -2px; }
@@ -588,10 +590,10 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
 /* ===== Mobiel en tablet ===== */
 @media (max-width: 859px) {
   body:not(.out) { padding-left: 0; }
-  main { padding: 16px 24px calc(100px + env(safe-area-inset-bottom, 0px)); }
-  .nav { position: sticky; inset: 0 auto auto 0; width: auto; padding-top: env(safe-area-inset-top, 0px); background: var(--bg); border: 0; }
+  main { padding: 28px 24px calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .nav { position: sticky; inset: 0 auto auto 0; width: auto; padding-top: env(safe-area-inset-top, 0px); border: 0; border-bottom: 1px solid var(--line-bar); }
   .nav > div { flex-direction: row; align-items: center; height: var(--bar); padding: 0 24px; }
-  .brand { padding: 10px 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .brand { padding: 10px 0; font-size: 15px; font-weight: 600; }
   .settings-link { justify-content: center; width: 44px; height: 44px; margin-right: -11px; padding: 0; }
   .settings-link span { display: none; }
   .nav .gear { width: 23px; height: 23px; }
@@ -726,9 +728,31 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   .tabs svg { width: 22px; height: 22px; }
   #chat-button { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); width: 52px; height: 52px; }
   #chat-button svg { width: 24px; height: 24px; }
-  #chat header { padding-block: 6px; }
-  #chat-messages { gap: 5px; padding: 12px; }
   .msg { padding: 6px 11px; }
+}
+
+/* ===== Chat op een telefoon: het hele scherm =====
+   Ook met de telefoon gekanteld. Dezelfde voorwaarde staat als CHAT_FULL in chat.js.
+   De pagina erachter verdwijnt, zodat er niets doorschijnt rond het toetsenbord. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  html:has(body.chat-open), body.chat-open { overflow: hidden; background: var(--side); }
+  body.chat-open > :is(.nav, main, .tabs) { display: none; }
+  body.chat-open .toast { bottom: auto; top: calc(var(--chat-top, 0px) + 76px + env(safe-area-inset-top, 0px)); }
+  #chat { inset: var(--chat-top, 0px) 0 auto; width: auto; height: var(--chat-height, 100dvh); border-radius: 0; background: var(--side); box-shadow: none; animation: none; }
+  #chat header { justify-content: flex-start; gap: 10px; min-height: 60px; padding: calc(6px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 6px calc(4px + env(safe-area-inset-left, 0px)); border-color: var(--line-bar); touch-action: none; }
+  #chat header p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #chat header .icon { order: -1; color: var(--link); }
+  #chat .back-arrow { display: block; }
+  #chat .cross { display: none; }
+  #chat .chat-avatar { order: -1; display: grid; flex: none; place-items: center; width: 40px; height: 40px; margin-left: -6px; border-radius: 50%; background: var(--tint); color: var(--link); }
+  #chat .chat-avatar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #chat-messages { gap: 6px; padding: 12px calc(12px + env(safe-area-inset-right, 0px)) 12px calc(12px + env(safe-area-inset-left, 0px)); background: var(--chat-bg); }
+  #chat-messages .chat-day { align-self: center; margin: 8px 0; padding: 3px 12px; border-radius: var(--r); background: var(--surface); }
+  #chat-messages .msg:not(.mine) { background: var(--surface); }
+  #chat-messages .msg.mine { background: var(--chat-mine); }
+  #chat-form { padding: 8px calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); border-color: var(--line-bar); }
+  /* Met het toetsenbord open is er onderin geen randje voor de veegbalk nodig. */
+  #chat.typing #chat-form { padding-bottom: 8px; }
 }
 
 @media (max-width: 720px) {
@@ -737,15 +761,12 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
 }
 
 @media (max-width: 640px) {
-  main { padding-inline: 16px; padding-top: 8px; }
+  main { padding-inline: 16px; padding-top: 20px; }
   .nav > div { padding: 0 16px; }
-  /* Past de knop niet naast een lang woord in de kop, dan zakt hij eronder. */
-  .top.pg { flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-  .top.pg > div { display: contents; }
-  .top.pg h1 { flex: 1 1 min-content; max-width: 100%; }
-  .top.pg p { order: 1; flex: 1 0 100%; margin: 0; }
-  /* Bij deze lange kop staat de uitleg direct onder de titel en de knop daaronder. */
-  .top.pg:has([data-a="printinsurance"]) p { order: 0; margin-bottom: 8px; }
+  /* De hoofdknop staat los onder de titel en uitleg, over de volle breedte. */
+  .top.pg { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 20px; }
+  .top.pg .b1 { min-height: 46px; }
+  .top.pg .add { justify-content: center; }
   .streets { margin-inline: -16px; padding-inline: 16px; }
   .inventory-tools { justify-content: space-between; gap: 0 12px; }
   .inventory-tools .tx { font-size: var(--t-small); }
@@ -763,8 +784,6 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   .manual-upload .b1 { justify-self: stretch; }
   .box-page { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .box-label .qr { max-width: 240px; }
-  #chat { inset: var(--chat-top, 0px) 0 auto; width: auto; height: var(--chat-height, 100dvh); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); border-radius: 0; animation: none; }
-  body.chat-open { overflow: hidden; }
   .estate-item { grid-template-columns: minmax(0, 1fr) auto; }
   .estate-item label { grid-column: 1 / -1; }
   .party-amounts { flex: 1 1 100%; text-align: left; }
@@ -795,8 +814,6 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
 
 @media (max-width: 350px) {
   :is(:lang(de), :lang(fr)) .tabs a { font-size: 10px; }
-  .top.pg h1 { font-size: 22px; }
-  .top .add { padding-inline: 9px 11px; gap: 5px; font-size: var(--t-small); }
   .inventory-tools .tx { font-size: 13px; }
 }
 

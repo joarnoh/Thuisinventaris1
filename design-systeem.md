@@ -23,10 +23,13 @@ Bekijk alle onderdelen in het echt in [`design-systeem.html`](design-systeem.htm
 | `--text` | `#1c1e22` | `#f1f2f4` | Tekst |
 | `--muted` | `#636872` | `#a7acb6` | Uitleg en details |
 | `--line` | `#e7e9ec` | `#34373c` | Haarlijnen |
+| `--line-bar` | `#d3d7dd` | `#43474e` | Rand van de bovenbalk en van de chat op een telefoon |
 | `--line-strong` | `#8b909a` | `#7b818c` | Rand van invoervelden |
 | `--accent` | `#1a68c7` | `#2f74cf` | Hoofdknop, gekozen filter |
 | `--link` | `#1a68c7` | `#8dbbf7` | Tekstknoppen, huidige pagina |
 | `--tint` | `#e8f0fb` | `#26374f` | Vlak achter de huidige pagina |
+| `--chat-bg` | `#e9ecf0` | `#151618` | Achter de berichten op een telefoon |
+| `--chat-mine` | `#dceafc` | `#26406a` | Eigen bericht op een telefoon |
 
 Betekeniskleuren hebben elk een tekstkleur en een lichte vlakkleur: `--loan` (uitgeleend), `--warning` (vervalt binnenkort), `--danger` (verwijderen, fout) en `--success` (actief, gelukt).
 
@@ -61,9 +64,9 @@ Invoervelden zijn altijd minstens 16 px, anders zoomt een iPhone in. Bedragen en
 ## Indeling
 
 - **Vanaf 860 px:** vaste zijbalk van 236 px, inhoud maximaal 880 px breed.
-- **Smaller:** navigatie onderin, instellingen rechtsboven, inhoud over de volle breedte.
-- **Tot 768 px:** de compacte maten voor telefoons.
-- **Tot 640 px:** vensters schuiven van onderaf in en formulieren hebben één kolom.
+- **Smaller:** navigatie onderin, inhoud over de volle breedte. Bovenin een grijze balk met een lijn eronder voor de naam en instellingen, los van de paginatitel.
+- **Tot 768 px:** de compacte maten voor telefoons. De chat vult het hele scherm, ook op een gekantelde telefoon; de terugknop sluit hem.
+- **Tot 640 px:** de hoofdknop staat over de volle breedte onder de titel en uitleg, met 16 px ertussen. Vensters schuiven van onderaf in en formulieren hebben één kolom.
 - **Ondergrens:** 320 px breed, zonder horizontaal scrollen van de pagina.
 
 ## Onderdelen
