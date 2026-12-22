@@ -210,8 +210,6 @@ Serienummer|Serial number|Seriennummer|Numéro de série|序列号
 Opslaglocatie|Storage location|Lagerort|Emplacement de rangement|存放位置
 Geschatte waarde (€)|Estimated value (€)|Geschätzter Wert (€)|Valeur estimée (€)|估计价值（€）
 Bijv. 12,50|E.g. 12.50|z. B. 12,50|Ex. 12,50|例如 12.50
-Prijs via databronnen zoeken|Look up price|Preis suchen|Chercher le prix|查询价格
-Prijsgegevens ophalen…|Retrieving prices…|Preise werden abgerufen…|Récupération des prix…|正在获取价格…
 Houdbaar tot|Use by|Haltbar bis|À consommer avant|有效期至
 EAN / barcode|EAN / barcode|EAN / Barcode|EAN / code-barres|EAN / 条形码
 EAN opzoeken|Look up EAN|EAN suchen|Chercher l’EAN|查询 EAN
@@ -506,10 +504,30 @@ Samen met je familie|Together with your family|Gemeinsam mit deiner Familie|Avec
 Nodig huisgenoten uit bij Familie. Jullie delen dan dezelfde inventaris. Met de ronde knop rechtsonder open je de familiechat.|Invite housemates under Family. You then share the same inventory. The round button at the bottom right opens the family chat.|Lade Mitbewohner unter Familie ein. Ihr teilt dann dasselbe Inventar. Der runde Knopf unten rechts öffnet den Familienchat.|Invitez les membres du foyer dans Famille. Vous partagez alors le même inventaire. Le bouton rond en bas à droite ouvre la discussion familiale.|在“家庭”中邀请同住者，共享同一份清单。点击右下角的圆形按钮可打开家庭聊天。
 Bewaren, afdrukken en verdelen|Store, print and divide|Aufbewahren, drucken und teilen|Conserver, imprimer et partager|保存、打印和分割
 Onderaan bij Spullen vind je handleidingen, exporteren en afdrukken. Bij een erfenis of scheiding helpt Boedel verdelen om alles eerlijk te verdelen.|At the bottom of Items you will find manuals, export and print. For an inheritance or divorce, Divide estate helps you share everything fairly.|Unten bei Gegenstände findest du Anleitungen, Export und Drucken. Bei Erbschaft oder Scheidung hilft Nachlass teilen, alles gerecht aufzuteilen.|En bas de la page Objets, vous trouverez les modes d’emploi, l’export et l’impression. En cas d’héritage ou de divorce, Partager les biens aide à tout répartir équitablement.|在“物品”页面底部可找到说明书、导出和打印。遇到继承或离婚时，“财产分割”可帮助公平分配。
+Waarde zoeken|Find value|Wert suchen|Chercher la valeur|查询价值
+Zoeken…|Searching…|Wird gesucht…|Recherche…|搜索中…
+Waarde automatisch zoeken als ik niets invul|Look up the value automatically if I leave it empty|Wert automatisch suchen, wenn ich nichts eintrage|Chercher la valeur automatiquement si je ne saisis rien|未填写时自动查询价值
+Zoeken in Google Shopping, eBay en Google…|Searching Google Shopping, eBay and Google…|Suche in Google Shopping, eBay und Google…|Recherche dans Google Shopping, eBay et Google…|正在搜索 Google 购物、eBay 和 Google…
+Vul eerst een naam in.|Enter a name first.|Gib zuerst einen Namen ein.|Saisissez d’abord un nom.|请先输入名称。
+Tweedehands|Second-hand|Gebraucht|D’occasion|二手
+Nieuwprijs|Price when new|Neupreis|Prix neuf|全新价格
+De tweedehandswaarde is ingevuld.|The second-hand value has been filled in.|Der Gebrauchtwert wurde eingetragen.|La valeur d’occasion a été saisie.|已填入二手价值。
+De nieuwprijs is ingevuld. Tweedehands is je voorwerp meestal minder waard.|The price when new has been filled in. Second-hand, your item is usually worth less.|Der Neupreis wurde eingetragen. Gebraucht ist dein Gegenstand meist weniger wert.|Le prix neuf a été saisi. D’occasion, votre objet vaut généralement moins.|已填入全新价格，二手物品的价值通常更低。
+Bekijk de gevonden prijzen|View the prices found|Gefundene Preise ansehen|Voir les prix trouvés|查看找到的价格
+Schatting op basis van vraagprijzen. Controleer of de gevonden producten kloppen met jouw voorwerp.|Estimate based on asking prices. Check that the products found match your item.|Schätzung anhand von Angebotspreisen. Prüfe, ob die gefundenen Produkte zu deinem Gegenstand passen.|Estimation fondée sur des prix demandés. Vérifiez que les produits trouvés correspondent à votre objet.|根据标价估算，请核对找到的产品是否与您的物品一致。
+Zoeken in Google en eBay is nog niet ingeschakeld. De uitleg staat in INSTELLEN.md.|Searching Google and eBay is not enabled yet. See INSTELLEN.md.|Die Suche in Google und eBay ist noch nicht aktiviert. Siehe INSTELLEN.md.|La recherche dans Google et eBay n’est pas encore activée. Voir INSTELLEN.md.|尚未启用 Google 和 eBay 搜索，说明见 INSTELLEN.md。
+De sleutel voor het zoeken klopt niet. De beheerder moet SERPAPI_KEY in Supabase nakijken.|The search key is not correct. The administrator must check SERPAPI_KEY in Supabase.|Der Suchschlüssel stimmt nicht. Der Betreiber muss SERPAPI_KEY in Supabase prüfen.|La clé de recherche est incorrecte. L’administrateur doit vérifier SERPAPI_KEY dans Supabase.|搜索密钥不正确，管理员需检查 Supabase 中的 SERPAPI_KEY。
+Het tegoed voor zoekopdrachten is op. Probeer het later opnieuw.|The search allowance has been used up. Try again later.|Das Suchkontingent ist aufgebraucht. Versuche es später erneut.|Le quota de recherches est épuisé. Réessayez plus tard.|搜索额度已用完，请稍后重试。
+Je hebt vandaag het maximale aantal waarden opgezocht. Probeer het morgen opnieuw.|You have reached today’s maximum number of lookups. Try again tomorrow.|Du hast heute die maximale Anzahl Suchen erreicht. Versuche es morgen erneut.|Vous avez atteint le nombre maximal de recherches du jour. Réessayez demain.|您今天的查询次数已达上限，请明天再试。
+Google en eBay zijn nu niet bereikbaar. Probeer het later opnieuw.|Google and eBay cannot be reached right now. Try again later.|Google und eBay sind gerade nicht erreichbar. Versuche es später erneut.|Google et eBay sont injoignables. Réessayez plus tard.|目前无法连接 Google 和 eBay，请稍后重试。
+De gevonden waarde kon niet worden opgeslagen.|The value found could not be saved.|Der gefundene Wert konnte nicht gespeichert werden.|La valeur trouvée n’a pas pu être enregistrée.|无法保存找到的价值。
 `.trim().split("\n").map(function(line){const p=line.split("|");return [p[0],p.slice(1)];}));
 
 /* Zinnen met een variabel deel. {1|a|b}: a bij precies één, anders b. */
 const PATTERNS=[
+[/^(\d+) prij(?:s|zen)$/,["$1 {1|price|prices}","$1 {1|Preis|Preise}","$1 prix","$1 个价格"]],
+[/^Geen waarde gevonden voor (.+)\.$/,["No value found for $1.","Kein Wert für $1 gefunden.","Aucune valeur trouvée pour $1.","未找到 $1 的价值。"]],
+[/^Waarde van (.+) ingevuld: (.+)$/,["Value of $1 filled in: $2","Wert von $1 eingetragen: $2","Valeur de $1 saisie : $2","已填入 $1 的价值：$2"]],
 [/^(\d+) stuks?$/,["$1 {1|piece|pieces}","$1 Stück","$1 {1|pièce|pièces}","$1 件"]],
 [/^(\d+) voorwerp(?:en)?$/,["$1 {1|item|items}","$1 {1|Gegenstand|Gegenstände}","$1 {1|objet|objets}","$1 件物品"]],
 [/^(\d+) voorwerp(?:en)?, (\d+) stuks?$/,["$1 {1|item|items}, $2 {2|piece|pieces}","$1 {1|Gegenstand|Gegenstände}, $2 Stück","$1 {1|objet|objets}, $2 {2|pièce|pièces}","$1 种物品，共 $2 件"]],
