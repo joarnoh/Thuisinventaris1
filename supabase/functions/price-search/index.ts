@@ -3,6 +3,11 @@
 // De functie controleert zelf of iemand is ingelogd; "Verify JWT with legacy secret" mag daarom uit.
 
 const DAY_LIMIT = 20;      // zoekopdrachten per persoon per dag
+const NEW_LIMIT = 5;       // dezelfde limiet voor een account dat nog geen dag oud is
+const TOTAL_LIMIT = 30;    // alle accounts samen per dag, zodat een aanval niet op één dag het hele maandtegoed opmaakt
+const HEDGE_MS = 2500;     // zo lang wachten op genoeg tweedehandsprijzen voordat Google erbij komt
+const GRACE_MS = 600;      // genoeg prijzen gevonden: zo lang nog wachten op de andere bron
+const MAX_MS = 8000;       // daarna antwoorden met wat er gevonden is
 const CACHE_DAYS = 30;
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -68,9 +73,9 @@ const USED = /\b(tweedehands|2dehands|gebruikt|gebruikte|occasion|refurbished|us
 const USED_SITES = /(marktplaats\.nl|2dehands\.be|2ememain\.be|vinted\.|catawiki\.|boekwinkeltjes\.nl|rebuy\.|backmarket\.|swappie\.|kleinanzeigen\.de)/i;
 const safeUrl = (u: unknown) => { try { const x = new URL(String(u)); return x.protocol === "https:" ? x.href.slice(0, 900) : ""; } catch { return ""; } };
 
-async function serp(params: Record<string, string>) {
+async function serp(params: Record<string, string>, signal: AbortSignal) {
   const url = "https://serpapi.com/search.json?" + new URLSearchParams({ ...params, api_key: env("SERPAPI_KEY") });
-  const r = await fetch(url, { signal: AbortSignal.timeout(25000) });
+  const r = await fetch(url, { signal });
   const j = await r.json().catch(() => ({}));
   if (r.status === 401) throw new Error("key");
   if (r.status === 429) throw new Error("quota");
@@ -108,21 +113,28 @@ export async function search(q: Query) {
     if (!o.price || seen.has(id) || !matches(o.title, q)) return;
     seen.add(id); offers.push({ ...o, title: o.title.slice(0, 160), source: o.source.slice(0, 60) });
   });
-  const run = async (list: [string, Promise<Offer[]>][]) => {
-    const done = await Promise.allSettled(list.map((x) => x[1]));
-    done.forEach((d, i) => d.status === "fulfilled" ? add(d.value)
-      : (errors.push(String(d.reason?.message || d.reason)), console.error(list[i][0], errors.at(-1))));
+  const enough = () => offers.filter((o) => o.used).length >= 3;
+  let asked = 0, ready = () => {};
+  const plenty = new Promise<void>((ok) => { ready = ok; });
+  const stopAt = AbortSignal.timeout(MAX_MS);
+  const pause = (ms: number) => new Promise<void>((ok) => { setTimeout(ok, ms); });
+  const run = (name: string, params: Record<string, string>, read: (j: any) => Offer[]) => {
+    asked++;
+    return serp(params, stopAt).then((j) => { add(read(j)); if (enough()) ready(); }, (e) => {
+      errors.push(String(e?.message || e)); console.error(name, errors.at(-1));
+    });
   };
-  await run([
-    ["Google Shopping", serp({ engine: "google_shopping", q: text, gl: "nl", hl: "nl", google_domain: "google.nl" }).then(shoppingOffers)],
-    ["eBay", serp({ engine: "ebay", _nkw: text, ebay_domain: "ebay.nl" }).then(ebayOffers)],
+  const first = Promise.all([
+    run("Google Shopping", { engine: "google_shopping", q: text, gl: "nl", hl: "nl", google_domain: "google.nl" }, shoppingOffers),
+    run("eBay", { engine: "ebay", _nkw: text, ebay_domain: "ebay.nl" }, ebayOffers),
   ]);
-  let asked = 2;
   // Derde zoekopdracht alleen als er nog weinig tweedehandsprijzen zijn: dat spaart het maandtegoed.
-  if (offers.filter((o) => o.used).length < 3) {
-    asked = 3;
-    await run([["Google", serp({ engine: "google", q: text + " tweedehands prijs", gl: "nl", hl: "nl", google_domain: "google.nl", num: "20" }).then(webOffers)]]);
-  }
+  // Hij wacht hooguit even op een trage bron en loopt daarna gewoon tegelijk mee.
+  await Promise.race([first, plenty, pause(HEDGE_MS)]);
+  const third = enough() ? null
+    : run("Google", { engine: "google", q: text + " tweedehands prijs", gl: "nl", hl: "nl", google_domain: "google.nl", num: "20" }, webOffers);
+  // Genoeg tweedehandsprijzen: dan niet blijven wachten op een bron die blijft hangen.
+  await Promise.race([Promise.all([first, third]), plenty.then(() => pause(GRACE_MS))]);
   // Sleutel fout of tegoed op: dat is iets anders dan "niets gevonden".
   const stop = ["key", "quota"].find((e) => errors.includes(e));
   if (!offers.length && (stop || errors.length === asked)) return { error: stop || "unavailable" };
@@ -131,7 +143,7 @@ export async function search(q: Query) {
   const kind = used && (used.count >= 3 || !fresh) ? "used" : fresh ? "new" : null;
   const inRange = (o: Offer) => { const s = o.used ? used : fresh; return !!s && o.price >= s.low && o.price <= s.high; };
   const shown = offers.filter(inRange);
-  return { query: text, kind, used, new: fresh, complete: !errors.length,
+  return { query: text, kind, used, new: fresh, complete: !errors.length || enough(),
     offers: [...shown.filter((o) => o.used).slice(0, 8), ...shown.filter((o) => !o.used).slice(0, 8)] };
 }
 
@@ -143,15 +155,12 @@ export async function handle(req: Request): Promise<Response> {
   const service = env("SUPABASE_SERVICE_ROLE_KEY") || firstKey(env("SUPABASE_SECRET_KEYS"));
   if (!/^Bearer .+/i.test(auth)) return reply({ error: "login" }, 401);
 
-  const who = await fetch(base + "/auth/v1/user", { headers: { apikey: service, Authorization: auth } });
-  const user = who.ok ? await who.json() : null;
-  if (!user?.id) return reply({ error: "login" }, 401);
-  if (!env("SERPAPI_KEY")) return reply({ error: "setup" });
-
+  // Wie ben je, en is dit al eens opgezocht? Die twee vragen tegelijk; het antwoord gaat pas terug als het inloggen klopt.
+  const asking = fetch(base + "/auth/v1/user", { headers: { apikey: service, Authorization: auth } })
+    .then(async (r) => r.ok ? await r.json() : null).catch(() => null);
   let b: any; try { b = await req.json(); } catch { b = null; }
   const f = (k: string, n = 120) => typeof b?.[k] === "string" ? b[k].replace(/\s+/g, " ").trim().slice(0, n) : "";
   const q: Query = { name: f("name"), brand: f("brand"), model: f("model"), author: f("author") };
-  if (q.name.length < 2) return reply({ error: "name" }, 400);
 
   // Oude sleutels zijn een JWT en horen ook in Authorization; nieuwe (sb_secret_) alleen in apikey.
   const admin: Record<string, string> = { apikey: service, "Content-Type": "application/json" };
@@ -159,21 +168,33 @@ export async function handle(req: Request): Promise<Response> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(["v1", q.name, q.brand, q.model, q.author].map(plain))));
   const key = [...new Uint8Array(hash)].map((x) => x.toString(16).padStart(2, "0")).join("");
   const since = new Date(Date.now() - CACHE_DAYS * 864e5).toISOString();
-  const hit = await fetch(base + "/rest/v1/price_cache?select=result,created_at&key=eq." + key + "&created_at=gte." + since, { headers: admin });
+  const [user, hit] = await Promise.all([asking,
+    fetch(base + "/rest/v1/price_cache?select=result,created_at&key=eq." + key + "&created_at=gte." + since, { headers: admin })]);
+  if (!user?.id) return reply({ error: "login" }, 401);
+  if (!env("SERPAPI_KEY")) return reply({ error: "setup" });
+  if (q.name.length < 2) return reply({ error: "name" }, 400);
   if (!hit.ok) { console.error("price_cache", hit.status, await hit.text()); return reply({ error: "setup" }); }
   const row = (await hit.json())[0];
   if (row) return reply({ ...row.result, date: row.created_at });
 
-  const count = await fetch(base + "/rest/v1/rpc/use_price_search", { method: "POST", headers: admin, body: JSON.stringify({ p_user: user.id, p_limit: DAY_LIMIT }) });
-  if (!count.ok) { console.error("use_price_search", count.status, await count.text()); return reply({ error: "setup" }); }
-  if ((await count.json()) !== true) return reply({ error: "limit" });
+  const fresh = Date.now() - Date.parse(user.created_at) < 864e5;
+  let count = await fetch(base + "/rest/v1/rpc/start_price_search", { method: "POST", headers: admin,
+    body: JSON.stringify({ p_user: user.id, p_limit: fresh ? NEW_LIMIT : DAY_LIMIT, p_total: TOTAL_LIMIT }) });
+  // Is 20270101_security.sql nog niet uitgevoerd? Dan geldt voorlopig alleen de limiet per persoon.
+  if (count.status === 404) {
+    count = await fetch(base + "/rest/v1/rpc/use_price_search", { method: "POST", headers: admin, body: JSON.stringify({ p_user: user.id, p_limit: fresh ? NEW_LIMIT : DAY_LIMIT }) });
+  }
+  if (!count.ok) { console.error("start_price_search", count.status, await count.text()); return reply({ error: "setup" }); }
+  const state = await count.json();
+  if (state !== "ok" && state !== true) return reply({ error: state === "total" ? "total" : "limit" });
 
   const result: any = await search(q);
   if (result.error) return reply(result);
-  // Een half gelukte zoekactie niet een maand lang bewaren.
-  if (result.complete) {
+  // Een half gelukte zoekactie niet een maand bewaren, maar één dag: dan is nog een keer zoeken wel meteen klaar.
+  if (result.complete || result.kind) {
+    const at = new Date(Date.now() - (result.complete ? 0 : (CACHE_DAYS - 1) * 864e5)).toISOString();
     const save = await fetch(base + "/rest/v1/price_cache", { method: "POST", headers: { ...admin, Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({ key, result, created_at: new Date().toISOString() }) });
+      body: JSON.stringify({ key, result, created_at: at }) });
     if (!save.ok) console.error("price_cache opslaan", save.status, await save.text());
   }
   return reply({ ...result, date: new Date().toISOString() });

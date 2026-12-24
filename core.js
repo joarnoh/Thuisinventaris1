@@ -8,6 +8,25 @@ try {
 
 /* Basis: hulpfuncties en de gegevens die de app in het geheugen houdt */
 
+/* Bestanden die niet bij elke start nodig zijn (vertalingen, QR-codes, voorwaarden, scanner), worden pas opgehaald als het moet. */
+const APP_VERSION = new URL(document.currentScript.src).search;
+const loadedScripts = {};
+
+function loadScript(src) {
+  return loadedScripts[src] || (loadedScripts[src] = new Promise((done, fail) => {
+    const script = document.createElement("script");
+    script.src = /^https:/.test(src) ? src : src + APP_VERSION;
+    script.onload = () => done();
+    script.onerror = () => {
+      // Volgende keer opnieuw proberen, bijvoorbeeld als het internet even weg was.
+      delete loadedScripts[src];
+      script.remove();
+      fail(new Error("Niet geladen: " + src));
+    };
+    document.head.appendChild(script);
+  }));
+}
+
 const $ = s => document.querySelector(s);
 
 const E = v => String(v ?? "").replace(/[&<>"']/g, c => ({

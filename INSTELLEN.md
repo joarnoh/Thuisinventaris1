@@ -23,7 +23,9 @@
 4. Kies *Edge Functions → Deploy a new function → Via Editor*. Noem de functie precies `price-search`, vervang de voorbeeldcode door de inhoud van `supabase/functions/price-search/index.ts` en klik op *Deploy*.
 5. Zet bij de instellingen van de functie *Verify JWT with legacy secret* uit. De functie controleert zelf of iemand is ingelogd.
 
-Iedereen kan per dag 20 waarden laten zoeken (`DAY_LIMIT` in de functie). Zonder deze stappen werkt de rest van de app gewoon en gebruikt *Waarde zoeken* alleen Open Prices en Google Books.
+Iedereen kan per dag 20 waarden laten zoeken (`DAY_LIMIT` in de functie), een nieuw account 5 en alle accounts samen 30 (`TOTAL_LIMIT`). Zonder deze stappen werkt de rest van de app gewoon en gebruikt *Waarde zoeken* alleen Open Prices en Google Books.
+
+**Beveiliging en limieten.** Voer `supabase/migrations/20270101_security.sql` één keer uit, na alle andere bestanden. Dit maakt *Lid verwijderen*, de waarschuwing bij uitnodigingen en de maximums per familie. Zet daarna de nieuwe versie van `price-search` neer.
 
 **Foto's, bonnen, garantie, prullenbak, boodschappenlijst en herinneringen aanzetten.** Voer `supabase/migrations/20261228_photos_and_reminders.sql` één keer uit in de *SQL Editor*. Zonder dit bestand werkt de rest van de app gewoon door. Foto's worden verkleind opgeslagen, ongeveer 0,3 MB per stuk; het gratis pakket van Supabase heeft 1 GB opslag.
 

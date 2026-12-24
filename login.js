@@ -2,12 +2,19 @@
 
 let turnstileWidgetId = null;
 let turnstileToken = "";
+const TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const TERMS_VERSION = "2026-12-22"; /* Bij een inhoudelijke wijziging van juridisch.js ook deze datum aanpassen. */
 
-function mountTurnstile(targetId = "turnstile-container") {
+function mountTurnstile(targetId = "turnstile-container", again = false) {
   const el = document.getElementById(targetId);
   if (!el || !window.THUIS_CONFIG?.turnstileSiteKey) return;
 
   if (!window.turnstile || typeof window.turnstile.render !== "function") {
+    if (!again) {
+      loadScript(TURNSTILE_URL).catch(console.error).then(() => mountTurnstile(targetId, true));
+      return;
+    }
+    if (document.getElementById(targetId) !== el) return;
     el.textContent = "De Cloudflare-controle kon niet laden. Controleer je internetverbinding en vernieuw de pagina.";
     console.error("Turnstile API ontbreekt. Controleer of api.js geladen mag worden door de browser en Content Security Policy.");
     return;

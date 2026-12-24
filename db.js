@@ -141,8 +141,30 @@ const itemRow = d => ({
     } : {})
 });
 
+/* Alles van één huishouden, in één keer tegelijk opgevraagd. */
+function askAll(home) {
+  return Promise.all([
+    fetchAll(() => sb.from("locations").select("id,name", { count: "exact" }).eq("household_id", home).order("name").order("id")),
+    withExtras(more => fetchAll(() => sb.from("items").select(ITEM_COLUMNS + (more ? ",purchase_date,purchase_price,warranty_until,deleted_at" : ""), { count: "exact" }).eq("household_id", home).order("created_at").order("id"))),
+    sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
+    sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", home).order("created_at"),
+    withExtras(more => fetchAll(() => sb.from("manuals").select(FILE_COLUMNS + (more ? ",kind,thumb" : ""), { count: "exact" }).eq("household_id", home).order("created_at", { ascending: false }).order("id"))),
+    loadEstate(home), loadBoxes(home), askShopping(home)
+  ]);
+}
+
+/* Het huishouden van de vorige keer. Daarmee hoeft de app niet eerst te vragen bij welke familie je hoort.
+   De database controleert altijd zelf of je er nog bij hoort; klopt het niet meer, dan laadt de app opnieuw. */
+const HOME_KEY = "thuisinventaris-huishouden";
+const lastHome = () => { try { const [who, home] = (localStorage.getItem(HOME_KEY) || "").split(":"); return who === uid && home ? home : ""; } catch { return ""; } };
+const keepHome = home => { try { home ? localStorage.setItem(HOME_KEY, uid + ":" + home) : localStorage.removeItem(HOME_KEY); } catch {} };
+
 async function loadAll() {
   if (!sb) throw new Error("Supabase is niet gekoppeld.");
+
+  famMembers = null;
+  const guess = lastHome();
+  const early = guess ? askAll(guess).catch(error => ({ error })) : null;
 
   const memberResult = await sb
     .from("members")
@@ -151,6 +173,9 @@ async function loadAll() {
     .maybeSingle();
 
   if (memberResult.error) throw memberResult.error;
+  keepHome(memberResult.data && memberResult.data.household_id);
+  // Eerst de oude aanvraag laten aflopen, zodat die niets meer kan overschrijven.
+  const first = early && await early;
 
   if (!memberResult.data) {
     hh = null;
@@ -172,13 +197,9 @@ async function loadAll() {
   hasFamily = true;
   familyRole = memberResult.data.role || null;
 
-  const [l, i, p, v, manualResult] = await Promise.all([
-    fetchAll(() => sb.from("locations").select("id,name", { count: "exact" }).eq("household_id", hh).order("name").order("id")),
-    withExtras(more => fetchAll(() => sb.from("items").select(ITEM_COLUMNS + (more ? ",purchase_date,purchase_price,warranty_until,deleted_at" : ""), { count: "exact" }).eq("household_id", hh).order("created_at").order("id"))),
-    sb.from("profiles").select("*").eq("user_id", uid).maybeSingle(),
-    sb.from("invitations").select("id,email,expires_at,used_at").eq("household_id", hh).order("created_at"),
-    withExtras(more => fetchAll(() => sb.from("manuals").select(FILE_COLUMNS + (more ? ",kind,thumb" : ""), { count: "exact" }).eq("household_id", hh).order("created_at", { ascending: false }).order("id")))
-  ]);
+  const answers = first && guess === hh ? first : await askAll(hh);
+  if (answers.error) throw answers.error;
+  const [l, i, p, v, manualResult, , , shop] = answers;
 
   for (const r of [l, i, p, v, manualResult]) {
     if (r.error) throw r.error;
@@ -210,7 +231,8 @@ async function loadAll() {
 
   invs = v.data;
 
-  await Promise.all([loadEstate(), loadBoxes(), loadShopping()]);
+  shopping = extras && !shop.error ? shop.data : [];
+  if (extras && shop.error) console.warn("Boodschappenlijst laden lukt niet:", shop.error);
   emptyOldTrash();
 }
 
@@ -345,10 +367,13 @@ async function emptyOldTrash() {
 }
 
 /* ===== Boodschappenlijst ===== */
+const askShopping = home =>
+  fetchAll(() => sb.from("shopping_items").select("id,name,done", { count: "exact" }).eq("household_id", home).order("created_at").order("id"));
+
 async function loadShopping() {
   if (!extras) { shopping = []; return null; }
   const home = hh;
-  const r = await fetchAll(() => sb.from("shopping_items").select("id,name,done", { count: "exact" }).eq("household_id", home).order("created_at").order("id"));
+  const r = await askShopping(home);
   if (r.error) { console.warn("Boodschappenlijst laden lukt niet:", r.error); return r.error; }
   if (hh === home) shopping = r.data;
   return null;
@@ -442,6 +467,25 @@ async function dbLeaveHousehold() {
   return null;
 }
 
+
+/* Leden zien en verwijderen: alleen voor de eigenaar. De database controleert dat zelf (20270101_security.sql). */
+let famMembers = null;
+
+async function dbRemoveMember(id) {
+  const r = await sb.rpc("remove_member", { p_user: id });
+  if (r.error) return r.error;
+
+  await loadAll();
+  return null;
+}
+
+/* Wat gebeurt er als je deze uitnodiging accepteert? */
+async function dbInvitePreview(token) {
+  const r = await sb.rpc("invitation_preview", { p_token: token });
+  // Zonder 20270101_security.sql weten we het niet: dan de strengste waarschuwing laten zien.
+  if (r.error && r.error.code === "PGRST202") return { data: { van: "", lid: true, verhuist: true }, error: null };
+  return { data: r.data, error: r.error };
+}
 
 async function dbTransferCandidates() {
   const r = await sb.rpc("list_transfer_candidates");
@@ -589,12 +633,12 @@ function resetEstate() {
   estateState = "missing";
 }
 
-async function loadEstate() {
+async function loadEstate(home = hh) {
   resetEstate();
 
   try {
     const [p, a] = await Promise.all([
-      fetchAll(() => sb.from("estate_parties").select("id,name,share", { count: "exact" }).eq("household_id", hh).order("created_at").order("id")),
+      fetchAll(() => sb.from("estate_parties").select("id,name,share", { count: "exact" }).eq("household_id", home).order("created_at").order("id")),
       fetchAll(() => sb.from("estate_allocations").select("item_id,party_id", { count: "exact" }).order("item_id"))
     ]);
 
@@ -661,10 +705,10 @@ function resetBoxes() {
   boxState = "missing";
 }
 
-async function loadBoxes() {
+async function loadBoxes(home = hh) {
   try {
     const [b, c] = await Promise.all([
-      fetchAll(() => sb.from("boxes").select("id,code,name,location_id,notes", { count: "exact" }).eq("household_id", hh).order("name").order("id")),
+      fetchAll(() => sb.from("boxes").select("id,code,name,location_id,notes", { count: "exact" }).eq("household_id", home).order("name").order("id")),
       fetchAll(() => sb.from("box_items").select("item_id,box_id", { count: "exact" }).order("item_id"))
     ]);
 

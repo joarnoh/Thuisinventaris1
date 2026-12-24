@@ -11,6 +11,31 @@ Taal|Language|Sprache|Langue|语言
 Laden…|Loading…|Laden…|Chargement…|加载中…
 Annuleren|Cancel|Abbrechen|Annuler|取消
 Sluiten|Close|Schließen|Fermer|关闭
+Leden|Members|Mitglieder|Membres|成员
+Leden laden lukt niet|Loading members failed|Mitglieder konnten nicht geladen werden|Impossible de charger les membres|无法加载成员
+Alleen jij|Only you|Nur du|Vous uniquement|只有你
+Nodig iemand uit om samen te werken.|Invite someone to work together.|Lade jemanden ein, um zusammenzuarbeiten.|Invitez quelqu’un pour collaborer.|邀请他人一起管理。
+Lid verwijderen?|Remove member?|Mitglied entfernen?|Retirer ce membre ?|移除成员？
+verliest meteen de toegang tot de spullen, bestanden en chat van je familie. De spullen zelf blijven. Uitnodigingslinks die nog openstaan, werken daarna niet meer.|immediately loses access to your family’s items, files and chat. The items themselves remain. Open invitation links will stop working.|verliert sofort den Zugriff auf Gegenstände, Dateien und Chat deiner Familie. Die Gegenstände selbst bleiben. Offene Einladungslinks funktionieren danach nicht mehr.|perd immédiatement l’accès aux objets, aux fichiers et à la discussion de votre famille. Les objets restent. Les liens d’invitation encore ouverts ne fonctionneront plus.|将立即失去对你家庭的物品、文件和聊天的访问权限。物品本身会保留。尚未使用的邀请链接将失效。
+Het lid is verwijderd.|The member has been removed.|Das Mitglied wurde entfernt.|Le membre a été retiré.|该成员已被移除。
+Lid worden van deze familie?|Join this family?|Dieser Familie beitreten?|Rejoindre cette famille ?|加入这个家庭？
+Lid worden|Join|Beitreten|Rejoindre|加入
+Je verlaat dan je huidige familie en verliest daar de toegang.|You will then leave your current family and lose access to it.|Du verlässt dann deine aktuelle Familie und verlierst dort den Zugriff.|Vous quitterez alors votre famille actuelle et en perdrez l’accès.|你将离开当前家庭并失去其访问权限。
+Alle leden van die familie zien daarna jouw naam, en jij ziet hun spullen.|All members of that family will then see your name, and you will see their items.|Alle Mitglieder dieser Familie sehen danach deinen Namen, und du siehst ihre Gegenstände.|Tous les membres de cette famille verront alors votre nom, et vous verrez leurs objets.|之后该家庭的所有成员都能看到你的名字，你也能看到他们的物品。
+Let op: je spullen verhuizen mee|Note: your items will move too|Achtung: Deine Gegenstände ziehen mit um|Attention : vos objets seront transférés|注意：你的物品会一起转移
+Controleer of je de afzender kent.|Check that you know the sender.|Prüfe, ob du den Absender kennst.|Vérifiez que vous connaissez l’expéditeur.|请确认你认识发送者。
+Ken je deze persoon niet? Stop dan hier.|Don’t know this person? Then stop here.|Kennst du diese Person nicht? Dann brich hier ab.|Vous ne connaissez pas cette personne ? Arrêtez-vous ici.|不认识此人？请就此停止。
+Al je spullen, locaties, dozen en bestanden gaan naar die familie.|All your items, locations, boxes and files will go to that family.|Alle deine Gegenstände, Orte, Kisten und Dateien gehen an diese Familie.|Tous vos objets, emplacements, boîtes et fichiers iront à cette famille.|你的所有物品、位置、箱子和文件都将转移到该家庭。
+Je eigen familie wordt opgeheven. Alle leden kunnen je spullen dan zien, wijzigen en verwijderen. Dit kan niet ongedaan worden gemaakt.|Your own family will be dissolved. All members will then be able to see, change and delete your items. This cannot be undone.|Deine eigene Familie wird aufgelöst. Alle Mitglieder können deine Gegenstände dann sehen, ändern und löschen. Das kann nicht rückgängig gemacht werden.|Votre propre famille sera supprimée. Tous les membres pourront alors voir, modifier et supprimer vos objets. Cette action est irréversible.|你自己的家庭将被解散。所有成员都可以查看、更改和删除你的物品。此操作无法撤销。
+Typ VERHUIZEN om te bevestigen|Type MOVE to confirm|Tippe UMZIEHEN zur Bestätigung|Tapez TRANSFÉRER pour confirmer|请输入“转移”以确认
+Spullen verhuizen|Move items|Gegenstände umziehen|Transférer les objets|转移物品
+VERHUIZEN|MOVE|UMZIEHEN|TRANSFÉRER|转移
+Typ VERHUIZEN om door te gaan.|Type MOVE to continue.|Tippe UMZIEHEN, um fortzufahren.|Tapez TRANSFÉRER pour continuer.|请输入“转移”以继续。
+Deze pagina kon niet laden. Controleer je internetverbinding.|This page could not load. Check your internet connection.|Diese Seite konnte nicht geladen werden. Prüfe deine Internetverbindung.|Impossible de charger cette page. Vérifiez votre connexion internet.|无法加载此页面。请检查网络连接。
+Het maximum aantal waarden voor vandaag is bereikt. Probeer het morgen opnieuw.|The maximum number of values for today has been reached. Try again tomorrow.|Die maximale Anzahl an Werten für heute ist erreicht. Versuche es morgen erneut.|Le nombre maximal d’estimations pour aujourd’hui est atteint. Réessayez demain.|今日查询次数已达上限，请明天再试。
+Alleen de eigenaar kan leden verwijderen.|Only the owner can remove members.|Nur der Eigentümer kann Mitglieder entfernen.|Seul le propriétaire peut retirer des membres.|只有所有者可以移除成员。
+Je familie heeft het maximum bereikt. Verwijder eerst iets.|Your family has reached the maximum. Delete something first.|Deine Familie hat das Maximum erreicht. Lösche zuerst etwas.|Votre famille a atteint le maximum. Supprimez d’abord quelque chose.|你的家庭已达到上限，请先删除一些内容。
+Je stuurt te veel berichten achter elkaar. Wacht een minuut.|You are sending too many messages. Wait a minute.|Du sendest zu viele Nachrichten hintereinander. Warte eine Minute.|Vous envoyez trop de messages. Attendez une minute.|你发送消息过于频繁，请等待一分钟。
 Verwijderen|Delete|Löschen|Supprimer|删除
 Bewerken|Edit|Bearbeiten|Modifier|编辑
 Wijzigen|Change|Ändern|Modifier|更改
@@ -649,6 +674,7 @@ Dit voorwerp is intussen teruggezet. Ververs de pagina.|This item has been resto
 
 /* Zinnen met een variabel deel. {1|a|b}: a bij precies één, anders b. */
 const PATTERNS=[
+[/^De uitnodiging komt van (.+)\.$/,["The invitation is from $1.","Die Einladung kommt von $1.","L’invitation vient de $1.","邀请来自 $1。"]],
 [/^(\d+) prij(?:s|zen)$/,["$1 {1|price|prices}","$1 {1|Preis|Preise}","$1 prix","$1 个价格"]],
 [/^Geen waarde gevonden voor (.+)\.$/,["No value found for $1.","Kein Wert für $1 gefunden.","Aucune valeur trouvée pour $1.","未找到 $1 的价值。"]],
 [/^Waarde van (.+) ingevuld: (.+)$/,["Value of $1 filled in: $2","Wert von $1 eingetragen: $2","Valeur de $1 saisie : $2","已填入 $1 的价值：$2"]],
