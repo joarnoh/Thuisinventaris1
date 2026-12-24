@@ -46,11 +46,8 @@ function mountTurnstile(targetId = "turnstile-container", again = false) {
     }
   };
 
-  if (typeof window.turnstile.ready === "function") {
-    window.turnstile.ready(renderWidget);
-  } else {
-    renderWidget();
-  }
+  // Niet turnstile.ready() gebruiken: dat geeft een fout als het bestand later is geladen. Hier is het al klaar.
+  renderWidget();
 }
 
 function resetTurnstile() {
