@@ -7,12 +7,19 @@ const PRICE_ERRORS={
   setup:"Zoeken in Google en eBay is nog niet ingeschakeld. De uitleg staat in INSTELLEN.md.",
   key:"De sleutel voor het zoeken klopt niet. De beheerder moet SERPAPI_KEY in Supabase nakijken.",
   quota:"Het tegoed voor zoekopdrachten is op. Probeer het later opnieuw.",
+  total:"Het maximum aantal waarden voor vandaag is bereikt. Probeer het morgen opnieuw.",
   limit:"Je hebt vandaag het maximale aantal waarden opgezocht. Probeer het morgen opnieuw.",
   unavailable:"Google en eBay zijn nu niet bereikbaar. Probeer het later opnieuw."
 };
 
 /* Stuurt alleen de gegevens die nodig zijn om te zoeken, geen serienummer, locatie of persoonsgegevens. */
-async function searchValue(d){
+const valueCache=new Map(); /* dezelfde zoekvraag nog een keer: meteen antwoord */
+function searchValue(d){
+  const key=JSON.stringify([d.name,d.brand,d.model,d.author].map(function(x){return String(x||"").trim().toLowerCase();}));
+  if(!valueCache.has(key))valueCache.set(key,askValue(d).then(function(r){if(r.error)valueCache.delete(key);return r;},function(e){valueCache.delete(key);console.warn(e);return {error:"unavailable"};}));
+  return valueCache.get(key);
+}
+async function askValue(d){
   const r=await sb.functions.invoke("price-search",{body:{name:d.name||"",brand:d.brand||"",model:d.model||"",author:d.author||""}});
   if(r.error){
     const status=r.error.context&&r.error.context.status;
@@ -113,21 +120,27 @@ A.startvalues=async function(){
   box.querySelector(".b1").remove();
   stop.textContent="Stoppen";stop.focus();
   let n=0,filled=0,problem="";
-  for(const item of todo){
-    status.innerHTML='<progress max="'+todo.length+'" value="'+n+'"></progress><p>'+n+' van '+todo.length+' opgezocht</p>';
-    const r=await searchValue(item),value=valueOf(r);
-    if(r.error){problem=PRICE_ERRORS[r.error]||PRICE_ERRORS.unavailable;break;}
-    n+=1;
-    if(value!==null){
-      const saved=await dbFillValue(item.id,value);
-      if(saved.error){console.error(saved.error);problem="De gevonden waarde kon niet worden opgeslagen.";break;}
-      if(saved.done){
-        filled+=1;
-        found.insertAdjacentHTML("beforeend",'<li translate="no"><span>'+E(item.name)+'</span><strong>'+E(moneyFormat.format(value))+'</strong></li>');
+  const progress=function(){status.innerHTML='<progress max="'+todo.length+'" value="'+n+'"></progress><p>'+n+' van '+todo.length+' opgezocht</p>';};
+  progress();
+  /* Drie tegelijk: dan is een lange lijst ongeveer drie keer zo snel klaar. */
+  const queue=todo.slice();
+  const work=async function(){
+    while(queue.length&&!problem&&active()){
+      const item=queue.shift(),r=await searchValue(item),value=valueOf(r);
+      if(r.error){problem=problem||PRICE_ERRORS[r.error]||PRICE_ERRORS.unavailable;return;}
+      n+=1;
+      if(value!==null&&hh===home){
+        const saved=await dbFillValue(item.id,value);
+        if(saved.error){console.error(saved.error);problem="De gevonden waarde kon niet worden opgeslagen.";return;}
+        if(saved.done){
+          filled+=1;
+          found.insertAdjacentHTML("beforeend",'<li translate="no"><span>'+E(item.name)+'</span><strong>'+E(moneyFormat.format(value))+'</strong></li>');
+        }
       }
+      progress();
     }
-    if(!active())break;
-  }
+  };
+  await Promise.all([work(),work(),work()]);
   if(hh!==home)return;
   /* Niet opnieuw tekenen als er iets anders open staat of iemand aan het zoeken is. */
   if($("#list")){$("#list").innerHTML=list();$("#item-summary").textContent=itemSummary();}

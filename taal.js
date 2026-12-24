@@ -15,7 +15,7 @@ const locale=function(){return LANGS[lang][1];};
 
 /* Vertaalt één tekst; onbekende tekst komt onveranderd terug. */
 function t(text){
-  if(lang==="nl"||!text)return text;
+  if(lang==="nl"||!text||typeof PATTERNS==="undefined")return text;
   const parts=/^(\s*)([\s\S]*?)(\s*)$/.exec(text),core=parts[2].replace(/\s+/g," "),n=LANG_ORDER.indexOf(lang);
   if(!core)return text;
   if(Object.hasOwn(TEXTS,core))return parts[1]+TEXTS[core][n]+parts[3];
@@ -66,7 +66,15 @@ new MutationObserver(function(changes){
     else translateAttrs(c.target);
   });
 }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:LANG_ATTRS});
-if(lang!=="nl")translateTree(document.body);
+/* De vertalingen worden alleen opgehaald in een andere taal. Tot die er zijn, blijft de tekst even onzichtbaar (hooguit 3 seconden). */
+let wordsAsked=false;
+function needWords(){
+  if(lang==="nl")return Promise.resolve();
+  const root=document.documentElement,show=function(){root.classList.remove("words-loading");};
+  if(!wordsAsked){wordsAsked=true;root.classList.add("words-loading");setTimeout(show,3000);}
+  return loadScript("vertalingen.js").then(function(){translateTree(document.body);show();},function(error){wordsAsked=false;show();console.error(error);});
+}
+needWords();
 
 function setLanguage(next){
   if(!Object.hasOwn(LANGS,next)||next===lang)return;
@@ -74,6 +82,7 @@ function setLanguage(next){
   document.documentElement.lang=lang==="zh"?"zh-CN":lang;
   try{localStorage.setItem("thuisinventaris-language",lang);}catch{}
   translateTree(document.body);
+  needWords();
 }
 /* Eigen keuze van de gebruiker: ook bij het account bewaren, zodat elk apparaat dezelfde taal toont. */
 function chooseLanguage(next){

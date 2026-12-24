@@ -33,6 +33,10 @@ function boxesSection(){
 V.doos=function(){
   const b=boxByCode(boxCodeFrom(location.hash));
   if(!b)return '<div class="top"><h1>Doos niet gevonden</h1><p>'+(boxState==="ok"?'Deze doos bestaat niet meer of hoort bij een andere familie.':'Dozen laden lukt niet. Ververs de pagina om het opnieuw te proberen.')+'</p></div>';
+  if(typeof qrcode==="undefined"){
+    loadScript("qrcode.js").then(render,function(error){oops(error,"Deze pagina kon niet laden. Controleer je internetverbinding.");});
+    return '<div class="loading" role="status"><p>Laden…</p><i></i><i></i><i></i></div>';
+  }
   const inside=boxContents(b),id='data-id="'+E(b.id)+'"';
   return '<div class="top pg"><div><h1 translate="no">'+E(b.name)+'</h1><p translate="no">'+E(boxLocation(b))+'</p></div><button class="b1" data-a="boxedit" '+id+'>Doos bewerken</button></div>'+
     '<div class="box-page"><section class="card box-label">'+qrSvg(boxLink(b))+'<span class="plate" translate="no">'+E(b.code)+'</span>'+

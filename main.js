@@ -49,6 +49,7 @@ async function onAuth(ev, s) {
       A.pw();
     }
   } else if (ev === "SIGNED_OUT" || ev === "INITIAL_SESSION") {
+    keepHome("");
     clearState();
     busy = false;
     render();

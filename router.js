@@ -22,7 +22,8 @@ const MAKER = "https://joarnoh.github.io/jh-studio/";
 function render() {
   const h = location.hash.slice(1);
   const name = h.split("/")[0];
-  const r = Object.hasOwn(V, name) ? name : "spullen";
+  const legal = name === "voorwaarden" || name === "privacy";
+  const r = legal || Object.hasOwn(V, name) ? name : "spullen";
 
   document.body.classList.toggle("out", !user);
   document.body.classList.toggle("nofamily", !!user && (!hasFamily || onboarding));
@@ -31,7 +32,10 @@ function render() {
 
   if (busy) {
     page = '<div class="loading" role="status"><p>Laden…</p><i></i><i></i><i></i></div>';
-  } else if (r === "voorwaarden" || r === "privacy") {
+  } else if (legal && !V[r]) {
+    page = '<div class="loading" role="status"><p>Laden…</p><i></i><i></i><i></i></div>';
+    loadScript("juridisch.js").then(render, error => oops(error, "Deze pagina kon niet laden. Controleer je internetverbinding."));
+  } else if (legal) {
     page = V[r]();
   } else if (!user) {
     page = loginV();

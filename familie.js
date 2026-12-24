@@ -24,7 +24,32 @@ V.familieStart = function() {
   `;
 };
 
+/* De ledenlijst met Verwijderen, alleen bij de eigenaar. Wordt pas opgehaald als je deze pagina opent. */
+function memberRows() {
+  if (!famMembers) return '<div class="empty">Laden…</div>';
+  if (famMembers === "error") return '<div class="empty"><strong>Leden laden lukt niet</strong>Ververs de pagina om het opnieuw te proberen.</div>';
+  if (!famMembers.length) return '<div class="empty"><strong>Alleen jij</strong>Nodig iemand uit om samen te werken.</div>';
+
+  return famMembers.map(m => `
+    <div class="row invitation-row">
+      <div class="invitation-info"><strong translate="no">${E(m.name)}</strong></div>
+      <button class="tx red" data-a="rmmember" data-id="${E(m.user_id)}">Verwijderen</button>
+    </div>
+  `).join("");
+}
+
+async function showMembers() {
+  const home = hh;
+  const r = await dbTransferCandidates().catch(error => ({ error }));
+  if (hh !== home) return;
+  if (r.error) console.error(r.error);
+  famMembers = r.error ? "error" : r.data;
+  const box = $("#family-members");
+  if (box) box.innerHTML = memberRows();
+}
+
 V.familie = function() {
+  if (familyRole === "owner" && extras && !famMembers) showMembers();
   const invite = new URLSearchParams(location.search).get("invite");
   const uitnodigingen = invs.map(v => {
     const gebruikt = !!v.used_at;
@@ -86,6 +111,9 @@ V.familie = function() {
             </div>
             <button class="b1" data-a="invite">Uitnodigingslink aanmaken</button>
           </section>
+
+          ${extras ? `<h2 class="s">Leden</h2>
+          <section class="card family-card invitation-card" id="family-members">${memberRows()}</section>` : ""}
 
           <h2 class="s">Uitnodigingen</h2>
           <section class="card family-card invitation-card">

@@ -863,3 +863,6 @@ label.scan-zoom input { min-height: 32px; padding: 0; border: 0; accent-color: v
   #print-area .label ul { columns: 2; margin: 5mm 0 0; padding-left: 5mm; font-size: 12pt; }
   #print-area .label li { break-inside: avoid; overflow-wrap: anywhere; }
 }
+
+/* Andere taal gekozen: niet eerst even Nederlands laten zien. */
+.words-loading body { visibility: hidden; }

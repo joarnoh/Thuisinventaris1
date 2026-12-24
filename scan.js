@@ -21,23 +21,17 @@ function ensureZXing() {
   if (qrZxingPromise) return qrZxingPromise;
 
   qrZxingPromise = new Promise(function (resolve, reject) {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    script.onload = function () {
+    loadScript("zxing.js").then(function () {
       if (window.ZXingBrowser && window.ZXingBrowser.BrowserMultiFormatReader) {
         resolve(window.ZXingBrowser);
       } else {
         qrZxingPromise = null;
         reject(new Error("De ZXing-scanner is geladen, maar niet beschikbaar."));
       }
-    };
-    script.onerror = function () {
+    }, function () {
       qrZxingPromise = null;
       reject(new Error("De compatibiliteitsscanner kon niet worden geladen. Controleer je internetverbinding."));
-    };
-    document.head.appendChild(script);
+    });
   });
 
   return qrZxingPromise;

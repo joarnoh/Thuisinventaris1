@@ -147,23 +147,77 @@ const A = {
     const b = document.querySelector('[data-a="joinfam"]');
     if (b) b.disabled = true;
 
-    try {
-      const error = await dbAcceptInvite(token);
+    const join = async () => {
+      if (b) b.disabled = true;
+      try {
+        const error = await dbAcceptInvite(token);
 
-      if (error) {
-        oops(error, dbMsg(error));
+        if (error) {
+          oops(error, dbMsg(error));
+          render();
+          return;
+        }
+
+        history.replaceState(null, "", location.pathname + location.hash);
+        location.hash = "#spullen";
         render();
+        toast("Je bent lid geworden van de familie.");
+      } catch (error) {
+        oops(error);
+        render();
+      }
+    };
+
+    try {
+      const { data, error } = await dbInvitePreview(token);
+      if (error) return oops(error, dbMsg(error));
+
+      const from = data.van ? "De uitnodiging komt van " + data.van + "." : "Controleer of je de afzender kent.";
+      const enter = "Alle leden van die familie zien daarna jouw naam, en jij ziet hun spullen.";
+
+      if (!data.verhuist) {
+        sheet("Lid worden van deze familie?", `<span translate="no">${E(t(from))}</span> ${data.lid ? "<span>Je verlaat dan je huidige familie en verliest daar de toegang.</span> " : ""}<span>${enter}</span>`, [], "Lid worden", () => { join(); });
         return;
       }
 
-      history.replaceState(null, "", location.pathname + location.hash);
-      location.hash = "#spullen";
-      render();
-      toast("Je bent lid geworden van de familie.");
+      // Je bent alleen in je eigen familie: dan gaat alles mee. Dat kan niet worden teruggedraaid.
+      sheet(
+        "Let op: je spullen verhuizen mee",
+        `<span translate="no">${E(t(from))}</span> <span>Ken je deze persoon niet? Stop dan hier.</span><br><br><strong>Al je spullen, locaties, dozen en bestanden gaan naar die familie.</strong> <span>Je eigen familie wordt opgeheven. Alle leden kunnen je spullen dan zien, wijzigen en verwijderen. Dit kan niet ongedaan worden gemaakt.</span>`,
+        [{ n: "c", l: "Typ VERHUIZEN om te bevestigen", r: 1 }],
+        "Spullen verhuizen",
+        d => {
+          if (!confirms(d.c, "VERHUIZEN")) {
+            toast("Typ VERHUIZEN om door te gaan.");
+            return false;
+          }
+          join();
+        }
+      );
     } catch (error) {
       oops(error);
-      render();
+    } finally {
+      if (b) b.disabled = false;
     }
+  },
+
+  rmmember(id) {
+    const m = Array.isArray(famMembers) && famMembers.find(x => x.user_id === id);
+    if (!m) return;
+
+    sheet(
+      "Lid verwijderen?",
+      `<strong translate="no">${E(m.name)}</strong> <span>verliest meteen de toegang tot de spullen, bestanden en chat van je familie. De spullen zelf blijven. Uitnodigingslinks die nog openstaan, werken daarna niet meer.</span>`,
+      [],
+      "Verwijderen",
+      () => {
+        dbRemoveMember(id).then(error => {
+          if (error) oops(error, dbMsg(error));
+          else toast("Het lid is verwijderd.");
+          render();
+        }).catch(error => oops(error));
+      }
+    );
   },
 
   async invite() {

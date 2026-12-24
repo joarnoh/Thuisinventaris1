@@ -1,6 +1,6 @@
 /* Venster (sheet), melding en de lijst met spullen */
 function sheet(title,text,fields,ok,fn,extraHTML=""){
-  const dangerAction = ["Uitloggen", "Definitief verwijderen", "Verwijderen", "Familie verlaten", "Intrekken", "Prullenbak legen"].includes(ok);
+  const dangerAction = ["Uitloggen", "Definitief verwijderen", "Verwijderen", "Familie verlaten", "Intrekken", "Prullenbak legen", "Spullen verhuizen"].includes(ok);
   $("#shw").innerHTML=`<form class="card sheet"><h3>${title}</h3><p>${text}</p>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.n}">${f.o.map(o=>`<option ${o===f.v?"selected":""}>${E(o)}</option>`).join("")}</select>`:`<input name="${f.n}" type="${f.t||"text"}" value="${E(f.v||"")}" ${f.r?"required":""} ${f.t==="number"?'min="1"':""}>`}</label>`).join("")}${extraHTML}<div class="bt"><button type="button" class="b2" id="x">Annuleren</button><button class="b1${dangerAction ? " danger-action" : ""}">${ok}</button></div></form>`;
   $("#shw").classList.add("on");
   const f=$("#shw form");f.querySelector("input,select,.b1").focus();
